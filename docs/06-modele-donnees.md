@@ -45,8 +45,7 @@ Conventions :
   "lastPlayedAt": "…",
   "status": "active",                    // active | archived (PK) | deleted (délai de grâce)
   "deletedAt": null,                     // début du délai de grâce d'un personnage supprimé
-  "position": { "map": "scenes/c45_city.scene", "x": 0, "y": 0, "z": 0, "yaw": 90 },| locked | archived (PK) | deleted (délai de grâce)
-  "position": { "map": "c45_city", "x": 0, "y": 0, "z": 0, "yaw": 90 },
+  "position": { "map": "scenes/c45_city.scene", "x": 0, "y": 0, "z": 0, "yaw": 90 },
   "health": 100,
   "wallet": 35,
   "inventoryId": "b81c…",
