@@ -23,8 +23,8 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 ---
 
 ## M1 — Personnages
-- [ ] Ressources `FactionDefinition` / `ClassDefinition` / `RankDefinition` + registre
-- [ ] Factions HL2 de base en données : Citoyens, PC (sans mécaniques spécifiques)
+- [x] Ressources `FactionDefinition` (classes et rangs imbriqués : `ClassDefinition`, `RankDefinition`) + `FactionRegistry`
+- [x] Factions HL2 de base en données : Citoyens (`hl2.citizen`), PC (`hl2.cp`), sans mécaniques spécifiques
 - [ ] Menu principal + création de personnage + sélection + suppression (délai de grâce)
 - [ ] Spawn du pawn après sélection ; position sauvegardée à la déconnexion
 - [ ] Whitelists + commandes `/whitelist`, `/setfaction`, `/setrank`

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Nexus.Accounts;
 using Nexus.Commands;
+using Nexus.Factions;
 using Nexus.Persistence;
 using Nexus.Player;
 using Sandbox.Network;
@@ -45,6 +46,11 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	/// </summary>
 	public bool IsReady { get; private set; }
 
+	/// <summary>
+	/// Faction content. Built on host and clients, since the UI needs it too.
+	/// </summary>
+	public FactionRegistry? Factions { get; private set; }
+
 	public ServerConfig? Config { get; private set; }
 	public IPersistenceProvider? Persistence { get; private set; }
 	public DocumentMigrator? Migrator { get; private set; }
@@ -58,6 +64,8 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 	protected override async Task OnLoad()
 	{
+		Factions = FactionRegistry.Load();
+
 		// The scene waits for this, so bans are loaded before anyone can connect.
 		if ( !Networking.IsHost )
 			return;
@@ -94,6 +102,10 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			? new MemoryPersistenceProvider()
 			: new JsonFileProvider( FileSystem.Data, Migrator );
 		Logger = new NexusLogger( Persistence );
+
+		Factions ??= FactionRegistry.Load();
+		foreach ( var problem in Factions.Problems )
+			Logger.Write( "content.invalid", problem );
 
 		try
 		{

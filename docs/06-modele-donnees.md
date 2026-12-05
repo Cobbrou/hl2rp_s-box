@@ -107,14 +107,23 @@ Conventions :
 
 ## 5. Faction / Class / Rank (ressources)
 
+Un fichier `.faction` par faction dans `Assets/data/factions/`. Les classes et les rangs sont des objets **imbriqués** dans la faction (ils n'ont de sens qu'à l'intérieur), avec un ID unique **dans la faction** seulement (`i4`, `union`). Un personnage stocke donc `faction` (ID global) + `class` / `rank` (ID locaux).
+
 ```
-FactionDefinition
-  Id, DisplayName, Color, IsDefault, RequiresWhitelist, MaxSlots (par niveau d'alerte, optionnel)
-  Models[], SpawnPoints (tag), StartingItems[], Salary { amount, intervalMinutes }
-  Classes[] : ClassDefinition { Id, DisplayName, Models[], ExtraItems[], Permissions[] }
-  Ranks[]   : RankDefinition  { Id, DisplayName, Order, Permissions[], CanPromoteUpToOrder }
-  NameFormat (optionnel, ex. "{city}.{rank}.{division}-{digits:3}")
+FactionDefinition                        (implémenté en M1)
+  Id, DisplayName, Description, Color, IsDefault, RequiresWhitelist,
+  MaxCharactersPerAccount (0 = pas de limite propre), Models[], Permissions[]
+  Classes[] : ClassDefinition { Id, DisplayName, Models[], Permissions[] }
+  Ranks[]   : RankDefinition  { Id, DisplayName, Order, Permissions[], CanPromoteUpToOrder (-1 = aucun) }
+
+Plus tard (avec leur jalon) :
+  MaxSlots par niveau d'alerte (M6), SpawnPoints (tag), StartingItems[] et ExtraItems[] (M3),
+  Salary { amount, intervalMinutes } (M4), NameFormat (M5, ex. "{city}.{rank}.{division}-{digits:3}")
 ```
+
+- Les nœuds d'un personnage = faction + classe + rang (non cumulatifs entre rangs : un rang liste ce dont il a besoin, jokers permis).
+- Un nouveau membre reçoit le rang d'`Order` le plus bas.
+- Factions livrées : `hl2.citizen` (défaut, ouverte) et `hl2.cp` (whitelist, 1 personnage par compte, divisions `union` / `helix` / `grid` / `jury`, rangs `rct` → `i5`…`i1` → `ofc` → `epu` → `dvl` → `sec`). Textes dans `Assets/localization/faction.lang`.
 
 ## 6. Datafile (Schema HL2)
 
@@ -177,7 +186,7 @@ FactionDefinition
 ```
 
 Types minimaux : `chat.*`, `item.*`, `money.*`, `combat.damage`, `combat.death`, `admin.*`, `character.*`, `datafile.*`.
-Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`, `admin.command` (toute commande soumise à permission, avec le rôle de l'auteur et la cible), `command.error`, `pawn.spawn_failed`.
+Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`, `admin.command` (toute commande soumise à permission, avec le rôle de l'auteur et la cible), `command.error`, `pawn.spawn_failed` ; M1 : `content.invalid` (définition de contenu ignorée ou suspecte).
 
 ## 11. ServerConfig (`config.json`)
 

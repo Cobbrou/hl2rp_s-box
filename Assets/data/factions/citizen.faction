@@ -1,0 +1,13 @@
+{
+  "Id": "hl2.citizen",
+  "DisplayName": "#faction.hl2.citizen.name",
+  "Description": "#faction.hl2.citizen.desc",
+  "Color": "0.62,0.6,0.52,1",
+  "IsDefault": true,
+  "RequiresWhitelist": false,
+  "MaxCharactersPerAccount": 0,
+  "Models": [ "models/citizen_human/human.vmdl" ],
+  "Permissions": [],
+  "Classes": [],
+  "Ranks": []
+}

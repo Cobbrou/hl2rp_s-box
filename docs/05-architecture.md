@@ -138,8 +138,10 @@ Implémentation proposée : des interfaces C# (`ICharacterHooks`, `IInventoryHoo
 
 ## 7. Registres de contenu
 
-- Les définitions (items, factions, rangs, recettes, vendeurs) sont des **ressources de jeu personnalisées** éditables dans l'éditeur 🔍 (classes dérivées de `GameResource` avec un attribut de type d'asset ; vérifier l'attribut exact, `[GameResource]` ou `[AssetType]` selon la version).
-- Au démarrage, chaque registre charge toutes les ressources de son type 🔍 (`ResourceLibrary.GetAll<T>()`) et les indexe par **ID texte stable** (`"hl2.ration"`, `"hl2.cid"`). Les données persistées ne référencent **que** ces ID, jamais un chemin d'asset.
+- Les définitions (items, factions, rangs, recettes, vendeurs) sont des **ressources de jeu personnalisées** éditables dans l'éditeur ✅ : classe dérivée de `GameResource` avec `[AssetType( Name = "…", Extension = "…", Category = "Nexus" )]` (moteur 26.12.01 ; `[GameResource]` est l'ancien attribut). Les propriétés `[Property]` publiques sont sérialisées, y compris les listes de classes simples imbriquées et les références à d'autres ressources (`List<Model>` → chemins). ⚠️ Une propriété publique calculée (`=> …`) est aussi sérialisée : utiliser une méthode.
+- Au démarrage, chaque registre charge toutes les ressources de son type ✅ (`ResourceLibrary.GetAll<T>()`) et les indexe par **ID texte stable** (`"hl2.ration"`, `"hl2.cid"`). Les données persistées ne référencent **que** ces ID, jamais un chemin d'asset. Une définition invalide (ID mal formé, doublon) est ignorée et signalée dans le log (`content.invalid`).
+- **Implémenté en M1** : `FactionRegistry` (`Code/Framework/Factions/`), construit sur l'hôte **et** sur les clients (l'UI de création en a besoin) par `NexusServer.OnLoad`. Fichiers : `Assets/data/factions/*.faction`.
+- Création et modification des ressources : outils de l'éditeur `create_asset` / `asset_write` (via `sbox-cli`). ⚠️ Constaté en 26.12.01 : après ces outils, l'instance déjà chargée en mémoire dans l'éditeur peut rester vide ou périmée jusqu'au rechargement du projet ; le fichier compilé (`_c`) est pourtant correct.
 - Les comportements d'items sont des classes C# (`ItemBehavior`) sélectionnées par nom dans la définition.
 
 ## 8. Persistance

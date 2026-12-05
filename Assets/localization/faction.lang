@@ -1,0 +1,27 @@
+{
+  "@prefix": "faction",
+  "hl2.citizen.name": { "fr": "Citoyens", "en": "Citizens" },
+  "hl2.citizen.desc": {
+    "fr": "Habitants de la Cité, sous la surveillance du Combine. Faction ouverte à tous.",
+    "en": "Residents of the City, watched by the Combine. Open to everyone."
+  },
+  "hl2.cp.name": { "fr": "Protection Civile", "en": "Civil Protection" },
+  "hl2.cp.desc": {
+    "fr": "Police humaine du Combine. Faction soumise à whitelist.",
+    "en": "The Combine's human police force. Whitelisted faction."
+  },
+  "hl2.cp.class.union": { "fr": "UNION (patrouille)", "en": "UNION (patrol)" },
+  "hl2.cp.class.helix": { "fr": "HELIX (médical)", "en": "HELIX (medical)" },
+  "hl2.cp.class.grid": { "fr": "GRID (technique)", "en": "GRID (technical)" },
+  "hl2.cp.class.jury": { "fr": "JURY (judiciaire)", "en": "JURY (judicial)" },
+  "hl2.cp.rank.rct": { "fr": "Recrue", "en": "Recruit" },
+  "hl2.cp.rank.i5": { "fr": "Unité 05", "en": "Unit 05" },
+  "hl2.cp.rank.i4": { "fr": "Unité 04", "en": "Unit 04" },
+  "hl2.cp.rank.i3": { "fr": "Unité 03", "en": "Unit 03" },
+  "hl2.cp.rank.i2": { "fr": "Unité 02", "en": "Unit 02" },
+  "hl2.cp.rank.i1": { "fr": "Unité 01", "en": "Unit 01" },
+  "hl2.cp.rank.ofc": { "fr": "Officier", "en": "Officer" },
+  "hl2.cp.rank.epu": { "fr": "Unité d'élite", "en": "Elite Protection Unit" },
+  "hl2.cp.rank.dvl": { "fr": "Chef de division", "en": "Division Leader" },
+  "hl2.cp.rank.sec": { "fr": "Commandant de secteur", "en": "Sector Commander" }
+}

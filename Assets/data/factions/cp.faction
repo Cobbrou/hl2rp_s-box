@@ -1,0 +1,29 @@
+{
+  "Id": "hl2.cp",
+  "DisplayName": "#faction.hl2.cp.name",
+  "Description": "#faction.hl2.cp.desc",
+  "Color": "0.25,0.55,0.85,1",
+  "IsDefault": false,
+  "RequiresWhitelist": true,
+  "MaxCharactersPerAccount": 1,
+  "Models": [ "models/citizen_human/human.vmdl" ],
+  "Permissions": [],
+  "Classes": [
+    { "Id": "union", "DisplayName": "#faction.hl2.cp.class.union", "Models": [], "Permissions": [] },
+    { "Id": "helix", "DisplayName": "#faction.hl2.cp.class.helix", "Models": [], "Permissions": [] },
+    { "Id": "grid", "DisplayName": "#faction.hl2.cp.class.grid", "Models": [], "Permissions": [] },
+    { "Id": "jury", "DisplayName": "#faction.hl2.cp.class.jury", "Models": [], "Permissions": [] }
+  ],
+  "Ranks": [
+    { "Id": "rct", "DisplayName": "#faction.hl2.cp.rank.rct", "Order": 0, "Permissions": [], "CanPromoteUpToOrder": -1 },
+    { "Id": "i5", "DisplayName": "#faction.hl2.cp.rank.i5", "Order": 1, "Permissions": [], "CanPromoteUpToOrder": -1 },
+    { "Id": "i4", "DisplayName": "#faction.hl2.cp.rank.i4", "Order": 2, "Permissions": [], "CanPromoteUpToOrder": -1 },
+    { "Id": "i3", "DisplayName": "#faction.hl2.cp.rank.i3", "Order": 3, "Permissions": [], "CanPromoteUpToOrder": -1 },
+    { "Id": "i2", "DisplayName": "#faction.hl2.cp.rank.i2", "Order": 4, "Permissions": [], "CanPromoteUpToOrder": -1 },
+    { "Id": "i1", "DisplayName": "#faction.hl2.cp.rank.i1", "Order": 5, "Permissions": [], "CanPromoteUpToOrder": -1 },
+    { "Id": "ofc", "DisplayName": "#faction.hl2.cp.rank.ofc", "Order": 6, "Permissions": [], "CanPromoteUpToOrder": -1 },
+    { "Id": "epu", "DisplayName": "#faction.hl2.cp.rank.epu", "Order": 7, "Permissions": [], "CanPromoteUpToOrder": -1 },
+    { "Id": "dvl", "DisplayName": "#faction.hl2.cp.rank.dvl", "Order": 8, "Permissions": [], "CanPromoteUpToOrder": 5 },
+    { "Id": "sec", "DisplayName": "#faction.hl2.cp.rank.sec", "Order": 9, "Permissions": [], "CanPromoteUpToOrder": 8 }
+  ]
+}
