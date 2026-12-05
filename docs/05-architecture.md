@@ -93,7 +93,7 @@ half_life_2_roleplay/          # dossier du projet (nom de code : Nexus)
 │   │   ├── Player/       # Pawn, contrôleur, arme levée/baissée, animations RP
 │   │   └── UI/           # Composants Razor génériques (inventaire, chat, menu perso, notifications)
 │   └── Schema/           # namespace Nexus.HL2.* — contenu Half-Life 2
-│       ├── SchemaBootstrap.cs   # enregistre classes de chat, hooks, commandes HL2
+│       ├── SchemaBootstrap.cs   # (à venir) enregistre classes de chat et commandes HL2 ; les hooks sont des GameObjectSystem (§6)
 │       ├── Identity/     # CID, Datafile, LoyaltyService, CivilStatus
 │       ├── Combine/      # AlertLevel, CombineLock, Forcefield, Terminal, Biosignal, UnitNaming
 │       ├── Rations/      # RationDispenser, RationService
@@ -144,9 +144,21 @@ Le framework expose des **points d'extension** que le schema implémente. Deux t
 - **Notification** (« il s'est passé X ») : `OnCharacterLoaded`, `OnItemUsed`, `OnPlayerDeath`…
 - **Veto / modification** (« X peut-il se produire ? ») : `CanUseItem`, `CanOpenDoor`, `ModifyChatRecipients`… Le premier refus l'emporte et peut porter un message d'erreur.
 
-Implémentation : des interfaces C# (`ICharacterHooks`, puis `IInventoryHooks`…) implémentées par des composants du schema posés sur `NexusServer`, récupérés via `Scene.GetAll<T>()` 🔍 (vérifier qu'un type interface fonctionne ; `Scene.RunEvent<T>` existe aussi ✅). Les méthodes ont une implémentation par défaut : un hook n'implémente que ce dont il a besoin. Un veto renvoie une clé d'erreur (`string?`), le premier refus l'emporte.
+Implémentation : des interfaces C# (`ICharacterHooks`, puis `IInventoryHooks`…). Les méthodes ont une implémentation par défaut : un hook n'implémente que ce dont il a besoin. Un veto renvoie une clé d'erreur (`string?`), le premier refus l'emporte.
 
-`ICharacterHooks` (M1) : `CanCreateCharacter` (veto), `OnCharacterCreated` (avant la première sauvegarde : ce qu'il écrit dans `Data` est persisté), `OnCharacterLoaded`, `OnCharacterUnloaded` (avant la sauvegarde), `OnCharacterFactionChanged` (après un `/setfaction`, avant la sauvegarde). Pas d'événements `static` : le hotload peut conserver des abonnements fantômes.
+- **Côté schema**, un hook est de préférence un `GameObjectSystem<T>`. Le moteur en crée un dans chaque scène, sans rien poser sur les maps ni écrire de `SchemaBootstrap`. Exemple : `Nexus.HL2.Identity.CidSystem`. Un composant de la scène marche aussi.
+- **Côté framework**, `NexusServer` les collecte avec `Scene.RunEvent<ICharacterHooks>( list.Add )`. Vérifié dans l'éditeur ✅ (26.12.01) : `Scene.RunEvent<T>` et `Scene.GetAll<T>()` acceptent une interface et renvoient **aussi les `GameObjectSystem`**, bien que la doc XML parle seulement de composants.
+- Pièges : `Scene.GetSystems()` figure dans la doc XML mais n'est pas accessible au code de jeu ; `Enumerable.Concat` est refusé par la liste blanche (erreur `SB500`).
+
+`ICharacterHooks` (M1) :
+- `OnCharacterIndexed` : au démarrage, une fois par personnage stocké, supprimés compris. Sert à construire un index (unicité des CID).
+- `CanCreateCharacter` : veto.
+- `OnCharacterCreated` : avant la première sauvegarde, donc ce qu'il écrit dans `Data` est persisté.
+- `OnCharacterLoaded` : persisté aussi.
+- `OnCharacterUnloaded` : avant la sauvegarde.
+- `OnCharacterFactionChanged` : après un `/setfaction`, avant la sauvegarde.
+
+Pas d'événements `static` : le hotload peut conserver des abonnements fantômes.
 
 ## 7. Registres de contenu
 

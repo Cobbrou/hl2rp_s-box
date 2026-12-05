@@ -17,7 +17,11 @@ Quatre notions distinctes, à ne pas mélanger dans le code :
 
 ### 2.1 Citoyens — *ouverte*
 - Faction par défaut, sans whitelist.
-- Reçoit un CID à la création (numéro unique à 5 chiffres, généré côté serveur).
+- Reçoit un CID à la création (numéro unique à 5 chiffres, généré côté serveur). **Implémenté en M1** par `CidSystem` (schema) :
+  - Numéro aléatoire de 10000 à 99999 dans `Data["hl2.cid"]`, jamais réutilisé, même après suppression.
+  - Attribué aux factions marquées du tag `hl2.cid` (`FactionDefinition.Tags`) : à la création, après un `/setfaction` vers une telle faction, ou au premier chargement d'un personnage plus ancien.
+  - Le joueur reçoit son numéro par notification. Log `hl2.cid.issued`.
+  - L'item CID (carte) viendra en M4.
 - Classes possibles (optionnelles, attribuées en RP) : aucune au départ. Les métiers passent par l'UTC ou par des **licences**.
 - Boucle de jeu : ration → travail → échanges → logement → (contrebande / résistance).
 

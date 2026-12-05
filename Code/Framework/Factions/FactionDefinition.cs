@@ -59,6 +59,14 @@ public sealed class FactionDefinition : GameResource
 	/// </summary>
 	[Property] public List<string> Permissions { get; set; } = new();
 
+	/// <summary>
+	/// Free-form markers read by the schema, never by the framework, e.g. <c>hl2.cid</c> (members get a CID).
+	/// Lets content opt into schema behaviour without the framework knowing about it.
+	/// </summary>
+	[Property] public List<string> Tags { get; set; } = new();
+
+	public bool HasTag( string tag ) => Tags.Any( t => string.Equals( t, tag, StringComparison.OrdinalIgnoreCase ) );
+
 	[Property] public List<ClassDefinition> Classes { get; set; } = new();
 
 	/// <summary>

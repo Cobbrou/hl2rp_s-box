@@ -9,6 +9,7 @@
   "MembersRecognizeEachOther": false,
   "Models": [ "models/citizen_human/human.vmdl" ],
   "Permissions": [],
+  "Tags": [ "hl2.cid" ],
   "Classes": [],
   "Ranks": []
 }

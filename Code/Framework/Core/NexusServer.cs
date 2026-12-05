@@ -128,6 +128,16 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	}
 
 	/// <summary>
+	/// Every <see cref="ICharacterHooks"/> of the scene: components and systems alike.
+	/// </summary>
+	IEnumerable<ICharacterHooks> CharacterHooks()
+	{
+		var all = new List<ICharacterHooks>();
+		Scene.RunEvent<ICharacterHooks>( all.Add );
+		return all;
+	}
+
+	/// <summary>
 	/// Push known names to the players whose list changed (targeted, see RecognitionNet).
 	/// </summary>
 	void SendKnownNames()
@@ -189,7 +199,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		Accounts = new AccountService( Persistence, Logger );
 		Pawns = new PawnService( Scene, Logger );
 		Characters = new CharacterService( Persistence, Logger, Factions, Config.Characters, Pawns,
-			() => Scene.GetAll<ICharacterHooks>(), () => Scene.Source?.ResourcePath ?? Scene.Name );
+			CharacterHooks, () => Scene.Source?.ResourcePath ?? Scene.Name );
 
 		try
 		{

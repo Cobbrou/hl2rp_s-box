@@ -9,6 +9,7 @@
   "MembersRecognizeEachOther": true,
   "Models": [ "models/citizen_human/human.vmdl" ],
   "Permissions": [],
+  "Tags": [],
   "Classes": [
     { "Id": "union", "DisplayName": "#faction.hl2.cp.class.union", "Models": [], "Permissions": [] },
     { "Id": "helix", "DisplayName": "#faction.hl2.cp.class.helix", "Models": [], "Permissions": [] },

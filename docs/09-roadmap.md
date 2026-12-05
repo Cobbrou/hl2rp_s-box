@@ -30,7 +30,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] Whitelists + commandes `/whitelist`, `/setfaction`, `/setrank` (+ `/setclass`, whitelist d'un compte hors ligne par SteamID)
 - [x] Reconnaissance (se présenter, affichage nom / description) : `/introduce [nom]`, `RecognitionService` (noms envoyés uniquement à qui les connaît), étiquette `LookAtLabel`, faction `MembersRecognizeEachOther` (PC)
 - [x] Hooks `ICharacterHooks` (`CanCreateCharacter`, `OnCharacterCreated`, `OnCharacterLoaded`, `OnCharacterUnloaded`)
-- [ ] Schema : génération du CID à la création d'un citoyen (dans `data`)
+- [x] Schema : génération du CID à la création d'un citoyen (dans `data`) : `CidSystem` (`GameObjectSystem` + `ICharacterHooks`), factions marquées `hl2.cid`
 
 **Critères :** un joueur crée deux personnages, joue l'un, se déconnecte, revient et retrouve sa position ; un joueur non whitelisté ne peut pas créer de PC ; deux inconnus voient leurs descriptions, puis leurs noms après s'être présentés.
 

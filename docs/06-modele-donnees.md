@@ -123,7 +123,7 @@ Un fichier `.faction` par faction dans `Assets/data/factions/`. Les classes et l
 ```
 FactionDefinition                        (implémenté en M1)
   Id, DisplayName, Description, Color, IsDefault, RequiresWhitelist,
-  MaxCharactersPerAccount (0 = pas de limite propre), MembersRecognizeEachOther (les membres se connaissent sans se présenter), Models[], Permissions[]
+  MaxCharactersPerAccount (0 = pas de limite propre), MembersRecognizeEachOther (les membres se connaissent sans se présenter), Models[], Permissions[], Tags[] (marqueurs lus par le schema seulement, ex. `hl2.cid`)
   Classes[] : ClassDefinition { Id, DisplayName, Models[], Permissions[] }
   Ranks[]   : RankDefinition  { Id, DisplayName, Order, Permissions[], CanPromoteUpToOrder (-1 = aucun) }
 
@@ -197,7 +197,7 @@ Plus tard (avec leur jalon) :
 ```
 
 Types minimaux : `chat.*`, `item.*`, `money.*`, `combat.damage`, `combat.death`, `admin.*`, `character.*`, `datafile.*`.
-Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`, `admin.command` (toute commande soumise à permission, avec le rôle de l'auteur et la cible), `command.error`, `pawn.spawn_failed` ; M1 : `content.invalid` (définition de contenu ignorée ou suspecte), `character.created`, `character.deleted`, `character.restored`, `character.loaded`, `character.unloaded`, `character.load_failed`, `character.save_failed`, `character.error`, `character.introduced` (nom donné, et s'il est vrai), `admin.whitelist.grant`, `admin.whitelist.revoke`, `admin.character.faction`, `admin.character.rank`, `admin.character.class`.
+Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`, `admin.command` (toute commande soumise à permission, avec le rôle de l'auteur et la cible), `command.error`, `pawn.spawn_failed` ; M1 : `content.invalid` (définition de contenu ignorée ou suspecte), `character.created`, `character.deleted`, `character.restored`, `character.loaded`, `character.unloaded`, `character.load_failed`, `character.save_failed`, `character.error`, `character.introduced` (nom donné, et s'il est vrai), `hl2.cid.issued`, `hl2.cid.exhausted`, `admin.whitelist.grant`, `admin.whitelist.revoke`, `admin.character.faction`, `admin.character.rank`, `admin.character.class`.
 
 ## 11. ServerConfig (`config.json`)
 

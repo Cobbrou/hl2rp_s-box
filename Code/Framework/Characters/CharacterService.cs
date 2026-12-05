@@ -63,10 +63,16 @@ public sealed class CharacterService
 		ReportErrors( result, null );
 
 		var now = DateTime.UtcNow;
+		var listeners = hooks().ToList();
 		foreach ( var character in result.Characters )
 		{
 			if ( ReservesName( character, now ) )
 				names[CharacterValidator.NameKey( character.Name )] = character.Id;
+
+			foreach ( var hook in listeners )
+			{
+				hook.OnCharacterIndexed( character );
+			}
 		}
 	}
 

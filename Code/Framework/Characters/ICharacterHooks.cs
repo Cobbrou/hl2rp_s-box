@@ -5,12 +5,19 @@ using Nexus.Accounts;
 namespace Nexus.Characters;
 
 /// <summary>
-/// Extension points of the character lifecycle (docs/05-architecture.md §6). Implement it on a component
-/// placed in the scene (normally on the NexusServer object); every implementation is called, on the host only.
+/// Extension points of the character lifecycle (docs/05-architecture.md §6). Implement it on a
+/// <see cref="GameObjectSystem"/> (created by the engine in every scene, nothing to place: the schema's way in)
+/// or on a component in the scene. Every implementation is called, on the host only.
 /// Every method has a default, so implement only what you need.
 /// </summary>
 public interface ICharacterHooks
 {
+	/// <summary>
+	/// At startup the host reads every stored character once (deleted ones included); called for each.
+	/// Use it to build your own index (e.g. numbers that must stay unique). Changes to the record are not saved.
+	/// </summary>
+	void OnCharacterIndexed( CharacterRecord character ) { }
+
 	/// <summary>
 	/// Veto a creation after the framework's own checks passed. Return an error localization key to refuse,
 	/// or null to allow. The first refusal wins.

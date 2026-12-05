@@ -1,0 +1,7 @@
+{
+  "@prefix": "hl2",
+  "cid.issued": {
+    "fr": "Votre numéro de citoyen (CID) : {Cid}. Retenez-le.",
+    "en": "Your citizen ID (CID): {Cid}. Remember it."
+  }
+}
