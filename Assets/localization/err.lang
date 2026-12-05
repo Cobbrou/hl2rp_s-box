@@ -1,0 +1,7 @@
+{
+  "@prefix": "err",
+  "generic": {
+    "fr": "Une erreur est survenue.",
+    "en": "Something went wrong."
+  }
+}

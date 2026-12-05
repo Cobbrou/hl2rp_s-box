@@ -1,0 +1,59 @@
+# 07 — UI / UX
+
+Toute l'UI est en **Razor** (`PanelComponent`). Principes :
+- **Diégétique quand c'est possible** : le HUD PC est une visière, les terminaux sont des écrans dans le monde ou des fenêtres stylisées « Combine ».
+- **Minimaliste pour les citoyens** : pas de barre de vie permanente géante ; des informations contextuelles.
+- **Clavier d'abord** : raccourcis pour tout ce qui sert souvent (inventaire, chat, lever l'arme, interaction).
+- **Toutes les chaînes passent par la localisation** (clés `#ui.…`), avec le français par défaut.
+- L'UI **n'applique jamais** de changement d'état elle-même. Elle envoie une requête et affiche le résultat répliqué.
+
+## 1. Écrans et priorités
+
+| Écran | Prio | Description |
+|---|---|---|
+| Menu principal | P0 | Fond animé (vue de la Cité, Citadelle). Liste des personnages, Créer, Jouer, Supprimer, Options, Règles du serveur |
+| Création de personnage | P0 | Étapes : faction → modèle (aperçu 3D rotatif) → nom + description → (schema) récapitulatif CID |
+| HUD citoyen | P0 | Coin bas : santé (seulement si blessé), jetons (sur demande), arme levée ou baissée, notifications |
+| Chatbox | P0 | Onglets IC / OOC / Radio / Staff, couleurs par classe de chat, historique, autocomplétion des commandes |
+| Inventaire | P0 | Grille, glisser-déposer, infobulle (nom, description, données d'instance utiles), menu contextuel (utiliser, jeter, donner, examiner) ; double panneau pour conteneur ou fouille |
+| Menu d'interaction | P0 | Viser une entité ou un joueur + touche E : roue ou liste d'actions contextuelles (se présenter, donner, menotter, fouiller, montrer son CID…) |
+| Barre de progression | P0 | Action longue (menotter, crocheter, travailler), annulable |
+| Écran « regarder quelqu'un » | P0 | Nom (si reconnu) ou extrait de description, sous le réticule ; touche pour la description complète |
+| Scoreboard | P0 | Liste des joueurs **par nom OOC Steam** et ping. **Pas de faction ni de nom RP** pour éviter le métagaming (configurable) |
+| Notifications | P0 | Toasts (succès, erreur, info) |
+| Panneau vendeur | P0 | Liste achat / vente, prix, stock |
+| HUD PC (visière) | P1 | Teinte, overlay de lignes, nom d'unité, niveau d'alerte, liste des unités actives avec état du biosignal, flux de `/request` et alertes, points de navigation |
+| Terminal Combine | P1 | Recherche par CID ; affichage du datafile, ajout d'entrée, modification des PL (selon le rang), gestion des BOL, niveau d'alerte |
+| Terminal citoyen | P1 | Consultation de son propre statut, `/request` |
+| Écran Breencast | P1 | Rendu sur des écrans de la map (panneau 3D dans le monde) |
+| Menu personnage (F1) | P1 | Infos sur son personnage, description modifiable, groupes, reconnaissances |
+| Panneau admin | P0 minimal, P1 complet | Joueurs connectés, actions rapides, whitelists, logs filtrables, éditeur de vendeurs, outils d'event |
+| Panneau de groupe | P1 | Membres, rôles, invitations |
+| Éditeur de notes / papiers | P2 | Écrire et lire des notes |
+| Craft | P1 | Liste des recettes disponibles à l'établi, ingrédients manquants surlignés |
+
+## 2. Identité visuelle (proposition)
+
+- **Interface citoyenne** : tons gris et beiges désaturés, typographie sobre, rappel des affiches de propagande.
+- **Interface Combine** : bleu cyan sur fond noir translucide, police monospace, numérotation systématique (« ENTRÉE 0042 »), animations de balayage.
+- **Interface staff** : neutre et fonctionnelle, clairement distincte (pour éviter de la confondre avec du contenu RP sur les captures).
+
+## 3. Raccourcis par défaut (proposition)
+
+| Touche | Action |
+|---|---|
+| `Y` / `Entrée` | Chat IC |
+| `U` | Chat OOC |
+| `Tab` (maintenu) | Scoreboard |
+| `I` | Inventaire |
+| `E` | Interagir |
+| `B` (maintenu) | Lever ou baisser l'arme |
+| `F1` | Menu personnage |
+| `F3` | Animations RP |
+| `F4` | Panneau admin (si permission) |
+
+## 4. Accessibilité
+
+- Taille du texte de chat réglable, option de contraste.
+- Messages importants doublés d'un son (alerte, mention de son nom en chat).
+- Aucune information transmise **uniquement** par la couleur (ex. statut civique : couleur **et** libellé).

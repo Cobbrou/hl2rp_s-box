@@ -1,0 +1,15 @@
+{
+  "@prefix": "ui",
+  "game.title": {
+    "fr": "Nexus — Half-Life 2 Roleplay",
+    "en": "Nexus — Half-Life 2 Roleplay"
+  },
+  "menu.play": {
+    "fr": "Jouer",
+    "en": "Play"
+  },
+  "menu.quit": {
+    "fr": "Quitter",
+    "en": "Quit"
+  }
+}

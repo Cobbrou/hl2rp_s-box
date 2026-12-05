@@ -1,0 +1,69 @@
+# 11 — Conventions de développement
+
+## 1. Langues
+- **Code** (identifiants, noms de fichiers, commits) : **anglais**.
+- **Commentaires XML de documentation** (`///`) : anglais (cohérence avec l'API S&Box).
+- **Commentaires explicatifs ponctuels** : français ou anglais, au choix, mais cohérents dans un même fichier.
+- **Documentation du projet** (`docs/`) : **français**.
+- **Texte visible par le joueur** : jamais en dur. Toujours une clé de localisation (`#ui.inventory.title`), avec des valeurs dans des ressources `Assets/localization/*.lang` (voir §8).
+
+## 2. Style C#
+- Style S&Box / Facepunch : tabulations, accolades sur une nouvelle ligne, espaces dans les parenthèses d'appel (`Foo( bar )`). Suivre le `.editorconfig` du projet s'il existe.
+- `PascalCase` pour les types, méthodes et propriétés ; `camelCase` pour les variables locales ; `_camelCase` interdit (convention S&Box : pas de préfixe).
+- Un type public par fichier ; le nom du fichier est le nom du type.
+- Composants : `sealed` par défaut, sauf s'ils sont conçus pour être hérités.
+- Pas d'état `static` mutable (problèmes de hotload et de multi-scène). Les services vivent sur `NexusServer`.
+- `async` / `await` pour la persistance et le HTTP. Jamais de `.Result` ni de `.Wait()`.
+- Nullabilité explicite (`?`) sur les références qui peuvent être nulles.
+
+## 3. Modèle obligatoire pour une méthode `[Rpc.Host]`
+
+```csharp
+[Rpc.Host]
+public void RequestDropItem( Guid itemId )
+{
+	var ctx = NexusServer.Current.Resolve( Rpc.Caller );      // compte + personnage
+	if ( ctx is null || !ctx.HasCharacter ) return;
+	if ( !ctx.RateLimit( "inventory", 10, 1f ) ) return;      // 10 par seconde
+	if ( ctx.Character.IsRestrained ) { ctx.Notify( "#err.restrained" ); return; }
+
+	var result = InventoryService.TryDrop( ctx.Character, itemId );
+	if ( !result.Ok ) { ctx.Notify( result.ErrorKey ); return; }
+	// La réplication est faite par le service (RPC ciblé / Sync FromHost).
+}
+```
+
+Aucune logique métier dans la méthode RPC : elle **résout, filtre, délègue**.
+
+## 4. Git
+- Branches : `main` (stable), `dev` (intégration), `feat/<sujet>`, `fix/<sujet>`.
+- Commits au format **Conventional Commits** : `feat(inventory): add grid placement validation`, `fix(chat): whisper range not applied`, `docs: update roadmap M2`.
+- Une PR = une fonctionnalité cohérente + la mise à jour de la doc concernée + les critères testés décrits.
+
+## 5. Tests
+- **Logique de domaine** (C# pur) : tests unitaires 🔍 (vérifier le support des tests unitaires dans les projets S&Box ; sinon un projet de tests séparé qui compile les fichiers de domaine).
+- **Multijoueur** : S&Box permet de lancer plusieurs instances locales (🔍 page « Testing Multiplayer » de la doc). Chaque jalon a des critères d'acceptation multi-clients (`09-roadmap.md`).
+- **Checklist manuelle de non-régression** dans `docs/tests/` (à créer en M1) : créer un personnage, échanger un item, redémarrer, vérifier la persistance.
+
+## 6. Documentation vivante
+- Toute décision structurante = un **ADR** dans `docs/adr/` (numéroté, statut, contexte, décision, conséquences).
+- Si une implémentation diverge de la doc, **mettre à jour la doc dans la même PR**.
+- Les API S&Box non vérifiées sont marquées 🔍 dans la doc. Une fois vérifiées, remplacer par ✅ ou corriger.
+
+## 7. Contenu
+- IDs de contenu : `<espace>.<nom>` en minuscules, avec underscores : `hl2.water`, `hl2.cp_baton`, `nexus.test_box`.
+- Un ID publié n'est **jamais renommé** (les sauvegardes y font référence). Pour remplacer un ID, on crée une migration.
+
+## 8. Localisation (vérifié avec le moteur 26.12.01 ✅)
+- Les textes sont des ressources **`.lang`** (type d'asset « Language ») dans `Assets/localization/`, un fichier par domaine : `ui.lang`, `err.lang`, puis `chat.lang`, `item.lang`…
+- Format : `@prefix` commun, puis une entrée par clé avec **toutes les langues côte à côte**. Toujours remplir `fr` **et** `en` : quand la langue du joueur manque, le moteur retombe sur l'anglais.
+
+```json
+{
+  "@prefix": "ui",
+  "menu.play": { "fr": "Jouer", "en": "Play" }
+}
+```
+
+- Utilisation : `#ui.menu.play` dans un texte Razor, `Language.GetPhrase( "ui.menu.play", data )` en C# (variables `{Name}` via le dictionnaire `data`).
+- Les `.lang` sont rechargés à chaud par l'éditeur. L'ancien format (`Localization/<langue>/*.json` à la racine) n'est **pas** rechargé à chaud et n'est pas utilisé.
