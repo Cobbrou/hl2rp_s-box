@@ -9,6 +9,7 @@ using Nexus.Commands;
 using Nexus.Factions;
 using Nexus.Persistence;
 using Nexus.Player;
+using Nexus.UI;
 using Sandbox.Network;
 
 namespace Nexus;
@@ -71,6 +72,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	{
 		// Every machine holds its own copy of its character menu.
 		GameObject.GetOrAddComponent<CharacterClient>();
+		NexusUi.EnsureCreated( Scene );
 	}
 
 	protected override async Task OnLoad()
@@ -248,8 +250,9 @@ public sealed class NexusServer : Component, Component.INetworkListener
 				data[name] = value;
 		}
 
-		// 🔍 Console only until the notification UI exists (M1).
-		Log.Info( $"[Nexus] {Language.GetPhrase( key, data )}" );
+		var text = Language.GetPhrase( key, data );
+		Log.Info( $"[Nexus] {text}" );
+		NotificationFeed.Current?.Push( text, key.StartsWith( "err.", StringComparison.Ordinal ) ? NotificationKind.Error : NotificationKind.Info );
 	}
 
 	bool Component.INetworkListener.AcceptConnection( Connection channel, ref string reason )

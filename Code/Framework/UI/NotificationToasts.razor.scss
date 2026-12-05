@@ -1,0 +1,39 @@
+NotificationToasts {
+	position: absolute;
+	top: 24px;
+	right: 24px;
+	width: 420px;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 8px;
+	pointer-events: none;
+	z-index: 100;
+
+	.toast {
+		padding: 10px 14px;
+		max-width: 420px;
+		background-color: rgba( 20, 22, 24, 0.92 );
+		border-left: 4px solid #9e9985;
+		color: #e8e4d8;
+		font-size: 15px;
+		font-family: Poppins;
+		transition: all 0.25s ease-out;
+
+		&.error {
+			border-left: 4px solid #c0503a;
+		}
+
+		&:intro {
+			opacity: 0;
+			transform: translateX( 30px );
+		}
+
+		&:outro {
+			opacity: 0;
+		}
+
+		label {
+			white-space: normal;
+		}
+	}
+}

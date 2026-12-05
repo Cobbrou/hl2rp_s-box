@@ -128,6 +128,7 @@ half_life_2_roleplay/          # dossier du projet (nom de code : Nexus)
 - **Pawn** (`prefabs/player.prefab`, `NetworkMode.Object`) : `PlayerController` natif ✅ (déplacement, caméra 1ʳᵉ/3ᵉ personne via `ToggleCameraModeButton = "view"`, touche C), modes `MoveModeWalk/Ladder/Swim` ✅, notre `ObserverMoveMode : MoveMode` ✅ (vol libre, adapté du `NoclipMoveMode` de l'addon Sandbox) et `NexusPawn` (état observateur `[Sync( FromHost )]`, `TeleportTo` en `[Rpc.Owner( NetFlags.HostOnly | NetFlags.Reliable )]`). Modèle `models/citizen_human/human.vmdl` ; pas de `Dresser` (l'apparence viendra de la faction, pas de l'avatar Steam).
 - Le mouvement appartenant au client propriétaire, l'hôte téléporte un joueur en lui **demandant** de se déplacer (RPC vers le propriétaire). L'hôte lit les positions répliquées des pawns.
 - L'observateur ignore les collisions via le tag `noclip` (règle `"noclip": "Ignore"` dans `ProjectSettings/Collision.config`) et ses renderers sont masqués chez les autres. 🔍 L'état reste répliqué à tous : un client modifié pourrait voir les observateurs (à corriger avec la visibilité réseau, P2).
+- **UI locale** : `NexusUi.EnsureCreated( Scene )`, appelé par `NexusServer.OnAwake`, crée sur chaque client (pas sur un serveur dédié) un GameObject « Nexus UI » en `NetworkMode.Never` avec `ScreenPanel` et les `PanelComponent` du framework. Une map n'a donc besoin que de l'objet NexusServer.
 - `GameObjectSystem` existe ✅ ; non retenu pour l'instant : un composant posé dans la scène est visible et réglable dans l'éditeur.
 
 ## 6. Hooks (extensibilité à la Helix)
@@ -195,7 +196,7 @@ public interface IPersistenceProvider
 
 - **Toute** méthode `[Rpc.Host]` commence par : résoudre l'appelant, vérifier qu'il a un personnage chargé, vérifier ses permissions et son état (menotté, mort…), vérifier la distance pour toute interaction avec le monde, puis passer le **rate limiter** (par connexion et par type d'action).
   - Implémenté en M0 : `NexusServer.Resolve( connection )` renvoie un `PlayerContext` (`ctx.Has( node )`, `ctx.RateLimit( action, max, perSeconds )`, `ctx.Notify( key, args )`). `RateLimiter` est un seau à jetons par connexion et par action, purgé à la déconnexion. Les commandes sont limitées à 5 par seconde.
-  - `ctx.Notify` envoie une **clé de localisation** et ses arguments par RPC ciblé ; le client traduit, donc le message s'affiche dans la langue du joueur. Affichage dans la console en attendant l'UI de notifications.
+  - `ctx.Notify` envoie une **clé de localisation** et ses arguments par RPC ciblé ; le client traduit, donc le message s'affiche dans la langue du joueur. Affichage en toast (`NotificationFeed` + `NotificationToasts`) et dans la console.
 - Ne jamais faire confiance à un ID d'item, une position ou un montant envoyé par le client sans le recouper avec l'état serveur.
 - Le mouvement du joueur reste possédé par le client (choix S&Box par défaut). On ajoute des contrôles de cohérence côté hôte (vitesse maximale, téléportation suspecte) qui sont journalisés et non bloquants au MVP.
 
