@@ -17,6 +17,13 @@ public interface IPersistenceProvider
 	bool IsDurable { get; }
 
 	/// <summary>
+	/// Load the operator configuration, or null if there is none yet. Throws if it exists but can't be read.
+	/// </summary>
+	Task<ServerConfig?> LoadConfig();
+
+	Task SaveConfig( ServerConfig config );
+
+	/// <summary>
 	/// Load an account, or null if it doesn't exist yet. Throws if the document exists but can't be read.
 	/// </summary>
 	Task<AccountRecord?> LoadAccount( ulong steamId );

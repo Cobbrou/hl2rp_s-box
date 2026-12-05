@@ -19,5 +19,45 @@
   "account.load_failed": {
     "fr": "Impossible de charger votre compte. Contactez le staff.",
     "en": "Your account could not be loaded. Please contact the staff."
+  },
+  "rate_limited": {
+    "fr": "Doucement : trop d'actions en peu de temps.",
+    "en": "Slow down: too many actions in a short time."
+  },
+  "command.unknown": {
+    "fr": "Commande inconnue : /{Name}",
+    "en": "Unknown command: /{Name}"
+  },
+  "command.no_permission": {
+    "fr": "Vous n'avez pas la permission d'utiliser cette commande.",
+    "en": "You don't have permission to use this command."
+  },
+  "command.usage": {
+    "fr": "Utilisation : {Usage}",
+    "en": "Usage: {Usage}"
+  },
+  "command.bad_integer": {
+    "fr": "« {Value} » n'est pas un nombre entier.",
+    "en": "\"{Value}\" is not a whole number."
+  },
+  "command.player_not_found": {
+    "fr": "Aucun joueur ne correspond à « {Query} ».",
+    "en": "No player matches \"{Query}\"."
+  },
+  "command.player_ambiguous": {
+    "fr": "Plusieurs joueurs correspondent à « {Query} » : {Names}. Précisez.",
+    "en": "Several players match \"{Query}\": {Names}. Be more specific."
+  },
+  "command.self": {
+    "fr": "Vous ne pouvez pas vous cibler vous-même.",
+    "en": "You can't target yourself."
+  },
+  "command.no_pawn": {
+    "fr": "Vous n'êtes pas en jeu.",
+    "en": "You are not in the world."
+  },
+  "command.target_no_pawn": {
+    "fr": "{Name} n'est pas en jeu.",
+    "en": "{Name} is not in the world."
   }
 }

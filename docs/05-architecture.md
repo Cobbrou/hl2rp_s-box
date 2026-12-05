@@ -17,7 +17,10 @@
 - `NetList<T>` / `NetDictionary<K,V>` sont synchronisables, avec un événement `OnChanged` ✅. `[Change(nameof(Callback))]` sert de callback de changement ✅.
 - RPC : `[Rpc.Broadcast]`, `[Rpc.Owner]`, `[Rpc.Host]` ✅. Les arguments supportés sont les mêmes types que `[Sync]` : types valeur non managés, `string`, `GameObject`, `Component`, `GameResource`, `Connection` ✅.
 - `Rpc.Caller` donne la connexion appelante, ce qui permet de valider côté hôte ✅ (présent dans l'API du moteur 26.12.01, avec `Rpc.CallerId`).
-- Filtrage des destinataires d'un broadcast possible 🔍 (`Rpc.FilterInclude` / `Rpc.FilterExclude`).
+- Filtrage des destinataires d'un broadcast ✅ : `using ( Rpc.FilterInclude( connection ) ) { MonRpc(); }` (surcharges : une connexion, une liste, un prédicat). C'est notre « RPC ciblé » (utilisé par `NexusServer.Notify`).
+- RPC **statiques** possibles ✅ (`[Rpc.Broadcast] static void …`, utilisés par l'addon Sandbox du moteur).
+- `NetFlags.HostOnly` ✅ : seul l'hôte peut appeler le RPC (`[Rpc.Owner( NetFlags.HostOnly )]`, `[Rpc.Broadcast( NetFlags.HostOnly )]`). **Obligatoire** sur tout RPC qui modifie l'état d'un joueur depuis l'hôte (téléportation…), sinon n'importe quel client pourrait l'appeler.
+- `[ConCmd( "nom", ConVarFlags.Server )] static void X( Connection source, string a, … )` ✅ : la commande tapée par un client s'exécute **sur l'hôte**, avec la connexion appelante en premier paramètre. Arguments découpés par espaces, guillemets respectés, arguments en trop ignorés (vérifié).
 - `Component.INetworkListener` (callbacks hôte) : `AcceptConnection`, `OnConnected`, `OnDisconnected`, `OnActive(Connection)`, `OnBecameHost`, `OnHostChanged` ✅.
 - **La doc officielle dit elle-même que le réseau de S&Box ne vise pas d'abord un modèle serveur-autoritaire « à toute épreuve »** : il privilégie la simplicité. Pour un RP avec économie, **c'est à nous d'imposer l'autorité de l'hôte**. Voir l'ADR 0001.
 
@@ -118,7 +121,10 @@ half_life_2_roleplay/          # dossier du projet (nom de code : Nexus)
   - `OnBecameHost` ✅ : migration d'hôte (activée par le template, `SandboxHostMigration`). Elle n'existe qu'en lobby, donc en mode démo : le nouvel hôte redémarre les services en mémoire.
 - `Connection.SteamId` est un `SteamId` ✅ convertible implicitement en `ulong` ; `Connection.IsActive` ✅ sert à détecter un joueur parti pendant un chargement asynchrone.
 - ⚠️ Plusieurs instances locales (test multijoueur sur une même machine) partagent la même SteamID, donc le même compte.
-- Le pawn du joueur n'est spawné qu'**après** la sélection d'un personnage : `prefab.Clone(...)` puis `NetworkSpawn(connection)` 🔍 (la surcharge avec une connexion apparaît dans l'exemple `OnActive` de la doc).
+- Le pawn du joueur n'est spawné qu'**après** la sélection d'un personnage (M1 ; en M0 il apparaît dès que le compte est chargé) : `prefab.Clone( new CloneConfig { StartEnabled = false, Transform = … } )` puis `go.NetworkSpawn( true, connection )` ✅ (`PawnService`).
+- **Pawn** (`prefabs/player.prefab`, `NetworkMode.Object`) : `PlayerController` natif ✅ (déplacement, caméra 1ʳᵉ/3ᵉ personne via `ToggleCameraModeButton = "view"`, touche C), modes `MoveModeWalk/Ladder/Swim` ✅, notre `ObserverMoveMode : MoveMode` ✅ (vol libre, adapté du `NoclipMoveMode` de l'addon Sandbox) et `NexusPawn` (état observateur `[Sync( FromHost )]`, `TeleportTo` en `[Rpc.Owner( NetFlags.HostOnly )]`). Modèle `models/citizen_human/human.vmdl` ; pas de `Dresser` (l'apparence viendra de la faction, pas de l'avatar Steam).
+- Le mouvement appartenant au client propriétaire, l'hôte téléporte un joueur en lui **demandant** de se déplacer (RPC vers le propriétaire). L'hôte lit les positions répliquées des pawns.
+- L'observateur ignore les collisions via le tag `noclip` (règle `"noclip": "Ignore"` dans `ProjectSettings/Collision.config`) et ses renderers sont masqués chez les autres. 🔍 L'état reste répliqué à tous : un client modifié pourrait voir les observateurs (à corriger avec la visibilité réseau, P2).
 - `GameObjectSystem` existe ✅ ; non retenu pour l'instant : un composant posé dans la scène est visible et réglable dans l'éditeur.
 
 ## 6. Hooks (extensibilité à la Helix)
@@ -170,13 +176,17 @@ public interface IPersistenceProvider
 
 ## 9. Configuration
 
-- `NexusConfig` (ressource) contient les valeurs par défaut versionnées dans le repo.
-- `FileSystem.Data/config.json` sur le serveur contient les surcharges de l'opérateur (fusion au démarrage), pour changer les portées du chat, les cooldowns ou les prix sans recompiler.
+> **Implémenté en M0** (`Core/ServerConfig.cs`) : `config.json` lu et écrit via `IPersistenceProvider` (`LoadConfig` / `SaveConfig`). Au premier démarrage, il est créé avec les valeurs par défaut du code pour que l'opérateur ait un fichier à modifier. Contenu actuel : `owners` (SteamID) et `roles` (nœuds par rôle, héritage). Un `config.json` illisible bloque le démarrage (*fail closed*, comme les bans). En mode démo, la configuration par défaut s'applique.
+
+- Écart avec la cible : les valeurs par défaut sont dans le code, pas encore dans une ressource `NexusConfig`. À revoir quand la config contiendra du réglage de gameplay (portées du chat, cooldowns, prix).
+- `FileSystem.Data/config.json` sur le serveur contient les surcharges de l'opérateur, pour changer les portées du chat, les cooldowns ou les prix sans recompiler. Une clé absente du fichier prend la valeur par défaut.
 - Les valeurs modifiables à chaud passent par une commande admin `/config set <clé> <valeur>` (permission).
 
 ## 10. Sécurité et anti-abus
 
 - **Toute** méthode `[Rpc.Host]` commence par : résoudre l'appelant, vérifier qu'il a un personnage chargé, vérifier ses permissions et son état (menotté, mort…), vérifier la distance pour toute interaction avec le monde, puis passer le **rate limiter** (par connexion et par type d'action).
+  - Implémenté en M0 : `NexusServer.Resolve( connection )` renvoie un `PlayerContext` (`ctx.Has( node )`, `ctx.RateLimit( action, max, perSeconds )`, `ctx.Notify( key, args )`). `RateLimiter` est un seau à jetons par connexion et par action, purgé à la déconnexion. Les commandes sont limitées à 5 par seconde.
+  - `ctx.Notify` envoie une **clé de localisation** et ses arguments par RPC ciblé ; le client traduit, donc le message s'affiche dans la langue du joueur. Affichage dans la console en attendant l'UI de notifications.
 - Ne jamais faire confiance à un ID d'item, une position ou un montant envoyé par le client sans le recouper avec l'état serveur.
 - Le mouvement du joueur reste possédé par le client (choix S&Box par défaut). On ajoute des contrôles de cohérence côté hôte (vitesse maximale, téléportation suspecte) qui sont journalisés et non bloquants au MVP.
 

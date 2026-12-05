@@ -10,12 +10,26 @@
 | `superadmin` | Plus configuration du serveur, gestion des rôles inférieurs, suppression de datafiles |
 | `owner` | Tout, y compris la gestion des superadmins. Défini dans la config serveur (SteamID), pas en jeu |
 
+**Implémentation (M0)** :
+- Le rôle est stocké dans le compte (`role`). Les rôles et leurs nœuds sont définis dans `config.json` (section `roles`, avec `inherits`), créé avec les valeurs par défaut au premier démarrage.
+- `owner` ne vient **que** de `config.json` (`owners`). Un `"owner"` écrit dans un compte est ignoré et traité comme `user`. Un rôle inconnu vaut `user`.
+- **Hors serveur dédié** (éditeur, démo), l'hôte local est `owner` automatiquement, pour pouvoir tester les commandes staff sans configuration. Jamais sur un serveur dédié.
+
+| Rôle | Hérite de | Nœuds par défaut |
+|---|---|---|
+| `user` | — | aucun |
+| `moderator` | `user` | `nexus.admin.teleport`, `nexus.admin.observer`, `nexus.admin.kick`, `nexus.admin.logs` |
+| `admin` | `moderator` | `nexus.admin.ban`, `nexus.admin.whitelist`, `nexus.admin.character.*`, `nexus.admin.item.*`, `nexus.admin.money.*`, `nexus.admin.event` |
+| `superadmin` | `admin` | `nexus.admin.*`, `nexus.config.*` |
+| `owner` | `superadmin` | `*` |
+
 ## 2. Permissions par nœuds
 
 - Une permission est une chaîne hiérarchique : `nexus.admin.teleport`, `nexus.admin.item.spawn`, `hl2.cp.datafile.edit`.
 - Les rôles de compte reçoivent des listes de nœuds (joker `nexus.admin.*` autorisé).
 - Les **rangs et classes de faction** donnent aussi des nœuds (ex. le rang OfC donne `hl2.cp.loyalty.modify`).
-- Vérification unique : `Permissions.Has(character|account, "node")`, qui agrège rôle de compte, faction, classe et rang.
+- Vérification unique : `Permissions.Has( ctx, "node" )` (`ctx` = `PlayerContext`), qui agrège rôle de compte, faction, classe et rang. En M0, seul le rôle de compte donne des nœuds.
+- Jokers : `*` couvre tout ; `a.b.*` couvre `a.b.c` et `a.b.c.d`, mais pas `a.b`.
 - Aucun `if (rank == "OfC")` dans le code : on vérifie toujours un nœud.
 
 ## 3. Commandes staff (MVP en gras)
@@ -39,6 +53,9 @@
 | `/report <message>` | user | Ticket au staff (voir §5) |
 
 - Chaque commande est déclarée avec : nom, alias, nœud de permission, signature d'arguments typée (joueur, entier, durée, texte restant), aide.
+- **Implémenté en M0** : `CommandRegistry` (`Code/Framework/Commands/`). Types d'arguments : `Word`, `Integer`, `Player`, `Text` (le type durée viendra avec `/ban`). Le schema enregistre ses propres commandes dans le même registre.
+- **En attendant le chat (M2)**, on tape les commandes dans la console S&Box : `nx goto Bob`, `nx observer`. La commande console `nx` s'exécute sur l'hôte (`ConVarFlags.Server`). Le chat appellera le même registre.
+- Commandes disponibles : `/goto`, `/bring` (`nexus.admin.teleport`), `/observer` ou `/obs` (`nexus.admin.observer`).
 - Résolution de `<joueur>` : SteamID, nom Steam partiel ou nom RP partiel. En cas d'ambiguïté, on affiche la liste au lieu d'agir.
 - **Toute commande staff est journalisée** (`admin.*`).
 

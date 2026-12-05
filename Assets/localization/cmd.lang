@@ -1,0 +1,31 @@
+{
+  "@prefix": "cmd",
+  "goto.help": {
+    "fr": "Se téléporter devant un joueur.",
+    "en": "Teleport in front of a player."
+  },
+  "goto.done": {
+    "fr": "Téléporté vers {Name}.",
+    "en": "Teleported to {Name}."
+  },
+  "bring.help": {
+    "fr": "Amener un joueur devant soi.",
+    "en": "Bring a player in front of you."
+  },
+  "bring.done": {
+    "fr": "{Name} a été amené devant vous.",
+    "en": "{Name} was brought to you."
+  },
+  "observer.help": {
+    "fr": "Activer ou désactiver le mode observateur (invisible, sans collision).",
+    "en": "Toggle observer mode (invisible, no collision)."
+  },
+  "observer.on": {
+    "fr": "Mode observateur activé.",
+    "en": "Observer mode enabled."
+  },
+  "observer.off": {
+    "fr": "Mode observateur désactivé.",
+    "en": "Observer mode disabled."
+  }
+}

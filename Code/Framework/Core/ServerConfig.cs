@@ -1,0 +1,24 @@
+#nullable enable
+
+namespace Nexus;
+
+/// <summary>
+/// Operator configuration, stored as <c>config.json</c> by the persistence provider.
+/// Written with defaults on first start so the operator has something to edit.
+/// </summary>
+public sealed class ServerConfig
+{
+	public const int CurrentSchemaVersion = 1;
+
+	public int SchemaVersion { get; set; } = CurrentSchemaVersion;
+
+	/// <summary>
+	/// SteamIDs with the owner role. The owner role can only be granted here, never in game.
+	/// </summary>
+	public List<ulong> Owners { get; set; } = new();
+
+	/// <summary>
+	/// Account roles and the permission nodes they grant. Missing from the file = defaults.
+	/// </summary>
+	public List<RoleDefinition> Roles { get; set; } = RoleDefinition.CreateDefaults();
+}

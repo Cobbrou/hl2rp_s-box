@@ -1,9 +1,12 @@
 #nullable enable
 
 using System;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Nexus.Accounts;
+using Nexus.Commands;
 using Nexus.Persistence;
+using Nexus.Player;
 using Sandbox.Network;
 
 namespace Nexus;
@@ -30,6 +33,11 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	/// </summary>
 	[Property] public bool StartLobby { get; set; } = true;
 
+	/// <summary>
+	/// Prefab spawned for each player. Its root needs a <see cref="NexusPawn"/>.
+	/// </summary>
+	[Property] public GameObject? PlayerPrefab { get; set; }
+
 	public ServerMode Mode { get; private set; }
 
 	/// <summary>
@@ -37,11 +45,16 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	/// </summary>
 	public bool IsReady { get; private set; }
 
+	public ServerConfig? Config { get; private set; }
 	public IPersistenceProvider? Persistence { get; private set; }
 	public DocumentMigrator? Migrator { get; private set; }
 	public NexusLogger? Logger { get; private set; }
+	public RateLimiter? RateLimiter { get; private set; }
+	public PermissionService? PermissionService { get; private set; }
 	public BanService? Bans { get; private set; }
 	public AccountService? Accounts { get; private set; }
+	public CommandRegistry? Commands { get; private set; }
+	public PawnService? Pawns { get; private set; }
 
 	protected override async Task OnLoad()
 	{
@@ -81,19 +94,32 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			? new MemoryPersistenceProvider()
 			: new JsonFileProvider( FileSystem.Data, Migrator );
 		Logger = new NexusLogger( Persistence );
-		Bans = new BanService( Persistence, Logger );
-		Accounts = new AccountService( Persistence, Logger );
 
 		try
 		{
+			Config = await Persistence.LoadConfig();
+			if ( Config is null )
+			{
+				Config = new ServerConfig();
+				await Persistence.SaveConfig( Config );
+			}
+
+			Bans = new BanService( Persistence, Logger );
 			await Bans.Load();
 		}
 		catch ( Exception e )
 		{
-			// Fail closed: without a readable ban list nobody gets in, and the file is left untouched.
-			Logger.Write( "server.boot_failed", $"Could not load the ban list, refusing all connections: {e.Message}" );
+			// Fail closed: nobody gets in, and the unreadable file is left untouched.
+			Logger.Write( "server.boot_failed", $"Could not load config or bans, refusing all connections: {e.Message}" );
 			return;
 		}
+
+		RateLimiter = new RateLimiter( () => RealTime.Now );
+		PermissionService = new PermissionService( Config, localHostIsOwner: Mode != ServerMode.Dedicated );
+		Accounts = new AccountService( Persistence, Logger );
+		Pawns = new PawnService( Scene, Logger );
+		Commands = new CommandRegistry( Accounts, Logger );
+		AdminCommands.Register( Commands, Pawns );
 
 		IsReady = true;
 		Logger.Write( "server.start", $"Nexus started in {Mode} mode (persistent: {Persistence.IsDurable})",
@@ -109,6 +135,61 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			return ServerMode.Editor;
 
 		return ServerMode.Demo;
+	}
+
+	/// <summary>
+	/// The context of a connected player whose account is loaded, or null. First step of every host entry point.
+	/// </summary>
+	public PlayerContext? Resolve( Connection? connection )
+	{
+		if ( !IsReady || connection is null || Accounts is null )
+			return null;
+
+		var session = Accounts.Get( connection );
+		return session is null ? null : new PlayerContext( this, session );
+	}
+
+	/// <summary>
+	/// Run a command line for <paramref name="connection"/> and tell them how it went. Host only.
+	/// </summary>
+	public void ExecuteCommand( Connection connection, string line )
+	{
+		if ( !Networking.IsHost || Commands is null )
+			return;
+
+		var ctx = Resolve( connection );
+		if ( ctx is null )
+			return;
+
+		var result = Commands.Execute( ctx, line );
+		if ( result.MessageKey is not null )
+			ctx.Notify( result.MessageKey, result.Args );
+	}
+
+	/// <summary>
+	/// Send a localized message to one player. The client translates it, so it shows in their language.
+	/// </summary>
+	public void Notify( Connection connection, string key, Dictionary<string, string>? args = null )
+	{
+		var json = args is null ? "" : JsonSerializer.Serialize( args );
+		using ( Rpc.FilterInclude( connection ) )
+		{
+			ReceiveNotification( key, json );
+		}
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	static void ReceiveNotification( string key, string argsJson )
+	{
+		var data = new Dictionary<string, object>();
+		if ( !string.IsNullOrEmpty( argsJson ) )
+		{
+			foreach ( var (name, value) in JsonSerializer.Deserialize<Dictionary<string, string>>( argsJson ) ?? new() )
+				data[name] = value;
+		}
+
+		// 🔍 Console only until the notification UI exists (M1).
+		Log.Info( $"[Nexus] {Language.GetPhrase( key, data )}" );
 	}
 
 	bool Component.INetworkListener.AcceptConnection( Connection channel, ref string reason )
@@ -142,7 +223,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		if ( !IsReady )
 			return;
 
-		_ = OpenAccount( channel );
+		_ = OnPlayerActive( channel );
 	}
 
 	void Component.INetworkListener.OnDisconnected( Connection channel )
@@ -151,6 +232,8 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			return;
 
 		Logger?.Write( "connection.disconnected", $"{channel.Name} ({channel.SteamId}) disconnected", LogActor.FromConnection( channel ) );
+		Pawns?.Despawn( channel );
+		RateLimiter?.Forget( channel.Id );
 		_ = Accounts.Close( channel );
 	}
 
@@ -160,7 +243,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		_ = Boot();
 	}
 
-	async Task OpenAccount( Connection channel )
+	async Task OnPlayerActive( Connection channel )
 	{
 		if ( Accounts is null )
 			return;
@@ -168,10 +251,15 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		try
 		{
 			var session = await Accounts.Open( channel );
-			if ( session is null && channel.IsActive )
+			if ( session is null )
 			{
-				channel.Kick( Language.GetPhrase( "err.account.load_failed", null ) );
+				if ( channel.IsActive )
+					channel.Kick( Language.GetPhrase( "err.account.load_failed", null ) );
+				return;
 			}
+
+			// M0: spawn straight away. From M1 the pawn only spawns once a character is selected.
+			SpawnPawn( channel );
 		}
 		catch ( Exception e )
 		{
@@ -179,5 +267,19 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			if ( channel.IsActive )
 				channel.Kick( Language.GetPhrase( "err.account.load_failed", null ) );
 		}
+	}
+
+	void SpawnPawn( Connection channel )
+	{
+		if ( Pawns is null )
+			return;
+
+		if ( !PlayerPrefab.IsValid() )
+		{
+			Logger?.Write( "pawn.spawn_failed", "NexusServer has no PlayerPrefab set" );
+			return;
+		}
+
+		Pawns.Spawn( channel, PlayerPrefab, Pawns.FindSpawn( WorldTransform ) );
 	}
 }

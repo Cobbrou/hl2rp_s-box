@@ -13,10 +13,10 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] Mode dédié / mode démo détecté (ADR 0002), plus un mode `Editor` persistant pour le développement
 - [x] `IPersistenceProvider` + `JsonFileProvider` + versionnage des documents (+ `MemoryPersistenceProvider` pour la démo)
 - [x] Logger structuré (console + fichier JSONL)
-- [ ] Rôles de compte + `Permissions.Has(...)`
-- [ ] `CommandRegistry` avec 3 commandes de test (`/goto`, `/bring`, `/observer`)
-- [ ] `RateLimiter` générique
-- [ ] Pawn joueur basique (déplacement, caméra 1ʳᵉ / 3ᵉ personne)
+- [x] Rôles de compte + `Permissions.Has(...)` (rôles et owners dans `config.json`)
+- [x] `CommandRegistry` avec 3 commandes de test (`/goto`, `/bring`, `/observer`), tapées dans la console sous la forme `nx goto <joueur>` en attendant le chat (M2)
+- [x] `RateLimiter` générique
+- [x] Pawn joueur basique (déplacement, caméra 1ʳᵉ / 3ᵉ personne avec la touche C) : `PlayerController` natif + `NexusPawn`, prefab `prefabs/player.prefab`
 
 **Critères :** 2 clients rejoignent un serveur dédié et se voient bouger ; un admin (défini dans la config) se téléporte vers l'autre ; un compte est créé dans `FileSystem.Data` et retrouvé après redémarrage.
 

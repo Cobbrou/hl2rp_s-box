@@ -16,6 +16,13 @@ public sealed class MemoryPersistenceProvider : IPersistenceProvider
 
 	public bool IsDurable => false;
 
+	/// <summary>
+	/// No config in demo mode: defaults apply.
+	/// </summary>
+	public Task<ServerConfig?> LoadConfig() => Task.FromResult<ServerConfig?>( null );
+
+	public Task SaveConfig( ServerConfig config ) => Task.CompletedTask;
+
 	public Task<AccountRecord?> LoadAccount( ulong steamId )
 	{
 		return Task.FromResult( accounts.TryGetValue( steamId, out var account ) ? account : null );

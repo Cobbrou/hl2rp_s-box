@@ -13,13 +13,14 @@ namespace Nexus.Persistence;
 
 /// <summary>
 /// Stores one JSON file per document in a <see cref="BaseFileSystem"/> (normally <see cref="FileSystem.Data"/>).
-/// Layout: <c>accounts/{steamId}.json</c>, <c>bans.json</c>, <c>logs/{yyyy-MM-dd}.jsonl</c>.
+/// Layout: <c>config.json</c>, <c>accounts/{steamId}.json</c>, <c>bans.json</c>, <c>logs/{yyyy-MM-dd}.jsonl</c>.
 /// </summary>
 public sealed class JsonFileProvider : IPersistenceProvider
 {
 	const string AccountsFolder = "accounts";
 	const string LogsFolder = "logs";
 	const string BansFile = "bans.json";
+	const string ConfigFile = "config.json";
 
 	readonly BaseFileSystem fs;
 	readonly DocumentMigrator migrator;
@@ -51,6 +52,17 @@ public sealed class JsonFileProvider : IPersistenceProvider
 		};
 		options.Converters.Add( new JsonStringEnumConverter( JsonNamingPolicy.CamelCase ) );
 		return options;
+	}
+
+	public Task<ServerConfig?> LoadConfig()
+	{
+		return Task.FromResult( Read<ServerConfig>( "config", ConfigFile, ServerConfig.CurrentSchemaVersion ) );
+	}
+
+	public Task SaveConfig( ServerConfig config )
+	{
+		Write( ConfigFile, config );
+		return Task.CompletedTask;
 	}
 
 	public Task<AccountRecord?> LoadAccount( ulong steamId )

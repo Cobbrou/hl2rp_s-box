@@ -177,7 +177,21 @@ FactionDefinition
 ```
 
 Types minimaux : `chat.*`, `item.*`, `money.*`, `combat.damage`, `combat.death`, `admin.*`, `character.*`, `datafile.*`.
-Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`.
+Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`, `admin.command` (toute commande soumise à permission, avec le rôle de l'auteur et la cible), `command.error`, `pawn.spawn_failed`.
+
+## 11. ServerConfig (`config.json`)
+
+```json
+{
+  "schemaVersion": 1,
+  "owners": [76561198000000000],
+  "roles": [
+    { "name": "moderator", "inherits": "user", "permissions": ["nexus.admin.teleport", "nexus.admin.observer"] }
+  ]
+}
+```
+
+Voir `08-administration.md` §1 pour les rôles par défaut.
 
 ## 10. BanList (un seul document : `bans.json`)
 
