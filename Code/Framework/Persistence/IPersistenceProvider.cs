@@ -1,8 +1,10 @@
 #nullable enable
 
+using System;
 using System.Threading.Tasks;
 using Nexus.Accounts;
 using Nexus.Characters;
+using Nexus.Inventory;
 
 namespace Nexus.Persistence;
 
@@ -42,6 +44,13 @@ public interface IPersistenceProvider
 	Task<CharacterLoadResult> LoadAllCharacters();
 
 	Task SaveCharacter( CharacterRecord character );
+
+	/// <summary>
+	/// Load a persisted inventory by ID, or null if none exists yet. Throws if the file exists but can't be read.
+	/// </summary>
+	Task<InventoryRecord?> LoadInventory( Guid inventoryId );
+
+	Task SaveInventory( InventoryRecord inventory );
 
 	/// <summary>
 	/// Load the server ban list, or null if there is none yet. Throws if the document exists but can't be read.

@@ -158,6 +158,12 @@ public sealed class CharacterService
 	/// </summary>
 	public int RosterVersion { get; private set; }
 
+	/// <summary>
+	/// Optional async lifecycle callbacks wired by <see cref="NexusServer"/> for framework services (e.g. inventory).
+	/// </summary>
+	public Func<AccountSession, CharacterRecord, Task>? OnLoadedAsync { get; set; }
+	public Func<AccountSession, CharacterRecord, Task>? OnUnloadedAsync { get; set; }
+
 	int UsedSlots( AccountSession session )
 	{
 		return Owned( session ).Count( c => c.Status == CharacterStatus.Active );
@@ -427,6 +433,9 @@ public sealed class CharacterService
 			hook.OnCharacterLoaded( session, character );
 		}
 
+		if ( OnLoadedAsync is not null )
+			await OnLoadedAsync( session, character );
+
 		await Save( character );
 		logger.Write( "character.loaded", $"{session.Connection.Name} is playing {character.Name}", Actor( session, character ) );
 		return CharacterResult.Success( character );
@@ -450,6 +459,9 @@ public sealed class CharacterService
 		{
 			hook.OnCharacterUnloaded( session, character );
 		}
+
+		if ( OnUnloadedAsync is not null )
+			await OnUnloadedAsync( session, character );
 
 		await Save( character );
 		logger.Write( "character.unloaded", $"{session.Connection.Name} stopped playing {character.Name}", Actor( session, character ) );

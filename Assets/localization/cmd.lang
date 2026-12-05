@@ -75,5 +75,13 @@
   "introduce.done": {
     "fr": "Vous vous êtes présenté sous le nom de {Name} à : {Target}",
     "en": "You introduced yourself as {Name} to: {Target}"
+  },
+  "giveitem.help": {
+    "fr": "Donner un objet au personnage joué par un joueur (/giveitem <joueur> <itemId> [qté]).",
+    "en": "Give an item to a player's active character (/giveitem <player> <itemId> [qty])."
+  },
+  "giveitem.done": {
+    "fr": "Donné {Qty} × {Item} à {Name}.",
+    "en": "Gave {Qty} × {Item} to {Name}."
   }
 }

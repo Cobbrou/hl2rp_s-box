@@ -2,6 +2,7 @@
 
 using Nexus.Characters;
 using Nexus.Chat;
+using Nexus.Inventory;
 
 namespace Nexus;
 
@@ -34,4 +35,9 @@ public sealed class ServerConfig
 	/// Chat ranges, cooldowns and disabled classes.
 	/// </summary>
 	public ChatSettings Chat { get; set; } = new();
+
+	/// <summary>
+	/// Inventory dimensions, interaction distances and ground-item cleanup timing.
+	/// </summary>
+	public InventorySettings Inventory { get; set; } = new();
 }

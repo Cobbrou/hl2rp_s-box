@@ -9,6 +9,7 @@ using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Nexus.Accounts;
 using Nexus.Characters;
+using Nexus.Inventory;
 
 namespace Nexus.Persistence;
 
@@ -21,6 +22,7 @@ public sealed class JsonFileProvider : IPersistenceProvider
 {
 	const string AccountsFolder = "accounts";
 	const string CharactersFolder = "characters";
+	const string InventoriesFolder = "inventories";
 	const string LogsFolder = "logs";
 	const string BansFile = "bans.json";
 	const string ConfigFile = "config.json";
@@ -42,6 +44,7 @@ public sealed class JsonFileProvider : IPersistenceProvider
 
 		fs.CreateDirectory( AccountsFolder );
 		fs.CreateDirectory( CharactersFolder );
+		fs.CreateDirectory( InventoriesFolder );
 		fs.CreateDirectory( LogsFolder );
 	}
 
@@ -102,6 +105,18 @@ public sealed class JsonFileProvider : IPersistenceProvider
 		var folder = $"{CharactersFolder}/{character.OwnerSteamId}";
 		fs.CreateDirectory( folder );
 		Write( $"{folder}/{character.Id}.json", character );
+		return Task.CompletedTask;
+	}
+
+	public Task<InventoryRecord?> LoadInventory( Guid inventoryId )
+	{
+		return Task.FromResult( Read<InventoryRecord>( "inventory", $"{InventoriesFolder}/{inventoryId}.json", InventoryRecord.CurrentSchemaVersion ) );
+	}
+
+	public Task SaveInventory( InventoryRecord inventory )
+	{
+		fs.CreateDirectory( InventoriesFolder );
+		Write( $"{InventoriesFolder}/{inventory.Id}.json", inventory );
 		return Task.CompletedTask;
 	}
 

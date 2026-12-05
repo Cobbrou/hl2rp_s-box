@@ -219,5 +219,53 @@
   "item.no_matching_weapon": {
     "fr": "Aucune arme compatible n'a besoin d'être rechargée.",
     "en": "No matching weapon needs reloading."
+  },
+  "item.unknown": {
+    "fr": "Objet inconnu : {Item}.",
+    "en": "Unknown item: {Item}."
+  },
+  "item.ambiguous": {
+    "fr": "Plusieurs objets correspondent à « {Query} » : {Items}. Précisez.",
+    "en": "Several items match \"{Query}\": {Items}. Be more specific."
+  },
+  "item.bad_quantity": {
+    "fr": "Quantité invalide (entre 1 et {Max}).",
+    "en": "Invalid quantity (between 1 and {Max})."
+  },
+  "item.not_found": {
+    "fr": "Cet objet n'est plus dans cet inventaire.",
+    "en": "This item is no longer in that inventory."
+  },
+  "inventory.not_found": {
+    "fr": "Inventaire introuvable.",
+    "en": "Inventory not found."
+  },
+  "inventory.no_access": {
+    "fr": "Vous n'avez pas accès à cet inventaire.",
+    "en": "You don't have access to this inventory."
+  },
+  "inventory.no_space": {
+    "fr": "Pas assez de place à cet emplacement.",
+    "en": "Not enough room in that slot."
+  },
+  "inventory.full": {
+    "fr": "L'inventaire est plein.",
+    "en": "The inventory is full."
+  },
+  "inventory.cycle": {
+    "fr": "Impossible de placer un contenant dans lui-même.",
+    "en": "A container cannot be placed inside itself."
+  },
+  "inventory.no_give_target": {
+    "fr": "Regardez la personne à qui vous voulez donner cet objet (à moins de 3 m).",
+    "en": "Look at the person you want to hand this item to (within 3 m)."
+  },
+  "inventory.target_full": {
+    "fr": "Cette personne n'a pas assez de place dans son inventaire.",
+    "en": "That person doesn't have enough room in their inventory."
+  },
+  "inventory.drop_unavailable": {
+    "fr": "Impossible de jeter cet objet pour le moment.",
+    "en": "Cannot drop this item right now."
   }
 }

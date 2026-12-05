@@ -8,6 +8,7 @@ using Nexus.Characters;
 using Nexus.Chat;
 using Nexus.Commands;
 using Nexus.Factions;
+using Nexus.Inventory;
 using Nexus.Items;
 using Nexus.Items.Behaviors;
 using Nexus.Persistence;
@@ -75,6 +76,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public CharacterService? Characters { get; private set; }
 	public RecognitionService? Recognition { get; private set; }
 	public ChatService? Chat { get; private set; }
+	public InventoryService? Inventory { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
@@ -85,6 +87,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		GameObject.GetOrAddComponent<CharacterClient>();
 		GameObject.GetOrAddComponent<RecognitionClient>();
 		GameObject.GetOrAddComponent<ChatClient>();
+		GameObject.GetOrAddComponent<InventoryClient>();
 		NexusUi.EnsureCreated( Scene );
 	}
 
@@ -134,6 +137,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			return;
 
 		// Providers write synchronously for now, so this completes before the scene is gone.
+		_ = Inventory?.SaveDirty();
 		_ = Characters?.SaveActive();
 		_ = Accounts.SaveAll();
 		Logger?.Write( "server.stop", "Nexus server stopped" );
@@ -154,8 +158,10 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		{
 			sinceAutosave = 0;
 			_ = Characters.SaveActive();
+			_ = Inventory?.SaveDirty();
 		}
 
+		Inventory?.ValidateOpenContainers( Resolve );
 		SendKnownNames();
 	}
 
@@ -180,6 +186,13 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	{
 		var all = new List<IItemHooks>();
 		Scene.RunEvent<IItemHooks>( all.Add );
+		return all;
+	}
+
+	public IEnumerable<IInventoryHooks> InventoryHooks()
+	{
+		var all = new List<IInventoryHooks>();
+		Scene.RunEvent<IInventoryHooks>( all.Add );
 		return all;
 	}
 
@@ -292,6 +305,23 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		Chat = new ChatService( chatClasses, Config.Chat, Accounts, Characters, Recognition, Pawns, Commands, Logger,
 			ChatHooks, ( session, node ) => permissions.Has( session, characters.GetActive( session.Connection ), node ),
 			ChatNet.Send, () => RealTime.Now );
+
+		Inventory = new InventoryService(
+			Persistence, Logger, Items!, ItemBehaviors!, Config.Inventory, Accounts, Characters,
+			ItemHooks, InventoryHooks,
+			( session, node ) => permissions.Has( session, characters.GetActive( session.Connection ), node ),
+			Notify,
+			InventoryNet.SendSnapshot, InventoryNet.SendCloseSecondary, InventoryNet.SendClear );
+
+		Characters.OnLoadedAsync = async ( session, character ) =>
+		{
+			var ctx = Resolve( session.Connection );
+			if ( ctx is not null )
+				await Inventory.AttachPlayer( ctx );
+		};
+		Characters.OnUnloadedAsync = ( session, character ) => Inventory.DetachPlayer( session.Connection, character );
+
+		InventoryAdminCommands.Register( Commands, Characters, Items!, Inventory );
 
 		IsReady = true;
 		Logger.Write( "server.start", $"Nexus started in {Mode} mode (persistent: {Persistence.IsDurable})",

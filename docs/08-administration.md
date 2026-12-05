@@ -63,6 +63,7 @@
   - `/setfaction` (`nexus.admin.character.faction`) : les règles de la création s'appliquent (whitelist, limite par compte). Le rang passe au plus bas de la faction et la classe est retirée. Si le modèle n'est pas proposé par la nouvelle faction, le premier modèle de celle-ci le remplace. Le hook `ICharacterHooks.OnCharacterFactionChanged` permet au schema de traiter le reste (CID, nom d'unité, items de faction). C'est l'option B de `03-factions-classes.md` §5, réservée au staff.
   - `/setrank` (`nexus.admin.character.rank`) et `/setclass` (`nexus.admin.character.class`, `none` pour retirer la classe) : l'ID doit exister dans la faction du personnage ; la liste des valeurs possibles est affichée en cas d'erreur.
   - Ces trois commandes portent sur le **personnage joué** par la cible. Journalisées en `admin.character.faction` / `.rank` / `.class` (avant → après). La cible est prévenue du changement.
+- **Implémenté en M3** (`InventoryAdminCommands`) : `/giveitem <joueur> <itemId> [qté]` (`nexus.admin.item.spawn`), accepte l'ID complet (`hl2.water`) ou le suffixe local (`water`) s'il n'est pas ambigu, quantité de 1 à 50, journalisé en `item.give`. Détection de duplication par `Guid` actif dans `InventoryService` (`item.duplicate_detected` + alerte aux staffs connectés ayant `nexus.admin.logs`).
 - Résolution de `<joueur>` : SteamID, nom Steam partiel ou nom RP partiel. En cas d'ambiguïté, on affiche la liste au lieu d'agir.
 - **Toute commande staff est journalisée** (`admin.*`).
 

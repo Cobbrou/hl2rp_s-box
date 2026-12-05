@@ -73,5 +73,11 @@
   "item.reloaded": { "fr": "{Weapon} rechargée ({Ammo} / {Max}).", "en": "{Weapon} reloaded ({Ammo} / {Max})." },
   "item.card_shown": { "fr": "Vous montrez {Item} ({Details}).", "en": "You show {Item} ({Details})." },
   "item.card_shown_to_you": { "fr": "Quelqu'un vous montre {Item} : {Details}.", "en": "Someone shows you {Item}: {Details}." },
-  "item.card_inspect": { "fr": "{Item} : {Details}.", "en": "{Item}: {Details}." }
+  "item.card_inspect": { "fr": "{Item} : {Details}.", "en": "{Item}: {Details}." },
+  "inventory.title": { "fr": "Inventaire", "en": "Inventory" },
+  "inventory.container": { "fr": "Conteneur", "en": "Container" },
+  "inventory.partial_fit": { "fr": "Inventaire presque plein : {Given} sur {Requested} × {Item} ajoutés.", "en": "Inventory nearly full: added {Given} of {Requested} × {Item}." },
+  "inventory.gave_item": { "fr": "Vous donnez : {Item}.", "en": "You hand over: {Item}." },
+  "inventory.received_item": { "fr": "Vous recevez : {Item}.", "en": "You receive: {Item}." },
+  "admin.duplicate_alert": { "fr": "[Alerte staff] Duplication d'item détectée (instance {Instance}…). Consultez les logs.", "en": "[Staff alert] Duplicate item detected (instance {Instance}…). Check the logs." }
 }

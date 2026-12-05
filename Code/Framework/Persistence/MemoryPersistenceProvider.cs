@@ -4,6 +4,7 @@ using System;
 using System.Threading.Tasks;
 using Nexus.Accounts;
 using Nexus.Characters;
+using Nexus.Inventory;
 
 namespace Nexus.Persistence;
 
@@ -15,6 +16,7 @@ public sealed class MemoryPersistenceProvider : IPersistenceProvider
 {
 	readonly Dictionary<ulong, AccountRecord> accounts = new();
 	readonly Dictionary<Guid, CharacterRecord> characters = new();
+	readonly Dictionary<Guid, InventoryRecord> inventories = new();
 	BanListRecord? bans;
 
 	public bool IsDurable => false;
@@ -54,6 +56,17 @@ public sealed class MemoryPersistenceProvider : IPersistenceProvider
 	public Task SaveCharacter( CharacterRecord character )
 	{
 		characters[character.Id] = character;
+		return Task.CompletedTask;
+	}
+
+	public Task<InventoryRecord?> LoadInventory( Guid inventoryId )
+	{
+		return Task.FromResult( inventories.TryGetValue( inventoryId, out var inv ) ? inv : null );
+	}
+
+	public Task SaveInventory( InventoryRecord inventory )
+	{
+		inventories[inventory.Id] = inventory;
 		return Task.CompletedTask;
 	}
 

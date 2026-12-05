@@ -49,13 +49,13 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 
 ## M3 — Items et inventaire
 - [x] `ItemDefinition` (ressource) + `ItemRegistry` + bases : `Consumable`, `Weapon`, `Ammo`, `Container`, `Card`, `Junk`
-- [ ] Inventaire en grille côté serveur + `InventoryNet` (requêtes, réplication ciblée)
+- [x] Inventaire en grille côté serveur + `InventoryNet` (requêtes, réplication ciblée)
 - [ ] UI d'inventaire (glisser-déposer, menu contextuel, infobulle)
 - [ ] Items au sol (jeter / ramasser) + nettoyage auto
 - [ ] Conteneurs du monde (casier) persistants
 - [ ] Armes levées / baissées
 - [ ] Interaction contextuelle (touche E) + barres de progression
-- [ ] `/giveitem`, logs `item.*`, détection de duplication
+- [x] `/giveitem`, logs `item.*`, détection de duplication
 
 **Critères :** deux joueurs s'échangent un item ; un sac contenant un item est jeté, ramassé par un autre joueur, et le contenu suit ; après redémarrage, le casier contient toujours ses items ; aucun client ne reçoit le contenu de l'inventaire d'un autre (vérification réseau).
 
