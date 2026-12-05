@@ -34,13 +34,18 @@ Conventions :
   "ownerSteamId": 76561198000000000,
   "name": "Viktor Haas",
   "description": "Un homme maigre, la quarantaine, des cernes profonds…",
-  "model": "models/citizen/male_07.vmdl",
+  "age": 40,                             // apparent, cosmétique ; 0 = non renseigné
+  "heightCm": 178,                       // cosmétique ; 0 = non renseigné
+  "background": "…",                     // historique libre, lisible par le staff seulement
+  "model": "models/citizen_human/human.vmdl",
   "faction": "hl2.citizen",
   "class": null,
   "rank": null,
   "createdAt": "…",
   "lastPlayedAt": "…",
-  "status": "active",                    // active | locked | archived (PK) | deleted (délai de grâce)
+  "status": "active",                    // active | archived (PK) | deleted (délai de grâce)
+  "deletedAt": null,                     // début du délai de grâce d'un personnage supprimé
+  "position": { "map": "scenes/c45_city.scene", "x": 0, "y": 0, "z": 0, "yaw": 90 },| locked | archived (PK) | deleted (délai de grâce)
   "position": { "map": "c45_city", "x": 0, "y": 0, "z": 0, "yaw": 90 },
   "health": 100,
   "wallet": 35,
@@ -56,6 +61,13 @@ Conventions :
 ```
 
 > **Règle :** le schema stocke ses données dans `data` avec des clés préfixées `hl2.`. Le framework ne lit jamais ces clés.
+
+- Implémenté en M1 (`Code/Framework/Characters/`). Stockage : `characters/{steamId}/{id}.json`.
+- « Verrouillé » n'est **pas** un statut stocké : un personnage dont la whitelist de faction a été retirée reste `active` mais n'est pas jouable (calculé à l'affichage et à la sélection). Rendre la whitelist le déverrouille.
+- Suppression : `deleted` + `deletedAt`. Restaurable pendant `characters.deleteGraceDays` (7 j) s'il reste un emplacement ; ensuite il disparaît du menu mais le fichier est conservé. Un personnage supprimé ne compte pas dans les emplacements.
+- Nom : unique sans tenir compte de la casse ni des accents (« Viktor Haas » = « viktor haäs »). Il reste réservé tant que le personnage est actif, archivé ou restaurable (index construit au démarrage).
+- `rank` reçoit le rang le plus bas de la faction à la création ; `class` reste vide (attribuée en RP ou par le staff).
+- `data` est un dictionnaire `string → string`.
 
 ## 3. Inventory et ItemInstance
 
@@ -186,7 +198,7 @@ Plus tard (avec leur jalon) :
 ```
 
 Types minimaux : `chat.*`, `item.*`, `money.*`, `combat.damage`, `combat.death`, `admin.*`, `character.*`, `datafile.*`.
-Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`, `admin.command` (toute commande soumise à permission, avec le rôle de l'auteur et la cible), `command.error`, `pawn.spawn_failed` ; M1 : `content.invalid` (définition de contenu ignorée ou suspecte).
+Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`, `admin.command` (toute commande soumise à permission, avec le rôle de l'auteur et la cible), `command.error`, `pawn.spawn_failed` ; M1 : `content.invalid` (définition de contenu ignorée ou suspecte), `character.created`, `character.deleted`, `character.restored`, `character.loaded`, `character.unloaded`, `character.load_failed`, `character.save_failed`, `character.error`.
 
 ## 11. ServerConfig (`config.json`)
 
@@ -196,7 +208,13 @@ Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `
   "owners": [76561198000000000],
   "roles": [
     { "name": "moderator", "inherits": "user", "permissions": ["nexus.admin.teleport", "nexus.admin.observer"] }
-  ]
+  ],
+  "characters": {
+    "nameMinLength": 3, "nameMaxLength": 32,
+    "descriptionMinLength": 20, "descriptionMaxLength": 512, "backgroundMaxLength": 2000,
+    "ageMin": 18, "ageMax": 90, "heightMinCm": 140, "heightMaxCm": 215,
+    "deleteGraceDays": 7, "autosaveSeconds": 60
+  }
 }
 ```
 

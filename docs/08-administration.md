@@ -28,7 +28,7 @@
 - Une permission est une chaîne hiérarchique : `nexus.admin.teleport`, `nexus.admin.item.spawn`, `hl2.cp.datafile.edit`.
 - Les rôles de compte reçoivent des listes de nœuds (joker `nexus.admin.*` autorisé).
 - Les **rangs et classes de faction** donnent aussi des nœuds (ex. le rang OfC donne `hl2.cp.loyalty.modify`).
-- Vérification unique : `Permissions.Has( ctx, "node" )` (`ctx` = `PlayerContext`), qui agrège rôle de compte, faction, classe et rang. En M0, seul le rôle de compte donne des nœuds.
+- Vérification unique : `Permissions.Has( ctx, "node" )` (`ctx` = `PlayerContext`), qui agrège rôle de compte, faction, classe et rang du personnage joué (implémenté en M1 ; sans personnage, seul le rôle compte). Les nœuds de faction, classe et rang sont listés dans le fichier `.faction`.
 - Jokers : `*` couvre tout ; `a.b.*` couvre `a.b.c` et `a.b.c.d`, mais pas `a.b`.
 - Aucun `if (rank == "OfC")` dans le code : on vérifie toujours un nœud.
 

@@ -25,11 +25,11 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 ## M1 — Personnages
 - [x] Ressources `FactionDefinition` (classes et rangs imbriqués : `ClassDefinition`, `RankDefinition`) + `FactionRegistry`
 - [x] Factions HL2 de base en données : Citoyens (`hl2.citizen`), PC (`hl2.cp`), sans mécaniques spécifiques
-- [ ] Menu principal + création de personnage + sélection + suppression (délai de grâce)
-- [ ] Spawn du pawn après sélection ; position sauvegardée à la déconnexion
+- [ ] Menu principal + création de personnage + sélection + suppression (délai de grâce) — *logique hôte (`CharacterService`) et adaptateur réseau (`CharacterNet`) faits, UI Razor à faire*
+- [x] Spawn du pawn après sélection ; position sauvegardée à la déconnexion (+ sauvegarde auto toutes les 60 s)
 - [ ] Whitelists + commandes `/whitelist`, `/setfaction`, `/setrank`
 - [ ] Reconnaissance (se présenter, affichage nom / description)
-- [ ] Hooks `ICharacterHooks` (au moins `OnCharacterCreated`, `OnCharacterLoaded`, `CanCreateCharacter`)
+- [x] Hooks `ICharacterHooks` (`CanCreateCharacter`, `OnCharacterCreated`, `OnCharacterLoaded`, `OnCharacterUnloaded`)
 - [ ] Schema : génération du CID à la création d'un citoyen (dans `data`)
 
 **Critères :** un joueur crée deux personnages, joue l'un, se déconnecte, revient et retrouve sa position ; un joueur non whitelisté ne peut pas créer de PC ; deux inconnus voient leurs descriptions, puis leurs noms après s'être présentés.

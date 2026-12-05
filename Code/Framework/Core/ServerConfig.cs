@@ -1,5 +1,7 @@
 #nullable enable
 
+using Nexus.Characters;
+
 namespace Nexus;
 
 /// <summary>
@@ -21,4 +23,9 @@ public sealed class ServerConfig
 	/// Account roles and the permission nodes they grant. Missing from the file = defaults.
 	/// </summary>
 	public List<RoleDefinition> Roles { get; set; } = RoleDefinition.CreateDefaults();
+
+	/// <summary>
+	/// Character creation rules and timings.
+	/// </summary>
+	public CharacterSettings Characters { get; set; } = new();
 }

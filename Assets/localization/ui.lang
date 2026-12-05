@@ -11,5 +11,17 @@
   "menu.quit": {
     "fr": "Quitter",
     "en": "Quit"
+  },
+  "character.created": {
+    "fr": "Personnage {Name} créé.",
+    "en": "Character {Name} created."
+  },
+  "character.deleted": {
+    "fr": "Personnage {Name} supprimé. Vous pouvez le restaurer pendant {Days} jours.",
+    "en": "Character {Name} deleted. You can restore it for {Days} days."
+  },
+  "character.restored": {
+    "fr": "Personnage {Name} restauré.",
+    "en": "Character {Name} restored."
   }
 }

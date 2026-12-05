@@ -8,16 +8,19 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Nexus.Accounts;
+using Nexus.Characters;
 
 namespace Nexus.Persistence;
 
 /// <summary>
 /// Stores one JSON file per document in a <see cref="BaseFileSystem"/> (normally <see cref="FileSystem.Data"/>).
-/// Layout: <c>config.json</c>, <c>accounts/{steamId}.json</c>, <c>bans.json</c>, <c>logs/{yyyy-MM-dd}.jsonl</c>.
+/// Layout: <c>config.json</c>, <c>accounts/{steamId}.json</c>, <c>characters/{steamId}/{characterId}.json</c>,
+/// <c>bans.json</c>, <c>logs/{yyyy-MM-dd}.jsonl</c>.
 /// </summary>
 public sealed class JsonFileProvider : IPersistenceProvider
 {
 	const string AccountsFolder = "accounts";
+	const string CharactersFolder = "characters";
 	const string LogsFolder = "logs";
 	const string BansFile = "bans.json";
 	const string ConfigFile = "config.json";
@@ -38,6 +41,7 @@ public sealed class JsonFileProvider : IPersistenceProvider
 		logOptions = CreateOptions( indented: false );
 
 		fs.CreateDirectory( AccountsFolder );
+		fs.CreateDirectory( CharactersFolder );
 		fs.CreateDirectory( LogsFolder );
 	}
 
@@ -74,6 +78,52 @@ public sealed class JsonFileProvider : IPersistenceProvider
 	{
 		Write( AccountPath( account.SteamId ), account );
 		return Task.CompletedTask;
+	}
+
+	public Task<CharacterLoadResult> LoadCharacters( ulong steamId )
+	{
+		var result = new CharacterLoadResult();
+		ReadCharacterFolder( $"{CharactersFolder}/{steamId}", result );
+		return Task.FromResult( result );
+	}
+
+	public Task<CharacterLoadResult> LoadAllCharacters()
+	{
+		var result = new CharacterLoadResult();
+		foreach ( var folder in fs.FindDirectory( CharactersFolder, "*", false ) )
+		{
+			ReadCharacterFolder( $"{CharactersFolder}/{folder}", result );
+		}
+		return Task.FromResult( result );
+	}
+
+	public Task SaveCharacter( CharacterRecord character )
+	{
+		var folder = $"{CharactersFolder}/{character.OwnerSteamId}";
+		fs.CreateDirectory( folder );
+		Write( $"{folder}/{character.Id}.json", character );
+		return Task.CompletedTask;
+	}
+
+	void ReadCharacterFolder( string folder, CharacterLoadResult result )
+	{
+		if ( !fs.DirectoryExists( folder ) )
+			return;
+
+		foreach ( var file in fs.FindFile( folder, "*.json", false ) )
+		{
+			var path = $"{folder}/{file}";
+			try
+			{
+				var character = Read<CharacterRecord>( "character", path, CharacterRecord.CurrentSchemaVersion );
+				if ( character is not null )
+					result.Characters.Add( character );
+			}
+			catch ( Exception e )
+			{
+				result.Errors.Add( $"{path}: {e.Message}" );
+			}
+		}
 	}
 
 	public Task<BanListRecord?> LoadBans()

@@ -16,9 +16,36 @@ public sealed class NexusPawn : Component
 	[Sync( SyncFlags.FromHost ), Change( nameof( OnObserverChanged ) )]
 	public bool IsObserver { get; set; }
 
+	/// <summary>
+	/// Model path of the character being played. Public on purpose: everyone sees the body.
+	/// </summary>
+	[Sync( SyncFlags.FromHost ), Change( nameof( OnCharacterModelChanged ) )]
+	public string CharacterModel { get; set; } = "";
+
+	/// <summary>
+	/// Horizontal look direction, as last replicated to this machine.
+	/// </summary>
+	public float FacingYaw => GetComponent<PlayerController>() is { } controller ? controller.EyeAngles.yaw : WorldRotation.Yaw();
+
 	protected override void OnStart()
 	{
 		ApplyObserver();
+		ApplyModel();
+	}
+
+	void OnCharacterModelChanged( string oldValue, string newValue )
+	{
+		ApplyModel();
+	}
+
+	void ApplyModel()
+	{
+		if ( string.IsNullOrEmpty( CharacterModel ) )
+			return;
+
+		var renderer = GetComponent<PlayerController>()?.Renderer;
+		if ( renderer.IsValid() )
+			renderer.Model = Model.Load( CharacterModel );
 	}
 
 	void OnObserverChanged( bool oldValue, bool newValue )

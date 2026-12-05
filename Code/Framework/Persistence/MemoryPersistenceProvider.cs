@@ -1,7 +1,9 @@
 #nullable enable
 
+using System;
 using System.Threading.Tasks;
 using Nexus.Accounts;
+using Nexus.Characters;
 
 namespace Nexus.Persistence;
 
@@ -12,6 +14,7 @@ namespace Nexus.Persistence;
 public sealed class MemoryPersistenceProvider : IPersistenceProvider
 {
 	readonly Dictionary<ulong, AccountRecord> accounts = new();
+	readonly Dictionary<Guid, CharacterRecord> characters = new();
 	BanListRecord? bans;
 
 	public bool IsDurable => false;
@@ -31,6 +34,26 @@ public sealed class MemoryPersistenceProvider : IPersistenceProvider
 	public Task SaveAccount( AccountRecord account )
 	{
 		accounts[account.SteamId] = account;
+		return Task.CompletedTask;
+	}
+
+	public Task<CharacterLoadResult> LoadCharacters( ulong steamId )
+	{
+		var result = new CharacterLoadResult();
+		result.Characters.AddRange( characters.Values.Where( c => c.OwnerSteamId == steamId ) );
+		return Task.FromResult( result );
+	}
+
+	public Task<CharacterLoadResult> LoadAllCharacters()
+	{
+		var result = new CharacterLoadResult();
+		result.Characters.AddRange( characters.Values );
+		return Task.FromResult( result );
+	}
+
+	public Task SaveCharacter( CharacterRecord character )
+	{
+		characters[character.Id] = character;
 		return Task.CompletedTask;
 	}
 

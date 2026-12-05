@@ -2,6 +2,7 @@
 
 using System.Threading.Tasks;
 using Nexus.Accounts;
+using Nexus.Characters;
 
 namespace Nexus.Persistence;
 
@@ -29,6 +30,18 @@ public interface IPersistenceProvider
 	Task<AccountRecord?> LoadAccount( ulong steamId );
 
 	Task SaveAccount( AccountRecord account );
+
+	/// <summary>
+	/// Every character of an account, in any status. Unreadable documents are reported in the result, not thrown.
+	/// </summary>
+	Task<CharacterLoadResult> LoadCharacters( ulong steamId );
+
+	/// <summary>
+	/// Every character of every account, e.g. to build the name index at startup. Unreadable documents are reported, not thrown.
+	/// </summary>
+	Task<CharacterLoadResult> LoadAllCharacters();
+
+	Task SaveCharacter( CharacterRecord character );
 
 	/// <summary>
 	/// Load the server ban list, or null if there is none yet. Throws if the document exists but can't be read.

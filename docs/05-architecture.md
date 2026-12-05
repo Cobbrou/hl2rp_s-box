@@ -116,12 +116,14 @@ half_life_2_roleplay/          # dossier du projet (nom de code : Nexus)
 - **Mode serveur** (ADR 0002) : `Application.IsDedicatedServer` ✅ → `Dedicated` (persistant) ; sinon dans l'éditeur avec `PersistInEditor` → `Editor` (persistant, pour le développement) ; sinon `Demo` (`MemoryPersistenceProvider`, rien n'est sauvegardé). Hors serveur dédié, `NexusServer` ouvre un lobby (`Networking.CreateLobby( new LobbyConfig() )` ✅) pour que d'autres instances puissent rejoindre.
 - `NexusServer` implémente `Component.INetworkListener` ✅ :
   - `AcceptConnection( Connection, ref string reason )` ✅ : refus si le serveur n'est pas prêt (*fail closed*) ou si la SteamID a un ban actif. Le motif est localisé **côté serveur** (`Language.GetPhrase`), donc dans la langue du serveur : limitation connue, le client n'a pas encore chargé le jeu à ce stade ;
-  - `OnActive(connection)` : chargement ou création du compte. Si le compte existe mais est illisible, le joueur est expulsé (`Connection.Kick` ✅) au lieu de repartir d'un compte vierge. Plus tard : envoi de l'état « menu principal » ;
-  - `OnDisconnected` : sauvegarde du compte (`lastSeen`, temps de jeu). Plus tard : sauvegarde du personnage actif ;
+  - `OnActive(connection)` : chargement ou création du compte. Si le compte existe mais est illisible, le joueur est expulsé (`Connection.Kick` ✅) au lieu de repartir d'un compte vierge. Puis chargement de ses personnages et envoi de l'état du menu (M1) ;
+  - `OnDisconnected` : sauvegarde du personnage joué (position comprise), suppression du pawn, puis sauvegarde du compte (`lastSeen`, temps de jeu) ;
   - `OnBecameHost` ✅ : migration d'hôte (activée par le template, `SandboxHostMigration`). Elle n'existe qu'en lobby, donc en mode démo : le nouvel hôte redémarre les services en mémoire.
 - `Connection.SteamId` est un `SteamId` ✅ convertible implicitement en `ulong` ; `Connection.IsActive` ✅ sert à détecter un joueur parti pendant un chargement asynchrone.
 - ⚠️ Plusieurs instances locales (test multijoueur sur une même machine) partagent la même SteamID, donc le même compte.
-- Le pawn du joueur n'est spawné qu'**après** la sélection d'un personnage (M1 ; en M0 il apparaît dès que le compte est chargé) : `prefab.Clone( new CloneConfig { StartEnabled = false, Transform = … } )` puis `go.NetworkSpawn( true, connection )` ✅ (`PawnService`).
+- Le pawn du joueur n'est spawné qu'**après** la sélection d'un personnage (implémenté en M1, `CharacterService.Load`) : `prefab.Clone( new CloneConfig { StartEnabled = false, Transform = … } )` puis `go.NetworkSpawn( true, connection )` ✅ (`PawnService`).
+- **Personnages (M1)** : `CharacterService` (C# pur, hôte) charge les personnages d'un compte à la connexion (`OnActive`), garde le personnage joué par connexion, spawne le pawn à la position sauvegardée (si même scène, identifiée par `Scene.Source.ResourcePath`) ou à un `SpawnPoint`, et applique le modèle via `NexusPawn.CharacterModel` (`[Sync( FromHost )]`, posé **avant** `NetworkSpawn` pour faire partie de l'état initial). Positions recopiées chaque seconde depuis les pawns, sauvegarde automatique toutes les 60 s (`characters.autosaveSeconds`), à la déconnexion, au retour au menu et à l'arrêt.
+- **Adaptateur réseau du menu** : `CharacterNet` (classe statique). RPC `[Rpc.Host]` **statiques** `RequestState/Create/Play/Delete/Restore/Menu`, arguments `string` uniquement (ID reparsés sur l'hôte, JSON de création limité à 8 Ko) ; réponse par RPC ciblé `ReceiveState` (JSON de `CharacterMenuState`) reçue par le composant `CharacterClient`, ajouté au GameObject NexusServer sur chaque machine. 🔍 `[Rpc.Host]` statique : la doc ne le mentionne pas explicitement ; vérifié seulement en local (hôte = appelant), à confirmer avec 2 clients.
 - **Pawn** (`prefabs/player.prefab`, `NetworkMode.Object`) : `PlayerController` natif ✅ (déplacement, caméra 1ʳᵉ/3ᵉ personne via `ToggleCameraModeButton = "view"`, touche C), modes `MoveModeWalk/Ladder/Swim` ✅, notre `ObserverMoveMode : MoveMode` ✅ (vol libre, adapté du `NoclipMoveMode` de l'addon Sandbox) et `NexusPawn` (état observateur `[Sync( FromHost )]`, `TeleportTo` en `[Rpc.Owner( NetFlags.HostOnly )]`). Modèle `models/citizen_human/human.vmdl` ; pas de `Dresser` (l'apparence viendra de la faction, pas de l'avatar Steam).
 - Le mouvement appartenant au client propriétaire, l'hôte téléporte un joueur en lui **demandant** de se déplacer (RPC vers le propriétaire). L'hôte lit les positions répliquées des pawns.
 - L'observateur ignore les collisions via le tag `noclip` (règle `"noclip": "Ignore"` dans `ProjectSettings/Collision.config`) et ses renderers sont masqués chez les autres. 🔍 L'état reste répliqué à tous : un client modifié pourrait voir les observateurs (à corriger avec la visibilité réseau, P2).
@@ -134,7 +136,9 @@ Le framework expose des **points d'extension** que le schema implémente. Deux t
 - **Notification** (« il s'est passé X ») : `OnCharacterLoaded`, `OnItemUsed`, `OnPlayerDeath`…
 - **Veto / modification** (« X peut-il se produire ? ») : `CanUseItem`, `CanOpenDoor`, `ModifyChatRecipients`… Le premier refus l'emporte et peut porter un message d'erreur.
 
-Implémentation proposée : des interfaces C# (`ICharacterHooks`, `IInventoryHooks`…) implémentées par des composants du schema posés sur `NexusServer`, récupérés via `Scene.GetAll<T>()` 🔍 (ou `Scene.RunEvent<T>` 🔍). Pas d'événements `static` : le hotload peut conserver des abonnements fantômes.
+Implémentation : des interfaces C# (`ICharacterHooks`, puis `IInventoryHooks`…) implémentées par des composants du schema posés sur `NexusServer`, récupérés via `Scene.GetAll<T>()` 🔍 (vérifier qu'un type interface fonctionne ; `Scene.RunEvent<T>` existe aussi ✅). Les méthodes ont une implémentation par défaut : un hook n'implémente que ce dont il a besoin. Un veto renvoie une clé d'erreur (`string?`), le premier refus l'emporte.
+
+`ICharacterHooks` (M1) : `CanCreateCharacter` (veto), `OnCharacterCreated` (avant la première sauvegarde : ce qu'il écrit dans `Data` est persisté), `OnCharacterLoaded`, `OnCharacterUnloaded` (avant la sauvegarde). Pas d'événements `static` : le hotload peut conserver des abonnements fantômes.
 
 ## 7. Registres de contenu
 
@@ -167,10 +171,12 @@ public interface IPersistenceProvider
 > **Implémenté en M0** (`Code/Framework/Persistence/`) : comptes, liste des bans et logs. Les autres documents (personnages, inventaires…) seront ajoutés à l'interface avec leur jalon.
 
 - **`JsonFileProvider`** (MVP) : un fichier JSON par document dans `FileSystem.Data` ✅. Suffisant pour le développement et un petit serveur.
-  - Arborescence : `accounts/{steamId}.json`, `bans.json`, `logs/{aaaa-mm-jj}.jsonl`. En jeu dans l'éditeur, `FileSystem.Data` pointe vers `<moteur>/data/local/half_life_2_roleplay/` ✅.
+  - Arborescence : `accounts/{steamId}.json`, `characters/{steamId}/{characterId}.json`, `bans.json`, `logs/{aaaa-mm-jj}.jsonl`. En jeu dans l'éditeur, `FileSystem.Data` pointe vers `<moteur>/data/local/half_life_2_roleplay/` ✅.
   - Sérialisation avec `System.Text.Json` ✅ (autorisé par la liste blanche) et nos propres options : camelCase, enums en texte. `Sandbox.Json` et `WriteJson` / `ReadJson<T>` écrivent en PascalCase, contraire à `06-modele-donnees.md`.
   - Logs : ajout en fin de fichier via `BaseFileSystem.OpenWrite( path, FileMode.Append )` ✅.
-  - 🔍 `BaseFileSystem` n'a pas de renommage atomique : un crash pendant une écriture peut tronquer un fichier. À traiter (copie de sauvegarde ou `HttpProvider`) avant la bêta.
+  - 🔍 `BaseFileSystem` n'a pas de renommage atomique : un crash pendant une écriture peut tronquer un fichier. À traiter (copie de sauvegarde ou `HttpProvider`) avant la bêta. (`WriteAllTextAtomic` existe dans le moteur 26.12.01 mais n'est **pas** accessible au code du jeu.)
+  - Lister un dossier : `FindFile( dossier, "*.json", false )` ✅ renvoie des noms **relatifs au dossier** ; `*.json` n'attrape pas les `*.json.vN.bak`. `FindDirectory` ✅ idem pour les sous-dossiers.
+  - Personnages : `LoadCharacters( steamId )`, `LoadAllCharacters()` (index des noms au démarrage) et `SaveCharacter`. Un document illisible est signalé (`character.load_failed`) et ignoré, jamais réécrit.
 - **`MemoryPersistenceProvider`** : mode démo, tout en mémoire.
 - **`HttpProvider`** (P1) : API REST externe (backend maison avec PostgreSQL, ou PocketBase). S&Box peut faire des requêtes HTTP ✅ (page « Http Requests » de la doc réseau). Il permet les sauvegardes, un panel web et plusieurs serveurs.
 - **Stratégie d'écriture** : suivi des documents *dirty*, flush périodique (60 s), flush immédiat à la déconnexion, à l'arrêt et après les transactions économiques importantes.

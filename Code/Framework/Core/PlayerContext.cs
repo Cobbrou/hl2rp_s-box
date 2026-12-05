@@ -1,6 +1,7 @@
 #nullable enable
 
 using Nexus.Accounts;
+using Nexus.Characters;
 
 namespace Nexus;
 
@@ -23,15 +24,28 @@ public sealed class PlayerContext
 	public AccountRecord Account => Session.Account;
 
 	/// <summary>
-	/// True once the player has picked a character. Always false until characters exist (M1).
+	/// The character being played, or null while the player is in the character menu.
 	/// </summary>
-	public bool HasCharacter => false;
+	public CharacterRecord? Character => Server.Characters?.GetActive( Connection );
+
+	/// <summary>
+	/// True once the player has picked a character.
+	/// </summary>
+	public bool HasCharacter => Character is not null;
 
 	public string Role => Server.PermissionService?.GetRole( Session ) ?? RoleDefinition.User;
 
-	public LogActor Actor => LogActor.FromConnection( Connection );
+	public LogActor Actor
+	{
+		get
+		{
+			var actor = LogActor.FromConnection( Connection );
+			actor.CharacterId = Character?.Id;
+			return actor;
+		}
+	}
 
-	public bool Has( string node ) => Server.PermissionService?.Has( Session, node ) ?? false;
+	public bool Has( string node ) => Server.PermissionService?.Has( Session, Character, node ) ?? false;
 
 	/// <summary>
 	/// See <see cref="RateLimiter.TryConsume"/>. False means: drop the request silently.

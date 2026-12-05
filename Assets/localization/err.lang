@@ -59,5 +59,77 @@
   "command.target_no_pawn": {
     "fr": "{Name} n'est pas en jeu.",
     "en": "{Name} is not in the world."
+  },
+  "character.name_length": {
+    "fr": "Le nom doit faire entre {Min} et {Max} caractères.",
+    "en": "The name must be {Min} to {Max} characters long."
+  },
+  "character.name_chars": {
+    "fr": "Le nom ne peut contenir que des lettres, des espaces, des tirets, des apostrophes et des points, et doit commencer et finir par une lettre.",
+    "en": "The name may only contain letters, spaces, hyphens, apostrophes and dots, and must start and end with a letter."
+  },
+  "character.name_taken": {
+    "fr": "Ce nom est déjà pris.",
+    "en": "This name is already taken."
+  },
+  "character.description_length": {
+    "fr": "La description doit faire entre {DescMin} et {DescMax} caractères.",
+    "en": "The description must be {DescMin} to {DescMax} characters long."
+  },
+  "character.background_length": {
+    "fr": "L'historique ne peut pas dépasser {BackgroundMax} caractères.",
+    "en": "The background can't be longer than {BackgroundMax} characters."
+  },
+  "character.age": {
+    "fr": "L'âge doit être compris entre {AgeMin} et {AgeMax} ans.",
+    "en": "The age must be between {AgeMin} and {AgeMax}."
+  },
+  "character.height": {
+    "fr": "La taille doit être comprise entre {HeightMin} et {HeightMax} cm.",
+    "en": "The height must be between {HeightMin} and {HeightMax} cm."
+  },
+  "character.bad_model": {
+    "fr": "Ce modèle n'est pas disponible pour cette faction.",
+    "en": "This model isn't available for this faction."
+  },
+  "character.faction_missing": {
+    "fr": "Cette faction n'existe pas ou plus.",
+    "en": "This faction doesn't exist anymore."
+  },
+  "character.not_whitelisted": {
+    "fr": "Cette faction est soumise à whitelist et votre compte n'y a pas accès.",
+    "en": "This faction is whitelisted and your account has no access to it."
+  },
+  "character.faction_limit": {
+    "fr": "Vous avez déjà le nombre maximal de personnages dans cette faction ({Max}).",
+    "en": "You already have the maximum number of characters in this faction ({Max})."
+  },
+  "character.no_slot": {
+    "fr": "Vous n'avez plus d'emplacement de personnage libre ({Slots} au total).",
+    "en": "You have no free character slot left ({Slots} in total)."
+  },
+  "character.not_found": {
+    "fr": "Personnage introuvable.",
+    "en": "Character not found."
+  },
+  "character.in_use": {
+    "fr": "Ce personnage est en cours d'utilisation.",
+    "en": "This character is in use."
+  },
+  "character.already_playing": {
+    "fr": "Vous jouez déjà ce personnage.",
+    "en": "You are already playing this character."
+  },
+  "character.locked": {
+    "fr": "Ce personnage est verrouillé : votre accès à sa faction a été retiré.",
+    "en": "This character is locked: your access to its faction was revoked."
+  },
+  "character.deleted": {
+    "fr": "Ce personnage a été supprimé.",
+    "en": "This character was deleted."
+  },
+  "character.archived": {
+    "fr": "Ce personnage a été archivé et n'est plus jouable.",
+    "en": "This character was archived and can no longer be played."
   }
 }

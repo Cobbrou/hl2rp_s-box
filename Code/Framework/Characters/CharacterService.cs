@@ -1,0 +1,515 @@
+#nullable enable
+
+using System;
+using System.Threading.Tasks;
+using Nexus.Accounts;
+using Nexus.Factions;
+using Nexus.Persistence;
+using Nexus.Player;
+
+namespace Nexus.Characters;
+
+/// <summary>
+/// Creates, lists, deletes, loads and saves characters (docs/04-mecaniques.md §1). Host only.
+/// Owns which character each connection is playing, and spawns the pawn when one is picked.
+/// </summary>
+public sealed class CharacterService
+{
+	readonly IPersistenceProvider persistence;
+	readonly NexusLogger logger;
+	readonly FactionRegistry factions;
+	readonly CharacterSettings rules;
+	readonly PawnService pawns;
+	readonly Func<IEnumerable<ICharacterHooks>> hooks;
+	readonly Func<string> currentMap;
+
+	/// <summary>
+	/// Characters of each account with at least one open session. Several local instances share a SteamID.
+	/// </summary>
+	readonly Dictionary<ulong, List<CharacterRecord>> byAccount = new();
+	readonly Dictionary<ulong, int> openSessions = new();
+
+	/// <summary>
+	/// Character being played, by connection ID.
+	/// </summary>
+	readonly Dictionary<Guid, CharacterRecord> active = new();
+
+	/// <summary>
+	/// <see cref="CharacterValidator.NameKey"/> → owner, for every character whose name is reserved.
+	/// </summary>
+	readonly Dictionary<string, Guid> names = new( StringComparer.Ordinal );
+
+	public CharacterService( IPersistenceProvider persistence, NexusLogger logger, FactionRegistry factions, CharacterSettings rules,
+		PawnService pawns, Func<IEnumerable<ICharacterHooks>> hooks, Func<string> currentMap )
+	{
+		this.persistence = persistence;
+		this.logger = logger;
+		this.factions = factions;
+		this.rules = rules;
+		this.pawns = pawns;
+		this.hooks = hooks;
+		this.currentMap = currentMap;
+	}
+
+	public CharacterSettings Rules => rules;
+	TimeSpan Grace => TimeSpan.FromDays( rules.DeleteGraceDays );
+
+	/// <summary>
+	/// Read every character once to know which names are taken. Unreadable documents are logged and skipped.
+	/// </summary>
+	public async Task LoadNameIndex()
+	{
+		var result = await persistence.LoadAllCharacters();
+		ReportErrors( result, null );
+
+		var now = DateTime.UtcNow;
+		foreach ( var character in result.Characters )
+		{
+			if ( ReservesName( character, now ) )
+				names[CharacterValidator.NameKey( character.Name )] = character.Id;
+		}
+	}
+
+	/// <summary>
+	/// A name stays taken while its character is active, archived, or deleted but restorable.
+	/// </summary>
+	bool ReservesName( CharacterRecord character, DateTime now )
+	{
+		return character.Status != CharacterStatus.Deleted || character.IsRestorable( now, Grace );
+	}
+
+	bool IsNameTaken( string name, Guid? except = null )
+	{
+		return names.TryGetValue( CharacterValidator.NameKey( name ), out var owner ) && owner != except;
+	}
+
+	/// <summary>
+	/// Load the characters of a player who just joined. Call once per session, after the account is open.
+	/// </summary>
+	public async Task OpenAccount( AccountSession session )
+	{
+		var steamId = session.Account.SteamId;
+		openSessions[steamId] = openSessions.GetValueOrDefault( steamId ) + 1;
+
+		if ( byAccount.ContainsKey( steamId ) )
+			return;
+
+		var result = await persistence.LoadCharacters( steamId );
+		ReportErrors( result, LogActor.FromConnection( session.Connection ) );
+
+		// Another session of the same account may have loaded it while we awaited.
+		byAccount.TryAdd( steamId, result.Characters );
+	}
+
+	/// <summary>
+	/// The player left: stop their character (saving it) and forget the account's list if no session uses it.
+	/// </summary>
+	public async Task CloseAccount( AccountSession session )
+	{
+		await Unload( session );
+
+		var steamId = session.Account.SteamId;
+		var remaining = openSessions.GetValueOrDefault( steamId ) - 1;
+		if ( remaining > 0 )
+		{
+			openSessions[steamId] = remaining;
+			return;
+		}
+
+		openSessions.Remove( steamId );
+		byAccount.Remove( steamId );
+	}
+
+	List<CharacterRecord> Owned( AccountSession session )
+	{
+		return byAccount.TryGetValue( session.Account.SteamId, out var list ) ? list : new List<CharacterRecord>();
+	}
+
+	/// <summary>
+	/// Characters shown in the menu: active ones and deleted ones that can still be restored.
+	/// </summary>
+	public IReadOnlyList<CharacterRecord> GetListed( AccountSession session )
+	{
+		var now = DateTime.UtcNow;
+		return Owned( session )
+			.Where( c => c.IsListed( now, Grace ) )
+			.OrderByDescending( c => c.LastPlayedAt ?? c.CreatedAt )
+			.ToList();
+	}
+
+	public CharacterRecord? GetActive( Connection connection )
+	{
+		return active.TryGetValue( connection.Id, out var character ) ? character : null;
+	}
+
+	/// <summary>
+	/// Every connection currently playing a character.
+	/// </summary>
+	public IEnumerable<(Guid ConnectionId, CharacterRecord Character)> Active => active.Select( p => (p.Key, p.Value) );
+
+	int UsedSlots( AccountSession session )
+	{
+		return Owned( session ).Count( c => c.Status == CharacterStatus.Active );
+	}
+
+	public int FreeSlots( AccountSession session ) => Math.Max( 0, session.Account.CharacterSlots - UsedSlots( session ) );
+
+	public bool IsWhitelisted( AccountSession session, FactionDefinition faction )
+	{
+		return !faction.RequiresWhitelist
+			|| session.Account.Whitelists.Any( w => string.Equals( w.Faction, faction.Id, StringComparison.OrdinalIgnoreCase ) );
+	}
+
+	/// <summary>
+	/// Error key if the account can't have one more character in <paramref name="faction"/>, else null.
+	/// </summary>
+	public string? CheckFactionAccess( AccountSession session, FactionDefinition faction )
+	{
+		if ( !IsWhitelisted( session, faction ) )
+			return "err.character.not_whitelisted";
+
+		return FactionLimitReached( session, faction ) ? "err.character.faction_limit" : null;
+	}
+
+	bool FactionLimitReached( AccountSession session, FactionDefinition faction )
+	{
+		if ( faction.MaxCharactersPerAccount <= 0 )
+			return false;
+
+		var inFaction = Owned( session ).Count( c => c.Status == CharacterStatus.Active
+			&& string.Equals( c.Faction, faction.Id, StringComparison.OrdinalIgnoreCase ) );
+		return inFaction >= faction.MaxCharactersPerAccount;
+	}
+
+	/// <summary>
+	/// Error key if the account can't play <paramref name="character"/> right now, else null.
+	/// A revoked whitelist locks the character without changing it.
+	/// </summary>
+	public string? CheckPlayable( AccountSession session, CharacterRecord character )
+	{
+		if ( character.Status != CharacterStatus.Active )
+			return character.Status == CharacterStatus.Deleted ? "err.character.deleted" : "err.character.archived";
+
+		var faction = factions.Get( character.Faction );
+		if ( faction is null )
+			return "err.character.faction_missing";
+
+		if ( !IsWhitelisted( session, faction ) )
+			return "err.character.locked";
+
+		if ( active.Any( p => p.Value.Id == character.Id && p.Key != session.Connection.Id ) )
+			return "err.character.in_use";
+
+		return null;
+	}
+
+	/// <summary>
+	/// What the character menu of <paramref name="session"/> shows. Private to that player.
+	/// </summary>
+	public CharacterMenuState BuildMenuState( AccountSession session )
+	{
+		var now = DateTime.UtcNow;
+		var state = new CharacterMenuState
+		{
+			Slots = session.Account.CharacterSlots,
+			FreeSlots = FreeSlots( session ),
+			ActiveCharacterId = GetActive( session.Connection )?.Id,
+			Rules = rules
+		};
+
+		foreach ( var character in GetListed( session ) )
+		{
+			var deleted = character.Status == CharacterStatus.Deleted;
+			state.Characters.Add( new CharacterSummary
+			{
+				Id = character.Id,
+				Name = character.Name,
+				Description = character.Description,
+				Faction = character.Faction,
+				Rank = character.Rank,
+				Model = character.Model,
+				LastPlayedAt = character.LastPlayedAt,
+				IsDeleted = deleted,
+				RestorableUntil = deleted ? character.DeletedAt + Grace : null,
+				LockReason = deleted ? null : CheckPlayable( session, character )
+			} );
+		}
+
+		foreach ( var faction in factions.All )
+		{
+			state.Factions.Add( new FactionOption { Id = faction.Id, DeniedReason = CheckFactionAccess( session, faction ) } );
+		}
+
+		return state;
+	}
+
+	public async Task<CharacterResult> Create( AccountSession session, CharacterCreateRequest request )
+	{
+		request.Name = CharacterValidator.NormalizeName( request.Name );
+		request.Description = CharacterValidator.NormalizeText( request.Description );
+		request.Background = CharacterValidator.NormalizeText( request.Background );
+		var limits = CharacterValidator.LimitArgs( rules );
+
+		var error = CharacterValidator.CheckName( request.Name, rules ) ?? CharacterValidator.CheckDetails( request, rules );
+		if ( error is not null )
+			return CharacterResult.Fail( error, limits );
+
+		var faction = factions.Get( request.Faction );
+		if ( faction is null )
+			return CharacterResult.Fail( "err.character.faction_missing" );
+
+		if ( FreeSlots( session ) <= 0 )
+			return CharacterResult.Fail( "err.character.no_slot", new() { ["Slots"] = session.Account.CharacterSlots.ToString() } );
+
+		error = CheckFactionAccess( session, faction );
+		if ( error is not null )
+			return CharacterResult.Fail( error, new() { ["Max"] = faction.MaxCharactersPerAccount.ToString() } );
+
+		if ( !faction.OffersModel( request.Model ) )
+			return CharacterResult.Fail( "err.character.bad_model" );
+
+		if ( IsNameTaken( request.Name ) )
+			return CharacterResult.Fail( "err.character.name_taken" );
+
+		foreach ( var hook in hooks() )
+		{
+			error = hook.CanCreateCharacter( session, request );
+			if ( error is not null )
+				return CharacterResult.Fail( error );
+		}
+
+		var now = DateTime.UtcNow;
+		var character = new CharacterRecord
+		{
+			OwnerSteamId = session.Account.SteamId,
+			Name = request.Name,
+			Description = request.Description,
+			Age = request.Age,
+			HeightCm = request.HeightCm,
+			Background = request.Background,
+			Model = request.Model,
+			Faction = faction.Id,
+			Rank = faction.GetLowestRank()?.Id,
+			CreatedAt = now
+		};
+
+		foreach ( var hook in hooks() )
+		{
+			hook.OnCharacterCreated( session, character );
+		}
+
+		// Reserve synchronously, so a second request can't pass the same checks while we save.
+		var nameKey = CharacterValidator.NameKey( character.Name );
+		names[nameKey] = character.Id;
+		Owned( session ).Add( character );
+
+		if ( !await Save( character ) )
+		{
+			names.Remove( nameKey );
+			Owned( session ).Remove( character );
+			return CharacterResult.Fail( "err.generic" );
+		}
+
+		logger.Write( "character.created", $"{session.Connection.Name} created {character.Name} ({faction.Id})", Actor( session, character ),
+			payload: new Dictionary<string, object?> { ["faction"] = faction.Id, ["model"] = character.Model } );
+
+		return CharacterResult.Success( character, "ui.character.created", new() { ["Name"] = character.Name } );
+	}
+
+	public async Task<CharacterResult> Delete( AccountSession session, Guid characterId )
+	{
+		var character = Owned( session ).FirstOrDefault( c => c.Id == characterId );
+		if ( character is null || character.Status != CharacterStatus.Active )
+			return CharacterResult.Fail( "err.character.not_found" );
+
+		if ( active.Values.Any( c => c.Id == characterId ) )
+			return CharacterResult.Fail( "err.character.in_use" );
+
+		character.Status = CharacterStatus.Deleted;
+		character.DeletedAt = DateTime.UtcNow;
+
+		if ( !await Save( character ) )
+		{
+			character.Status = CharacterStatus.Active;
+			character.DeletedAt = null;
+			return CharacterResult.Fail( "err.generic" );
+		}
+
+		logger.Write( "character.deleted", $"{session.Connection.Name} deleted {character.Name}", Actor( session, character ) );
+		return CharacterResult.Success( character, "ui.character.deleted", new() { ["Name"] = character.Name, ["Days"] = rules.DeleteGraceDays.ToString() } );
+	}
+
+	public async Task<CharacterResult> Restore( AccountSession session, Guid characterId )
+	{
+		var character = Owned( session ).FirstOrDefault( c => c.Id == characterId );
+		if ( character is null || !character.IsRestorable( DateTime.UtcNow, Grace ) )
+			return CharacterResult.Fail( "err.character.not_found" );
+
+		if ( FreeSlots( session ) <= 0 )
+			return CharacterResult.Fail( "err.character.no_slot", new() { ["Slots"] = session.Account.CharacterSlots.ToString() } );
+
+		// A restored character still needs a free place in its faction; a missing whitelist only locks it.
+		var faction = factions.Get( character.Faction );
+		if ( faction is not null && FactionLimitReached( session, faction ) )
+			return CharacterResult.Fail( "err.character.faction_limit", new() { ["Max"] = faction.MaxCharactersPerAccount.ToString() } );
+
+		var deletedAt = character.DeletedAt;
+		character.Status = CharacterStatus.Active;
+		character.DeletedAt = null;
+
+		if ( !await Save( character ) )
+		{
+			character.Status = CharacterStatus.Deleted;
+			character.DeletedAt = deletedAt;
+			return CharacterResult.Fail( "err.generic" );
+		}
+
+		logger.Write( "character.restored", $"{session.Connection.Name} restored {character.Name}", Actor( session, character ) );
+		return CharacterResult.Success( character, "ui.character.restored", new() { ["Name"] = character.Name } );
+	}
+
+	/// <summary>
+	/// Start playing a character: spawn the pawn at the saved position (same map) or at a spawn point.
+	/// Stops the current character first.
+	/// </summary>
+	public async Task<CharacterResult> Load( AccountSession session, Guid characterId, GameObject? prefab, Transform fallbackSpawn )
+	{
+		var character = Owned( session ).FirstOrDefault( c => c.Id == characterId );
+		if ( character is null )
+			return CharacterResult.Fail( "err.character.not_found" );
+
+		var error = CheckPlayable( session, character );
+		if ( error is not null )
+			return CharacterResult.Fail( error );
+
+		if ( !prefab.IsValid() )
+		{
+			logger.Write( "pawn.spawn_failed", "NexusServer has no PlayerPrefab set" );
+			return CharacterResult.Fail( "err.generic" );
+		}
+
+		var current = GetActive( session.Connection );
+		if ( current?.Id == character.Id )
+			return CharacterResult.Fail( "err.character.already_playing" );
+
+		if ( current is not null )
+			await Unload( session );
+
+		var spawn = fallbackSpawn;
+		if ( character.Position is { } saved && saved.Map == currentMap() )
+			spawn = new Transform( saved.ToVector(), Rotation.FromYaw( saved.Yaw ) );
+
+		var pawn = pawns.Spawn( session.Connection, prefab, spawn, p => p.CharacterModel = character.Model );
+		if ( pawn is null )
+			return CharacterResult.Fail( "err.generic" );
+
+		active[session.Connection.Id] = character;
+		character.LastPlayedAt = DateTime.UtcNow;
+
+		foreach ( var hook in hooks() )
+		{
+			hook.OnCharacterLoaded( session, character );
+		}
+
+		await Save( character );
+		logger.Write( "character.loaded", $"{session.Connection.Name} is playing {character.Name}", Actor( session, character ) );
+		return CharacterResult.Success( character );
+	}
+
+	/// <summary>
+	/// Stop playing: remember the position, save, remove the pawn. Back to the character menu.
+	/// Does nothing if no character is being played.
+	/// </summary>
+	public async Task Unload( AccountSession session )
+	{
+		if ( !active.Remove( session.Connection.Id, out var character ) )
+			return;
+
+		CapturePosition( session.Connection, character );
+		pawns.Despawn( session.Connection );
+
+		foreach ( var hook in hooks() )
+		{
+			hook.OnCharacterUnloaded( session, character );
+		}
+
+		await Save( character );
+		logger.Write( "character.unloaded", $"{session.Connection.Name} stopped playing {character.Name}", Actor( session, character ) );
+	}
+
+	/// <summary>
+	/// Copy every live pawn's position into its character. Cheap; call it often, so a pawn the engine
+	/// removed on disconnect still leaves a recent position behind.
+	/// </summary>
+	public void CapturePositions()
+	{
+		foreach ( var (connectionId, character) in active )
+		{
+			var pawn = pawns.Get( connectionId );
+			if ( pawn is not null )
+				character.Position = PositionOf( pawn );
+		}
+	}
+
+	void CapturePosition( Connection connection, CharacterRecord character )
+	{
+		var pawn = pawns.Get( connection );
+		if ( pawn is not null )
+			character.Position = PositionOf( pawn );
+	}
+
+	CharacterPosition PositionOf( NexusPawn pawn )
+	{
+		var position = pawn.WorldPosition;
+		return new CharacterPosition
+		{
+			Map = currentMap(),
+			X = position.x,
+			Y = position.y,
+			Z = position.z,
+			Yaw = pawn.FacingYaw
+		};
+	}
+
+	/// <summary>
+	/// Save every character being played (autosave, shutdown).
+	/// </summary>
+	public async Task SaveActive()
+	{
+		CapturePositions();
+		foreach ( var character in active.Values.ToList() )
+		{
+			await Save( character );
+		}
+	}
+
+	async Task<bool> Save( CharacterRecord character )
+	{
+		try
+		{
+			await persistence.SaveCharacter( character );
+			return true;
+		}
+		catch ( Exception e )
+		{
+			logger.Write( "character.save_failed", $"Could not save character {character.Id}: {e.Message}",
+				new LogActor { SteamId = character.OwnerSteamId, CharacterId = character.Id, Name = character.Name } );
+			return false;
+		}
+	}
+
+	void ReportErrors( CharacterLoadResult result, LogActor? actor )
+	{
+		foreach ( var error in result.Errors )
+		{
+			logger.Write( "character.load_failed", $"Unreadable character, left untouched: {error}", actor );
+		}
+	}
+
+	static LogActor Actor( AccountSession session, CharacterRecord character ) => new()
+	{
+		SteamId = session.Account.SteamId,
+		CharacterId = character.Id,
+		Name = session.Connection.Name
+	};
+}

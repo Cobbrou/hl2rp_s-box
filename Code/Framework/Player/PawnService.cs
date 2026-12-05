@@ -19,16 +19,19 @@ public sealed class PawnService
 		this.logger = logger;
 	}
 
-	public NexusPawn? Get( Connection connection )
+	public NexusPawn? Get( Connection connection ) => Get( connection.Id );
+
+	public NexusPawn? Get( Guid connectionId )
 	{
-		return pawns.TryGetValue( connection.Id, out var pawn ) && pawn.IsValid() ? pawn : null;
+		return pawns.TryGetValue( connectionId, out var pawn ) && pawn.IsValid() ? pawn : null;
 	}
 
 	/// <summary>
 	/// Spawn <paramref name="prefab"/> for <paramref name="owner"/>, replacing any pawn they already have.
-	/// The prefab must have a <see cref="NexusPawn"/> on its root.
+	/// The prefab must have a <see cref="NexusPawn"/> on its root. <paramref name="configure"/> runs before the
+	/// pawn is networked, so what it sets is part of the initial state every client receives.
 	/// </summary>
-	public NexusPawn? Spawn( Connection owner, GameObject prefab, Transform at )
+	public NexusPawn? Spawn( Connection owner, GameObject prefab, Transform at, Action<NexusPawn>? configure = null )
 	{
 		Despawn( owner );
 
@@ -41,6 +44,7 @@ public sealed class PawnService
 			return null;
 		}
 
+		configure?.Invoke( pawn );
 		go.NetworkSpawn( true, owner );
 		pawns[owner.Id] = pawn;
 		return pawn;

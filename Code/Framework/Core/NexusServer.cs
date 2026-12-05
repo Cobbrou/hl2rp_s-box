@@ -4,6 +4,7 @@ using System;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Nexus.Accounts;
+using Nexus.Characters;
 using Nexus.Commands;
 using Nexus.Factions;
 using Nexus.Persistence;
@@ -61,6 +62,16 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public AccountService? Accounts { get; private set; }
 	public CommandRegistry? Commands { get; private set; }
 	public PawnService? Pawns { get; private set; }
+	public CharacterService? Characters { get; private set; }
+
+	TimeSince sincePositionCapture;
+	TimeSince sinceAutosave;
+
+	protected override void OnAwake()
+	{
+		// Every machine holds its own copy of its character menu.
+		GameObject.GetOrAddComponent<CharacterClient>();
+	}
 
 	protected override async Task OnLoad()
 	{
@@ -87,9 +98,33 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			return;
 
 		// Providers write synchronously for now, so this completes before the scene is gone.
+		_ = Characters?.SaveActive();
 		_ = Accounts.SaveAll();
 		Logger?.Write( "server.stop", "Nexus server stopped" );
 	}
+
+	protected override void OnUpdate()
+	{
+		if ( !IsReady || Characters is null )
+			return;
+
+		if ( sincePositionCapture > 1f )
+		{
+			sincePositionCapture = 0;
+			Characters.CapturePositions();
+		}
+
+		if ( sinceAutosave > Math.Max( 10, Characters.Rules.AutosaveSeconds ) )
+		{
+			sinceAutosave = 0;
+			_ = Characters.SaveActive();
+		}
+	}
+
+	/// <summary>
+	/// A spawn point of the map, or this object's position if the map has none. Host only.
+	/// </summary>
+	public Transform FindSpawn() => Pawns?.FindSpawn( WorldTransform ) ?? WorldTransform;
 
 	async Task Boot()
 	{
@@ -127,9 +162,22 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		}
 
 		RateLimiter = new RateLimiter( () => RealTime.Now );
-		PermissionService = new PermissionService( Config, localHostIsOwner: Mode != ServerMode.Dedicated );
+		PermissionService = new PermissionService( Config, Factions, localHostIsOwner: Mode != ServerMode.Dedicated );
 		Accounts = new AccountService( Persistence, Logger );
 		Pawns = new PawnService( Scene, Logger );
+		Characters = new CharacterService( Persistence, Logger, Factions, Config.Characters, Pawns,
+			() => Scene.GetAll<ICharacterHooks>(), () => Scene.Source?.ResourcePath ?? Scene.Name );
+
+		try
+		{
+			await Characters.LoadNameIndex();
+		}
+		catch ( Exception e )
+		{
+			// Not fatal: names already taken by unreadable characters may be reused, which staff can fix.
+			Logger.Write( "character.load_failed", $"Could not build the character name index: {e.Message}" );
+		}
+
 		Commands = new CommandRegistry( Accounts, Logger );
 		AdminCommands.Register( Commands, Pawns );
 
@@ -244,9 +292,8 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			return;
 
 		Logger?.Write( "connection.disconnected", $"{channel.Name} ({channel.SteamId}) disconnected", LogActor.FromConnection( channel ) );
-		Pawns?.Despawn( channel );
 		RateLimiter?.Forget( channel.Id );
-		_ = Accounts.Close( channel );
+		_ = ClosePlayer( channel );
 	}
 
 	void Component.INetworkListener.OnBecameHost( Connection previousHost )
@@ -257,7 +304,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 	async Task OnPlayerActive( Connection channel )
 	{
-		if ( Accounts is null )
+		if ( Accounts is null || Characters is null )
 			return;
 
 		try
@@ -270,8 +317,19 @@ public sealed class NexusServer : Component, Component.INetworkListener
 				return;
 			}
 
-			// M0: spawn straight away. From M1 the pawn only spawns once a character is selected.
-			SpawnPawn( channel );
+			await Characters.OpenAccount( session );
+
+			// The player may have left while we were loading: OnDisconnected found nothing to close then.
+			if ( !channel.IsActive )
+			{
+				await Characters.CloseAccount( session );
+				return;
+			}
+
+			// No pawn until a character is picked in the menu.
+			var ctx = Resolve( channel );
+			if ( ctx is not null )
+				CharacterNet.SendState( ctx );
 		}
 		catch ( Exception e )
 		{
@@ -281,17 +339,24 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		}
 	}
 
-	void SpawnPawn( Connection channel )
+	/// <summary>
+	/// Save and unload the character (it reads the pawn position first), then the account.
+	/// </summary>
+	async Task ClosePlayer( Connection channel )
 	{
-		if ( Pawns is null )
-			return;
-
-		if ( !PlayerPrefab.IsValid() )
+		try
 		{
-			Logger?.Write( "pawn.spawn_failed", "NexusServer has no PlayerPrefab set" );
-			return;
+			var session = Accounts?.Get( channel );
+			if ( session is not null && Characters is not null )
+				await Characters.CloseAccount( session );
+		}
+		catch ( Exception e )
+		{
+			Logger?.Write( "character.save_failed", $"Could not close the characters of {channel.SteamId}: {e.Message}", LogActor.FromConnection( channel ) );
 		}
 
-		Pawns.Spawn( channel, PlayerPrefab, Pawns.FindSpawn( WorldTransform ) );
+		Pawns?.Despawn( channel );
+		if ( Accounts is not null )
+			await Accounts.Close( channel );
 	}
 }
