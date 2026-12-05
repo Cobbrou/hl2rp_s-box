@@ -1,0 +1,98 @@
+#nullable enable
+
+using System;
+
+namespace Nexus.Items;
+
+/// <summary>
+/// Physical representation of a dropped <see cref="ItemInstance"/> in the world (docs/04-mecaniques.md §3.4).
+/// Only public visual properties are synced; the full <see cref="HostInstance"/> (including <c>Data</c> such as
+/// <c>innerInventoryId</c> or CID fields) stays strictly on the host.
+/// </summary>
+[Title( "World Item" ), Category( "Nexus" ), Icon( "deployed_code" )]
+public sealed class WorldItem : Component
+{
+	public const string DefaultModelPath = "models/dev/box.vmdl";
+	public const string TagName = "nexus_world_item";
+
+	[Sync( SyncFlags.FromHost ), Change( nameof( OnVisualChanged ) )]
+	public string DefinitionId { get; set; } = "";
+
+	[Sync( SyncFlags.FromHost )]
+	public int Quantity { get; set; } = 1;
+
+	[Sync( SyncFlags.FromHost ), Change( nameof( OnVisualChanged ) )]
+	public string ModelPath { get; set; } = DefaultModelPath;
+
+	[Sync( SyncFlags.FromHost ), Change( nameof( OnVisualChanged ) )]
+	public float ModelScale { get; set; } = 0.25f;
+
+	[Sync( SyncFlags.FromHost ), Change( nameof( OnVisualChanged ) )]
+	public Color Tint { get; set; } = Color.White;
+
+	/// <summary>
+	/// Staff-marked persistent world items are skipped by automatic ground cleanup.
+	/// </summary>
+	[Sync( SyncFlags.FromHost )]
+	public bool IsPersistent { get; set; }
+
+	/// <summary>
+	/// Host-only live item instance carried by this prop. Always null on clients.
+	/// </summary>
+	internal ItemInstance? HostInstance { get; set; }
+
+	/// <summary>
+	/// Host-only spawn timestamp used for automatic cleanup.
+	/// </summary>
+	internal DateTime SpawnedAtUtc { get; set; }
+
+	protected override void OnStart()
+	{
+		GameObject.Tags.Add( TagName );
+		ApplyVisuals();
+	}
+
+	void OnVisualChanged()
+	{
+		ApplyVisuals();
+	}
+
+	public void ApplyVisuals()
+	{
+		var path = string.IsNullOrEmpty( ModelPath ) ? DefaultModelPath : ModelPath;
+		var model = Model.Load( path ) ?? Model.Load( DefaultModelPath );
+
+		var scale = MathF.Max( 0.05f, ModelScale );
+		WorldScale = new Vector3( scale, scale, scale );
+
+		var renderer = GameObject.GetOrAddComponent<ModelRenderer>();
+		if ( model is not null )
+			renderer.Model = model;
+		renderer.Tint = Tint;
+
+		var collider = GameObject.GetOrAddComponent<ModelCollider>();
+		if ( model is not null )
+			collider.Model = model;
+
+		// Only the host simulates physics; clients receive the networked transform.
+		if ( !IsProxy )
+		{
+			var body = GameObject.GetOrAddComponent<Rigidbody>();
+			body.MotionEnabled = true;
+		}
+	}
+
+	/// <summary>
+	/// Localized display name for HUD labels (e.g. "Breen's Water ×2").
+	/// </summary>
+	public string GetDisplayLabel()
+	{
+		var def = NexusServer.Current?.Items?.Get( DefinitionId );
+		var raw = def?.DisplayName ?? DefinitionId;
+		var name = raw.StartsWith( '#' ) ? Language.GetPhrase( raw[1..] ) : raw;
+		if ( string.IsNullOrEmpty( name ) )
+			name = DefinitionId;
+
+		return Quantity > 1 ? $"{name} ×{Quantity}" : name;
+	}
+}

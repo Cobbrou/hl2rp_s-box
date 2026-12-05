@@ -77,9 +77,11 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public RecognitionService? Recognition { get; private set; }
 	public ChatService? Chat { get; private set; }
 	public InventoryService? Inventory { get; private set; }
+	public WorldItemService? WorldItems { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
+	TimeSince sinceWorldCleanup;
 
 	protected override void OnAwake()
 	{
@@ -159,6 +161,12 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			sinceAutosave = 0;
 			_ = Characters.SaveActive();
 			_ = Inventory?.SaveDirty();
+		}
+
+		if ( sinceWorldCleanup > 10f )
+		{
+			sinceWorldCleanup = 0;
+			WorldItems?.CleanupExpired();
 		}
 
 		Inventory?.ValidateOpenContainers( Resolve );
@@ -312,6 +320,9 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			( session, node ) => permissions.Has( session, characters.GetActive( session.Connection ), node ),
 			Notify,
 			InventoryNet.SendSnapshot, InventoryNet.SendCloseSecondary, InventoryNet.SendClear );
+
+		WorldItems = new WorldItemService( Scene, Logger, Items!, Inventory, Pawns );
+		Inventory.HandleDrop = WorldItems.Drop;
 
 		Characters.OnLoadedAsync = async ( session, character ) =>
 		{

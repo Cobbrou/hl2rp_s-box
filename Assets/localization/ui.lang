@@ -74,6 +74,8 @@
   "item.card_shown": { "fr": "Vous montrez {Item} ({Details}).", "en": "You show {Item} ({Details})." },
   "item.card_shown_to_you": { "fr": "Quelqu'un vous montre {Item} : {Details}.", "en": "Someone shows you {Item}: {Details}." },
   "item.card_inspect": { "fr": "{Item} : {Details}.", "en": "{Item}: {Details}." },
+  "item.dropped": { "fr": "Vous jetez : {Item}.", "en": "You drop: {Item}." },
+  "item.picked_up": { "fr": "Vous ramassez : {Item}.", "en": "You pick up: {Item}." },
   "inventory.title": { "fr": "Inventaire", "en": "Inventory" },
   "inventory.container": { "fr": "Conteneur", "en": "Container" },
   "inventory.partial_fit": { "fr": "Inventaire presque plein : {Given} sur {Requested} × {Item} ajoutés.", "en": "Inventory nearly full: added {Given} of {Requested} × {Item}." },

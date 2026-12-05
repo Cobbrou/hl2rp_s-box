@@ -51,7 +51,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] `ItemDefinition` (ressource) + `ItemRegistry` + bases : `Consumable`, `Weapon`, `Ammo`, `Container`, `Card`, `Junk`
 - [x] Inventaire en grille côté serveur + `InventoryNet` (requêtes, réplication ciblée)
 - [x] UI d'inventaire (glisser-déposer, menu contextuel, infobulle)
-- [ ] Items au sol (jeter / ramasser) + nettoyage auto
+- [x] Items au sol (jeter / ramasser) + nettoyage auto
 - [ ] Conteneurs du monde (casier) persistants
 - [ ] Armes levées / baissées
 - [ ] Interaction contextuelle (touche E) + barres de progression

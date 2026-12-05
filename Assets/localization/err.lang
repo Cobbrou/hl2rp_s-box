@@ -267,5 +267,21 @@
   "inventory.drop_unavailable": {
     "fr": "Impossible de jeter cet objet pour le moment.",
     "en": "Cannot drop this item right now."
+  },
+  "world_item.observer_drop": {
+    "fr": "Impossible de jeter un objet en mode observateur.",
+    "en": "Cannot drop an item while in observer mode."
+  },
+  "world_item.gone": {
+    "fr": "Cet objet n'est plus là.",
+    "en": "That item is no longer there."
+  },
+  "world_item.too_far": {
+    "fr": "Cet objet est trop loin.",
+    "en": "That item is too far away."
+  },
+  "world_item.blocked": {
+    "fr": "Un obstacle vous empêche d'atteindre cet objet.",
+    "en": "Something is blocking your reach to that item."
   }
 }
