@@ -20,7 +20,7 @@ Toute l'UI est en **Razor** (`PanelComponent`). Principes :
 | Barre de progression | P0 | Action longue (menotter, crocheter, travailler), annulable |
 | Écran « regarder quelqu'un » | P0 | Nom (si reconnu) ou extrait de description, sous le réticule ; touche pour la description complète |
 | Scoreboard | P0 | Liste des joueurs **par nom OOC Steam** et ping. **Pas de faction ni de nom RP** pour éviter le métagaming (configurable) |
-| Notifications | P0 | Toasts (succès, erreur, info). **Implémenté en M1** : `NotificationToasts` (en haut à droite, 6 s, 5 au plus) ; style erreur si la clé commence par `err.` |
+| Notifications | P0 | Toasts (succès, erreur, info). **Implémenté en M1** : `NotificationToasts` (en haut à droite, 6 s, 5 au plus) ; style erreur si la clé commence par `err.` ; un argument qui est lui-même une clé (`#faction.…`) est traduit chez le client |
 | Panneau vendeur | P0 | Liste achat / vente, prix, stock |
 | HUD PC (visière) | P1 | Teinte, overlay de lignes, nom d'unité, niveau d'alerte, liste des unités actives avec état du biosignal, flux de `/request` et alertes, points de navigation |
 | Terminal Combine | P1 | Recherche par CID ; affichage du datafile, ajout d'entrée, modification des PL (selon le rang), gestion des BOL, niveau d'alerte |

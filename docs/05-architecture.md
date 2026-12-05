@@ -140,7 +140,7 @@ Le framework expose des **points d'extension** que le schema implémente. Deux t
 
 Implémentation : des interfaces C# (`ICharacterHooks`, puis `IInventoryHooks`…) implémentées par des composants du schema posés sur `NexusServer`, récupérés via `Scene.GetAll<T>()` 🔍 (vérifier qu'un type interface fonctionne ; `Scene.RunEvent<T>` existe aussi ✅). Les méthodes ont une implémentation par défaut : un hook n'implémente que ce dont il a besoin. Un veto renvoie une clé d'erreur (`string?`), le premier refus l'emporte.
 
-`ICharacterHooks` (M1) : `CanCreateCharacter` (veto), `OnCharacterCreated` (avant la première sauvegarde : ce qu'il écrit dans `Data` est persisté), `OnCharacterLoaded`, `OnCharacterUnloaded` (avant la sauvegarde). Pas d'événements `static` : le hotload peut conserver des abonnements fantômes.
+`ICharacterHooks` (M1) : `CanCreateCharacter` (veto), `OnCharacterCreated` (avant la première sauvegarde : ce qu'il écrit dans `Data` est persisté), `OnCharacterLoaded`, `OnCharacterUnloaded` (avant la sauvegarde), `OnCharacterFactionChanged` (après un `/setfaction`, avant la sauvegarde). Pas d'événements `static` : le hotload peut conserver des abonnements fantômes.
 
 ## 7. Registres de contenu
 

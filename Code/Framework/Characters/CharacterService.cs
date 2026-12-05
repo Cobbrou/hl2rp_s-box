@@ -441,10 +441,20 @@ public sealed class CharacterService
 	/// Staff change of faction (docs/03-factions-classes.md §5, option B). Resets rank to the lowest and class
 	/// to none, and switches to the new faction's first model if the current one isn't offered.
 	/// </summary>
-	public async Task<CharacterResult> SetFaction( CharacterRecord character, FactionDefinition faction, LogActor? issuer )
+	public async Task<CharacterResult> SetFaction( AccountSession session, FactionDefinition faction, LogActor? issuer )
 	{
+		var character = GetActive( session.Connection );
+		if ( character is null )
+			return CharacterResult.Fail( "err.command.target_no_character", new() { ["Name"] = session.Connection.Name } );
+
 		if ( string.Equals( character.Faction, faction.Id, StringComparison.OrdinalIgnoreCase ) )
 			return CharacterResult.Fail( "err.character.same_value" );
+
+		// Same rules as creation: whitelist, then the per-account limit (the character isn't counted in the new faction yet).
+		if ( !IsWhitelisted( session, faction ) )
+			return CharacterResult.Fail( "err.character.target_not_whitelisted", new() { ["Name"] = session.Connection.Name, ["Faction"] = faction.DisplayName } );
+		if ( FactionLimitReached( session, faction ) )
+			return CharacterResult.Fail( "err.character.faction_limit", new() { ["Max"] = faction.MaxCharactersPerAccount.ToString() } );
 
 		var previous = character.Faction;
 		character.Faction = faction.Id;
@@ -455,6 +465,11 @@ public sealed class CharacterService
 		{
 			character.Model = model.ResourcePath;
 			ApplyModel( character );
+		}
+
+		foreach ( var hook in hooks() )
+		{
+			hook.OnCharacterFactionChanged( session, character, previous );
 		}
 
 		await Save( character );

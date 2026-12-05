@@ -182,7 +182,9 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		Commands = new CommandRegistry( Accounts, Logger );
 		AdminCommands.Register( Commands, Pawns );
+		Commands.CharacterName = session => Characters.GetActive( session.Connection )?.Name;
 		CharacterCommands.Register( Commands, Characters );
+		CharacterAdminCommands.Register( Commands, Accounts, Characters, Factions );
 
 		IsReady = true;
 		Logger.Write( "server.start", $"Nexus started in {Mode} mode (persistent: {Persistence.IsDurable})",
@@ -247,8 +249,9 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		var data = new Dictionary<string, object>();
 		if ( !string.IsNullOrEmpty( argsJson ) )
 		{
+			// An argument may itself be a token (a faction or rank name): translate it too.
 			foreach ( var (name, value) in JsonSerializer.Deserialize<Dictionary<string, string>>( argsJson ) ?? new() )
-				data[name] = value;
+				data[name] = value.StartsWith( '#' ) ? Language.GetPhrase( value[1..] ) : value;
 		}
 
 		var text = Language.GetPhrase( key, data );

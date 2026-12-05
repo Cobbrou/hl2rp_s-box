@@ -135,5 +135,45 @@
   "command.no_character": {
     "fr": "Vous ne jouez aucun personnage.",
     "en": "You are not playing a character."
+  },
+  "command.target_no_character": {
+    "fr": "{Name} ne joue aucun personnage.",
+    "en": "{Name} is not playing a character."
+  },
+  "command.unknown_faction": {
+    "fr": "Faction inconnue : {Value}. Factions : {Values}.",
+    "en": "Unknown faction: {Value}. Factions: {Values}."
+  },
+  "character.same_value": {
+    "fr": "Le personnage a déjà cette valeur.",
+    "en": "The character already has this value."
+  },
+  "character.target_not_whitelisted": {
+    "fr": "{Name} n'est pas whitelisté pour la faction {Faction}. Utilisez d'abord /whitelist.",
+    "en": "{Name} is not whitelisted for the {Faction} faction. Use /whitelist first."
+  },
+  "character.unknown_rank": {
+    "fr": "Rang inconnu dans cette faction : {Value}. Rangs : {Values}.",
+    "en": "Unknown rank in this faction: {Value}. Ranks: {Values}."
+  },
+  "character.unknown_class": {
+    "fr": "Classe inconnue dans cette faction : {Value}. Classes : {Values}.",
+    "en": "Unknown class in this faction: {Value}. Classes: {Values}."
+  },
+  "whitelist.not_required": {
+    "fr": "La faction {Faction} n'est pas soumise à whitelist.",
+    "en": "The {Faction} faction is not whitelisted."
+  },
+  "whitelist.already_granted": {
+    "fr": "{Name} est déjà whitelisté pour la faction {Faction}.",
+    "en": "{Name} is already whitelisted for the {Faction} faction."
+  },
+  "whitelist.not_granted": {
+    "fr": "{Name} n'est pas whitelisté pour la faction {Faction}.",
+    "en": "{Name} is not whitelisted for the {Faction} faction."
+  },
+  "whitelist.account_not_found": {
+    "fr": "Aucun compte connu pour {Name} : le joueur doit s'être connecté au moins une fois.",
+    "en": "No known account for {Name}: the player must have joined at least once."
   }
 }

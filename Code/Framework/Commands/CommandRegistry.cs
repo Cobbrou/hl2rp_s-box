@@ -19,6 +19,11 @@ public sealed class CommandRegistry
 	readonly AccountService accounts;
 	readonly NexusLogger logger;
 
+	/// <summary>
+	/// Name of the character a session plays, so staff can target players by RP name. Set once characters exist.
+	/// </summary>
+	public Func<AccountSession, string?>? CharacterName { get; set; }
+
 	public CommandRegistry( AccountService accounts, NexusLogger logger )
 	{
 		this.accounts = accounts;
@@ -136,7 +141,7 @@ public sealed class CommandRegistry
 					break;
 
 				case CommandArgumentType.Player:
-					var matches = PlayerResolver.Find( token, accounts.Sessions );
+					var matches = PlayerResolver.Find( token, accounts.Sessions, CharacterName );
 					if ( matches.Count == 0 )
 						return CommandResult.Fail( "err.command.player_not_found", new() { ["Query"] = token } );
 					if ( matches.Count > 1 )

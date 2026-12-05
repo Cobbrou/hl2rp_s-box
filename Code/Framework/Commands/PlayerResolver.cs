@@ -11,11 +11,11 @@ namespace Nexus.Commands;
 public static class PlayerResolver
 {
 	/// <summary>
-	/// Matches, best first: exact SteamID, then exact name, then names containing the query.
-	/// More than one result means the query is ambiguous and nothing should happen.
-	/// Character (RP) names are added in M1.
+	/// Matches, best first: exact SteamID, then exact Steam or character name, then Steam or character names
+	/// containing the query. More than one result means the query is ambiguous and nothing should happen.
+	/// <paramref name="characterName"/> gives the name of the character a session plays, or null.
 	/// </summary>
-	public static List<AccountSession> Find( string query, IEnumerable<AccountSession> sessions )
+	public static List<AccountSession> Find( string query, IEnumerable<AccountSession> sessions, Func<AccountSession, string?>? characterName = null )
 	{
 		var online = sessions.ToList();
 		query = query.Trim();
@@ -30,10 +30,19 @@ public static class PlayerResolver
 				return bySteamId;
 		}
 
-		var exact = online.Where( s => string.Equals( s.Connection.Name, query, StringComparison.OrdinalIgnoreCase ) ).ToList();
+		var exact = online.Where( s => Names( s, characterName ).Any( n => string.Equals( n, query, StringComparison.OrdinalIgnoreCase ) ) ).ToList();
 		if ( exact.Count > 0 )
 			return exact;
 
-		return online.Where( s => s.Connection.Name.Contains( query, StringComparison.OrdinalIgnoreCase ) ).ToList();
+		return online.Where( s => Names( s, characterName ).Any( n => n.Contains( query, StringComparison.OrdinalIgnoreCase ) ) ).ToList();
+	}
+
+	static IEnumerable<string> Names( AccountSession session, Func<AccountSession, string?>? characterName )
+	{
+		yield return session.Connection.Name;
+
+		var name = characterName?.Invoke( session );
+		if ( !string.IsNullOrEmpty( name ) )
+			yield return name;
 	}
 }

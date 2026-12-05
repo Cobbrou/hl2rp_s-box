@@ -44,5 +44,11 @@
   "charmenu.height": { "fr": "Taille en cm ({Min} à {Max}, facultatif)", "en": "Height in cm ({Min} to {Max}, optional)" },
   "charmenu.background": { "fr": "Historique (facultatif, lisible par le staff seulement)", "en": "Background (optional, only staff can read it)" },
   "charmenu.cancel": { "fr": "Annuler", "en": "Cancel" },
-  "charmenu.create": { "fr": "Créer", "en": "Create" }
+  "charmenu.create": { "fr": "Créer", "en": "Create" },
+  "character.no_class": { "fr": "aucune", "en": "none" },
+  "character.faction_changed": { "fr": "Votre personnage appartient maintenant à la faction {Faction}.", "en": "Your character now belongs to the {Faction} faction." },
+  "character.rank_changed": { "fr": "Votre personnage a maintenant le rang {Rank}.", "en": "Your character now has the rank {Rank}." },
+  "character.class_changed": { "fr": "Classe de votre personnage : {Class}.", "en": "Your character's class: {Class}." },
+  "whitelist.granted": { "fr": "Vous avez maintenant accès à la faction {Faction}.", "en": "You now have access to the {Faction} faction." },
+  "whitelist.revoked": { "fr": "Votre accès à la faction {Faction} a été retiré.", "en": "Your access to the {Faction} faction was revoked." }
 }

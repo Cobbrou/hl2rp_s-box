@@ -27,7 +27,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] Factions HL2 de base en données : Citoyens (`hl2.citizen`), PC (`hl2.cp`), sans mécaniques spécifiques
 - [x] Menu principal + création de personnage + sélection + suppression (délai de grâce) : `CharacterService`, `CharacterNet`, UI `CharacterMenu`, commande `/charmenu` (aperçu 3D du modèle et écran des règles reportés)
 - [x] Spawn du pawn après sélection ; position sauvegardée à la déconnexion (+ sauvegarde auto toutes les 60 s)
-- [ ] Whitelists + commandes `/whitelist`, `/setfaction`, `/setrank`
+- [x] Whitelists + commandes `/whitelist`, `/setfaction`, `/setrank` (+ `/setclass`, whitelist d'un compte hors ligne par SteamID)
 - [ ] Reconnaissance (se présenter, affichage nom / description)
 - [x] Hooks `ICharacterHooks` (`CanCreateCharacter`, `OnCharacterCreated`, `OnCharacterLoaded`, `OnCharacterUnloaded`)
 - [ ] Schema : génération du CID à la création d'un citoyen (dans `data`)

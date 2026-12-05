@@ -31,5 +31,41 @@
   "charmenu.help": {
     "fr": "Quitter le personnage joué et revenir au menu des personnages.",
     "en": "Leave the character you are playing and go back to the character menu."
+  },
+  "whitelist.help": {
+    "fr": "Donner ou retirer l'accès à une faction soumise à whitelist (joueur en ligne ou SteamID).",
+    "en": "Grant or revoke access to a whitelisted faction (online player or SteamID)."
+  },
+  "whitelist.granted": {
+    "fr": "{Name} est maintenant whitelisté pour la faction {Faction}.",
+    "en": "{Name} is now whitelisted for the {Faction} faction."
+  },
+  "whitelist.revoked": {
+    "fr": "{Name} n'est plus whitelisté pour la faction {Faction}.",
+    "en": "{Name} is no longer whitelisted for the {Faction} faction."
+  },
+  "setfaction.help": {
+    "fr": "Changer la faction du personnage joué (rang le plus bas, sans classe).",
+    "en": "Change the faction of the played character (lowest rank, no class)."
+  },
+  "setfaction.done": {
+    "fr": "{Name} appartient maintenant à la faction {Faction}.",
+    "en": "{Name} now belongs to the {Faction} faction."
+  },
+  "setrank.help": {
+    "fr": "Changer le rang du personnage joué.",
+    "en": "Change the rank of the played character."
+  },
+  "setrank.done": {
+    "fr": "{Name} a maintenant le rang {Rank}.",
+    "en": "{Name} now has the rank {Rank}."
+  },
+  "setclass.help": {
+    "fr": "Changer la classe du personnage joué (none pour la retirer).",
+    "en": "Change the class of the played character (none to remove it)."
+  },
+  "setclass.done": {
+    "fr": "Classe de {Name} : {Class}.",
+    "en": "{Name}'s class: {Class}."
   }
 }

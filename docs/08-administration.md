@@ -40,8 +40,8 @@
 | **`/observer`** | moderator | Mode observateur (invisible, noclip) |
 | **`/kick <joueur> <raison>`** | moderator | Expulsion |
 | **`/ban <joueur> <durée> <raison>`** | admin | Bannissement (durée `0` = permanent) |
-| **`/whitelist <add/remove> <joueur> <faction>`** | admin | Gestion des whitelists |
-| **`/setfaction`**, **`/setrank`**, **`/setclass`** | admin | Modifier un personnage |
+| **`/whitelist <add/remove> <joueur> <faction> [note]`** | admin | Gestion des whitelists |
+| **`/setfaction <joueur> <faction>`**, **`/setrank <joueur> <rang>`**, **`/setclass <joueur> <classe/none>`** | admin | Modifier le personnage joué |
 | **`/giveitem <joueur> <itemId> [qté]`** | admin | Donner un item |
 | **`/givemoney <joueur> <montant>`** | admin | Donner des jetons |
 | **`/charname`**, **`/chardesc`** | admin | Corriger un nom ou une description |
@@ -56,6 +56,11 @@
 - **Implémenté en M0** : `CommandRegistry` (`Code/Framework/Commands/`). Types d'arguments : `Word`, `Integer`, `Player`, `Text` (le type durée viendra avec `/ban`). Le schema enregistre ses propres commandes dans le même registre.
 - **En attendant le chat (M2)**, on tape les commandes dans la console S&Box : `nx goto Bob`, `nx observer`. La commande console `nx` s'exécute sur l'hôte (`ConVarFlags.Server`). Le chat appellera le même registre.
 - Commandes disponibles : `/goto`, `/bring` (`nexus.admin.teleport`), `/observer` ou `/obs` (`nexus.admin.observer`). Joueurs (sans permission) : `/charmenu` ou `/menu` (quitter le personnage joué, retour au menu des personnages).
+- **Implémenté en M1** (`CharacterAdminCommands`) :
+  - `/whitelist` ou `/wl` (`nexus.admin.whitelist`). La cible est un joueur en ligne ou un SteamID, ce qui permet de whitelister un compte hors ligne s'il s'est déjà connecté une fois. La faction s'écrit en entier (`hl2.cp`) ou par sa partie locale (`cp`) si elle n'est pas ambiguë, et elle doit être soumise à whitelist. Un retrait renvoie au menu les sessions qui jouent un personnage de cette faction : le personnage est verrouillé, pas supprimé. Journalisé en `admin.whitelist.grant` / `admin.whitelist.revoke`, avec la note.
+  - `/setfaction` (`nexus.admin.character.faction`) : les règles de la création s'appliquent (whitelist, limite par compte). Le rang passe au plus bas de la faction et la classe est retirée. Si le modèle n'est pas proposé par la nouvelle faction, le premier modèle de celle-ci le remplace. Le hook `ICharacterHooks.OnCharacterFactionChanged` permet au schema de traiter le reste (CID, nom d'unité, items de faction). C'est l'option B de `03-factions-classes.md` §5, réservée au staff.
+  - `/setrank` (`nexus.admin.character.rank`) et `/setclass` (`nexus.admin.character.class`, `none` pour retirer la classe) : l'ID doit exister dans la faction du personnage ; la liste des valeurs possibles est affichée en cas d'erreur.
+  - Ces trois commandes portent sur le **personnage joué** par la cible. Journalisées en `admin.character.faction` / `.rank` / `.class` (avant → après). La cible est prévenue du changement.
 - Résolution de `<joueur>` : SteamID, nom Steam partiel ou nom RP partiel. En cas d'ambiguïté, on affiche la liste au lieu d'agir.
 - **Toute commande staff est journalisée** (`admin.*`).
 

@@ -32,4 +32,10 @@ public interface ICharacterHooks
 	/// A player stopped playing a character (back to the menu or disconnected), just before it is saved.
 	/// </summary>
 	void OnCharacterUnloaded( AccountSession account, CharacterRecord character ) { }
+
+	/// <summary>
+	/// Staff moved a played character to another faction (<c>/setfaction</c>). Rank, class and model are already
+	/// updated; changes made here are saved. Use it for faction-specific data (unit name, CID, faction items).
+	/// </summary>
+	void OnCharacterFactionChanged( AccountSession account, CharacterRecord character, string previousFaction ) { }
 }
