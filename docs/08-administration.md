@@ -56,7 +56,7 @@
 
 - Chaque commande est déclarée avec : nom, alias, nœud de permission, signature d'arguments typée (joueur, entier, durée, texte restant), aide.
 - **Implémenté en M0** : `CommandRegistry` (`Code/Framework/Commands/`). Types d'arguments : `Word`, `Integer`, `Player`, `Text` (le type durée viendra avec `/ban`). Le schema enregistre ses propres commandes dans le même registre.
-- **En attendant le chat (M2)**, on tape les commandes dans la console S&Box : `nx goto Bob`, `nx observer`. La commande console `nx` s'exécute sur l'hôte (`ConVarFlags.Server`). Le chat appellera le même registre.
+- Les commandes se tapent **dans le chat** (M2) : une ligne qui commence par `/` et n'est pas une classe de chat part dans `CommandRegistry`. La commande console `nx` (`nx goto Bob`) reste disponible ; elle s'exécute sur l'hôte (`ConVarFlags.Server`).
 - Commandes disponibles : `/goto`, `/bring` (`nexus.admin.teleport`), `/observer` ou `/obs` (`nexus.admin.observer`). Joueurs (sans permission) : `/charmenu` ou `/menu` (quitter le personnage joué, retour au menu des personnages), `/introduce [nom]` ou `/intro` (se présenter à la personne regardée, à 3 m au plus ; faux nom permis).
 - **Implémenté en M1** (`CharacterAdminCommands`) :
   - `/whitelist` ou `/wl` (`nexus.admin.whitelist`). La cible est un joueur en ligne ou un SteamID, ce qui permet de whitelister un compte hors ligne s'il s'est déjà connecté une fois. La faction s'écrit en entier (`hl2.cp`) ou par sa partie locale (`cp`) si elle n'est pas ambiguë, et elle doit être soumise à whitelist. Un retrait renvoie au menu les sessions qui jouent un personnage de cette faction : le personnage est verrouillé, pas supprimé. Journalisé en `admin.whitelist.grant` / `admin.whitelist.revoke`, avec la note.

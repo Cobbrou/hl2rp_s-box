@@ -23,6 +23,7 @@ public static class NexusUi
 		go.AddComponent<NotificationFeed>();
 		go.AddComponent<CharacterMenu>();
 		go.AddComponent<LookAtLabel>();
+		go.AddComponent<Chatbox>();
 		go.AddComponent<NotificationToasts>();
 	}
 }

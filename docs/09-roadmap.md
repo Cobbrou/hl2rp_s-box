@@ -39,7 +39,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 ## M2 — Communication
 - [x] `ChatService` + registre de classes de chat (IC, `/y`, `/w`, `/me`, `/it`, `/roll`, OOC, LOOC, PM, staff) : `ChatRegistry`, `DefaultChatClasses`, `IChatHooks`, section `chat` de `config.json`
 - [x] Destinataires calculés côté serveur, noms selon la reconnaissance (une ligne personnalisée par destinataire, RPC ciblé `ChatNet`)
-- [ ] Chatbox Razor (onglets, historique, autocomplétion)
+- [x] Chatbox Razor (onglets, historique, autocomplétion) : `Chatbox`, touches `Entrée` et `U` ; chat natif de la plateforme coupé
 - [x] Logs `chat.*`
 - [ ] Voix de proximité (🔍 vérifier les capacités natives)
 

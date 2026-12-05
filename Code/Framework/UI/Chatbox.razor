@@ -1,0 +1,36 @@
+@using Sandbox;
+@using Sandbox.UI;
+@using Nexus.Chat;
+@namespace Nexus.UI
+@inherits PanelComponent
+
+<root class="@(IsOpen ? "open" : "closed") @(Visible ? "" : "hidden")">
+	@if ( IsOpen )
+	{
+		<div class="tabs">
+			@foreach ( var tab in Tabs )
+			{
+				<div class="tab @(tab == Tab ? "active" : "")" onclick=@(() => Tab = tab)>
+					<label>@($"#chat.tab.{tab}")</label>
+				</div>
+			}
+		</div>
+	}
+
+	<div class="messages" @ref="MessageList">
+		@foreach ( var entry in Shown )
+		{
+			<div class="line @(IsOpen || entry.Age < FadeSeconds ? "" : "faded")">
+				<label style="color: @entry.Color">@entry.Text</label>
+			</div>
+		}
+	</div>
+
+	@if ( IsOpen )
+	{
+		<div class="input">
+			<TextEntry @ref="Entry" class="entry" Placeholder="#chat.placeholder" MaxLength=@MaxInputLength
+				HistoryCookie="nexus.chat.history" onsubmit=@Submit oncancel=@Close />
+		</div>
+	}
+</root>
