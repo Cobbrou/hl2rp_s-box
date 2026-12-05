@@ -54,6 +54,7 @@ S&Box évolue vite et tes connaissances peuvent être obsolètes ou confondues a
 - Style Facepunch : tabulations, accolades sur une nouvelle ligne, `Foo( bar )`, pas de préfixe `_`.
 - Composants `sealed` par défaut. Un type public par fichier.
 - Conventional Commits : `feat(inventory): …`, `fix(chat): …`, `docs: …`.
+- **Une feature / un fix / une autre unité de travail = un commit** (doc comprise). Crée les commits **automatiquement**, sans demander, dès qu'une unité est terminée et compile. Ne pousse pas sans demande. Pour l'instant, on travaille sur `main` (voir `docs/11-conventions.md` §4).
 - Arborescence : voir `docs/05-architecture.md` §4.
 
 ## Workflow attendu
@@ -64,6 +65,7 @@ S&Box évolue vite et tes connaissances peuvent être obsolètes ou confondues a
 4. Implémente : service de domaine → adaptateur réseau → UI.
 5. Explique comment tester à plusieurs clients (critères d'acceptation du jalon).
 6. Mets à jour la doc (cases de la roadmap, ✅/🔍, nouvelles décisions → ADR).
+7. Commite l'unité de travail (code + doc) en un seul commit Conventional Commits.
 
 ## Compilation et tests
 

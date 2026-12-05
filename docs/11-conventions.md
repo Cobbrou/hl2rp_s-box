@@ -36,8 +36,10 @@ public void RequestDropItem( Guid itemId )
 Aucune logique métier dans la méthode RPC : elle **résout, filtre, délègue**.
 
 ## 4. Git
-- Branches : `main` (stable), `dev` (intégration), `feat/<sujet>`, `fix/<sujet>`.
+- Branches : pour l'instant, on travaille directement sur `main` (pas de branche `dev`). Plus tard : `main` (stable), `dev` (intégration), `feat/<sujet>`, `fix/<sujet>`.
 - Commits au format **Conventional Commits** : `feat(inventory): add grid placement validation`, `fix(chat): whisper range not applied`, `docs: update roadmap M2`.
+- **Une unité de travail = un commit** : une feature, un correctif, un refactor ou une mise à jour de doc indépendante donne chacun son propre commit. Un commit qui ajoute une feature contient aussi la doc mise à jour pour elle. On ne mélange pas deux sujets dans un commit, et on ne découpe pas une feature en commits qui ne compilent pas.
+- **Claude Code crée les commits automatiquement**, sans demander, dès qu'une unité de travail est terminée et compile. Le **push** vers GitHub reste soumis à la demande de l'utilisateur.
 - Une PR = une fonctionnalité cohérente + la mise à jour de la doc concernée + les critères testés décrits.
 
 ## 5. Tests
