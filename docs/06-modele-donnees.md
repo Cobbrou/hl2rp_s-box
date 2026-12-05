@@ -219,7 +219,8 @@ Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `
     "maxLength": 256,
     "ranges": { "ic": 400, "whisper": 120 },    // surcharges par ID de classe, unités monde (≈ 40 par mètre)
     "cooldowns": { "ooc": 10 },                 // secondes entre deux messages de la classe
-    "disabled": [ "ooc" ]                       // classes fermées (ici l'OOC global)
+    "disabled": [ "ooc" ]                       // classes fermées (ici l'OOC global),
+    "voiceRange": 600                           // portée de la voix de proximité (≈ 15 m)
   }
 }
 ```

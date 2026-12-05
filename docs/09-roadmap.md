@@ -41,7 +41,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] Destinataires calculés côté serveur, noms selon la reconnaissance (une ligne personnalisée par destinataire, RPC ciblé `ChatNet`)
 - [x] Chatbox Razor (onglets, historique, autocomplétion) : `Chatbox`, touches `Entrée` et `U` ; chat natif de la plateforme coupé
 - [x] Logs `chat.*`
-- [ ] Voix de proximité (🔍 vérifier les capacités natives)
+- [x] Voix de proximité : composant natif `Voice` ✅ dérivé en `ProximityVoice` (push-to-talk `V`, portée `chat.voiceRange`), voix globale de la plateforme coupée
 
 **Critères :** un `/w` n'est reçu qu'à moins de 3 m (vérifier qu'il n'arrive même pas sur le réseau des autres clients) ; un `/roll` donne le même résultat chez tous.
 

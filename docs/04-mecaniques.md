@@ -74,7 +74,8 @@ Chaque section précise si le système appartient au **Framework** (générique)
 | `/v <phrase>` | PC / OTA | Joue une réplique vocale filtrée à partir d'une liste de phrases prédéfinies |
 
 ### 2.3 Voix
-- Voix de proximité native (à vérifier dans les capacités S&Box). Le filtre radio et le masque PC s'appliquent comme effets audio.
+- Voix de proximité native. Le filtre radio et le masque PC s'appliquent comme effets audio.
+- **Implémenté en M2** : `ProximityVoice` sur le prefab du joueur. Push-to-talk sur `V` (action `Voice` ; le joueur peut passer en micro ouvert dans ses préférences S&Box), son en 3D à la position du pawn, atténué jusqu'au silence à 1,2 × la portée (`chat.voiceRange`, 600 unités ≈ 15 m par défaut), synchronisation labiale du modèle. Personne n'entend un joueur au menu des personnages ni un staff en observateur.
 - Indicateur « en train d'écrire / de parler » au-dessus de la tête (P1).
 
 ---

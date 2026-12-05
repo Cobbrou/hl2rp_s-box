@@ -25,4 +25,9 @@ public sealed class ChatSettings
 	/// Classes switched off, e.g. <c>["ooc"]</c> to close global OOC.
 	/// </summary>
 	public List<string> Disabled { get; set; } = new();
+
+	/// <summary>
+	/// How far proximity voice carries, in world units (about 15 m by default).
+	/// </summary>
+	public float VoiceRange { get; set; } = 600f;
 }
