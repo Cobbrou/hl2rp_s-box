@@ -1,0 +1,43 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Nexus.Interaction;
+@namespace Nexus.UI
+@inherits PanelComponent
+
+<root class="@(HasOverlay ? "open" : "closed") @(Visible ? "" : "hidden")" onclick=@Dismiss>
+	@if ( Menu != null )
+	{
+		<div class="menu-card" onclick=@StopPropagation>
+			<div class="header">
+				<label class="title">@Menu.Title</label>
+			</div>
+
+			<div class="options">
+				@for ( var i = 0; i < Menu.Options.Count; i++ )
+				{
+					var idx = i;
+					var opt = Menu.Options[idx];
+					<div class="option" onclick=@(() => PickOption( opt.Id ))>
+						<label class="key">@(idx + 1)</label>
+						<label class="label">@TranslateToken( opt.LabelKey )</label>
+					</div>
+				}
+			</div>
+
+			<label class="hint">#ui.interact.hint</label>
+		</div>
+	}
+	else if ( Inspect != null )
+	{
+		<div class="inspect-card" onclick=@StopPropagation>
+			<div class="header">
+				<label class="title">@Inspect.Title</label>
+				<div class="close-btn" onclick=@Dismiss>
+					<label>×</label>
+				</div>
+			</div>
+			<label class="body">@Inspect.Body</label>
+		</div>
+	}
+</root>

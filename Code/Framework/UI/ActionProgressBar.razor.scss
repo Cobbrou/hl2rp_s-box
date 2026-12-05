@@ -1,0 +1,51 @@
+ActionProgressBar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 22%;
+	justify-content: center;
+	pointer-events: none;
+	font-family: Poppins;
+	z-index: 60;
+
+	&.hidden {
+		display: none;
+	}
+
+	.bar-frame {
+		width: 340px;
+		flex-direction: column;
+		gap: 6px;
+		padding: 10px 14px;
+		background-color: rgba( 14, 15, 16, 0.9 );
+		border: 1px solid rgba( 158, 153, 133, 0.3 );
+
+		.top {
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: center;
+
+			.label {
+				font-size: 13px;
+				font-weight: 600;
+				color: #e8e4d8;
+			}
+
+			.cancel {
+				font-size: 11px;
+				color: #9e9985;
+			}
+		}
+
+		.track {
+			height: 8px;
+			background-color: rgba( 42, 44, 46, 0.95 );
+			overflow: hidden;
+
+			.fill {
+				height: 100%;
+				background-color: #c8b98a;
+			}
+		}
+	}
+}

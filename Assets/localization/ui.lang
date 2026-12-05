@@ -91,5 +91,14 @@
   "weapon.raised": { "fr": "Arme levée", "en": "Weapon raised" },
   "weapon.lowered": { "fr": "Arme baissée", "en": "Weapon lowered" },
   "weapon.toggle_hint": { "fr": "[Maintenir B]", "en": "[Hold B]" },
+  "interact.press_e": { "fr": "[E] Interagir", "en": "[E] Interact" },
+  "interact.hint": { "fr": "1-9 ou clic pour choisir • Échap pour fermer", "en": "1-9 or click to choose • Esc to close" },
+  "interact.pickup": { "fr": "Ramasser", "en": "Pick up" },
+  "interact.examine": { "fr": "Examiner", "en": "Examine" },
+  "interact.open_container": { "fr": "Ouvrir le conteneur", "en": "Open container" },
+  "interact.examine_person": { "fr": "Examiner la description", "en": "Examine description" },
+  "interact.introduce": { "fr": "Se présenter", "en": "Introduce yourself" },
+  "progress.opening_container": { "fr": "Ouverture…", "en": "Opening…" },
+  "progress.cancel_hint": { "fr": "[Échap] Annuler", "en": "[Esc] Cancel" },
   "admin.duplicate_alert": { "fr": "[Alerte staff] Duplication d'item détectée (instance {Instance}…). Consultez les logs.", "en": "[Staff alert] Duplicate item detected (instance {Instance}…). Check the logs." }
 }

@@ -8,6 +8,7 @@ using Nexus.Characters;
 using Nexus.Chat;
 using Nexus.Commands;
 using Nexus.Factions;
+using Nexus.Interaction;
 using Nexus.Inventory;
 using Nexus.Items;
 using Nexus.Items.Behaviors;
@@ -79,6 +80,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public InventoryService? Inventory { get; private set; }
 	public WorldItemService? WorldItems { get; private set; }
 	public WorldContainerService? WorldContainers { get; private set; }
+	public InteractionService? Interaction { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
@@ -91,6 +93,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		GameObject.GetOrAddComponent<RecognitionClient>();
 		GameObject.GetOrAddComponent<ChatClient>();
 		GameObject.GetOrAddComponent<InventoryClient>();
+		GameObject.GetOrAddComponent<InteractionClient>();
 		NexusUi.EnsureCreated( Scene );
 	}
 
@@ -171,6 +174,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		}
 
 		Inventory?.ValidateOpenContainers( Resolve );
+		Interaction?.Tick();
 		SendKnownNames();
 	}
 
@@ -202,6 +206,13 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	{
 		var all = new List<IInventoryHooks>();
 		Scene.RunEvent<IInventoryHooks>( all.Add );
+		return all;
+	}
+
+	public IEnumerable<IInteractionHooks> InteractionHooks()
+	{
+		var all = new List<IInteractionHooks>();
+		Scene.RunEvent<IInteractionHooks>( all.Add );
 		return all;
 	}
 
@@ -352,7 +363,15 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			if ( ctx is not null )
 				await Inventory.AttachPlayer( ctx );
 		};
-		Characters.OnUnloadedAsync = ( session, character ) => Inventory.DetachPlayer( session.Connection, character );
+		Characters.OnUnloadedAsync = async ( session, character ) =>
+		{
+			Interaction?.Forget( session.Connection );
+			await Inventory.DetachPlayer( session.Connection, character );
+		};
+
+		Interaction = new InteractionService(
+			Scene, Pawns, Config.Inventory, InteractionHooks, () => RealTime.Now,
+			InteractionNet.SendMenu, InteractionNet.SendCloseMenu, InteractionNet.SendProgress, InteractionNet.SendInspect );
 
 		InventoryAdminCommands.Register( Commands, Characters, Items!, Inventory );
 
@@ -471,6 +490,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		Logger?.Write( "connection.disconnected", $"{channel.Name} ({channel.SteamId}) disconnected", LogActor.FromConnection( channel ) );
 		RateLimiter?.Forget( channel.Id );
 		Chat?.Forget( channel.Id );
+		Interaction?.Forget( channel );
 		_ = ClosePlayer( channel );
 	}
 

@@ -1,0 +1,19 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace Nexus.UI
+@inherits PanelComponent
+
+<root class="@(IsShown ? "shown" : "hidden")">
+	@if ( IsShown )
+	{
+		<div class="bar-frame">
+			<div class="top">
+				<label class="label">@Label</label>
+				<label class="cancel">#ui.progress.cancel_hint</label>
+			</div>
+			<div class="track">
+				<div class="fill" style="width: @(Percent)%;"></div>
+			</div>
+		</div>
+	}
+</root>

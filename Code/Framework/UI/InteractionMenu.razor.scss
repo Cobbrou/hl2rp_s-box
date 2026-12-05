@@ -1,0 +1,138 @@
+$bg: rgba( 14, 15, 16, 0.94 );
+$panel: rgba( 34, 36, 38, 0.96 );
+$border: rgba( 158, 153, 133, 0.3 );
+$text: #e8e4d8;
+$muted: #9e9985;
+$accent: #c8b98a;
+
+InteractionMenu {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	justify-content: center;
+	align-items: center;
+	font-family: Poppins;
+	color: $text;
+	z-index: 65;
+
+	&.hidden {
+		display: none;
+	}
+
+	&.closed {
+		pointer-events: none;
+	}
+
+	&.open {
+		pointer-events: all;
+		background-color: rgba( 0, 0, 0, 0.25 );
+	}
+
+	.menu-card {
+		min-width: 260px;
+		max-width: 380px;
+		flex-direction: column;
+		gap: 8px;
+		padding: 14px 16px;
+		background-color: $bg;
+		border: 1px solid $border;
+		border-left: 4px solid $accent;
+
+		.header {
+			border-bottom: 1px solid rgba( 255, 255, 255, 0.08 );
+			padding-bottom: 6px;
+
+			.title {
+				font-size: 16px;
+				font-weight: 700;
+				color: $accent;
+			}
+		}
+
+		.options {
+			flex-direction: column;
+			gap: 4px;
+		}
+
+		.option {
+			flex-direction: row;
+			align-items: center;
+			gap: 10px;
+			padding: 8px 10px;
+			background-color: $panel;
+			cursor: pointer;
+
+			&:hover {
+				background-color: rgba( 200, 185, 138, 0.24 );
+			}
+
+			.key {
+				width: 20px;
+				height: 20px;
+				text-align: center;
+				font-size: 12px;
+				font-weight: 700;
+				color: #141516;
+				background-color: $accent;
+			}
+
+			.label {
+				font-size: 14px;
+				color: $text;
+			}
+		}
+
+		.hint {
+			font-size: 11px;
+			color: $muted;
+			padding-top: 2px;
+		}
+	}
+
+	.inspect-card {
+		width: 460px;
+		max-width: 90%;
+		flex-direction: column;
+		gap: 10px;
+		padding: 18px 20px;
+		background-color: $bg;
+		border: 1px solid $border;
+		border-left: 4px solid $accent;
+
+		.header {
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: center;
+			border-bottom: 1px solid rgba( 255, 255, 255, 0.08 );
+			padding-bottom: 8px;
+
+			.title {
+				font-size: 18px;
+				font-weight: 700;
+				color: $accent;
+			}
+
+			.close-btn {
+				width: 24px;
+				height: 24px;
+				justify-content: center;
+				align-items: center;
+				background-color: $panel;
+				cursor: pointer;
+
+				&:hover {
+					background-color: #c0503a;
+				}
+			}
+		}
+
+		.body {
+			font-size: 14px;
+			line-height: 21px;
+			color: $text;
+			white-space: normal;
+		}
+	}
+}

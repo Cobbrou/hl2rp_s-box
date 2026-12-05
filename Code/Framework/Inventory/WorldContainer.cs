@@ -1,6 +1,8 @@
 #nullable enable
 
 using System;
+using System.Threading.Tasks;
+using Nexus.Interaction;
 
 namespace Nexus.Inventory;
 
@@ -10,7 +12,7 @@ namespace Nexus.Inventory;
 /// The inventory itself is never synced: players receive it only while viewing it via <see cref="InventoryNet"/>.
 /// </summary>
 [Title( "World Container" ), Category( "Nexus" ), Icon( "inventory" )]
-public sealed class WorldContainer : Component
+public sealed class WorldContainer : Component, IInteractable
 {
 	public const string TagName = "nexus_world_container";
 
@@ -50,5 +52,33 @@ public sealed class WorldContainer : Component
 		var raw = string.IsNullOrEmpty( DisplayName ) ? "#ui.inventory.container" : DisplayName;
 		var translated = raw.StartsWith( '#' ) ? Language.GetPhrase( raw[1..] ) : raw;
 		return string.IsNullOrEmpty( translated ) ? raw : translated;
+	}
+
+	public string GetInteractionTitle() => GetDisplayLabel();
+
+	public float GetInteractionRange() => InteractRange;
+
+	public IEnumerable<InteractionOption> GetInteractionOptions( PlayerContext ctx )
+	{
+		yield return new InteractionOption
+		{
+			Id = "open",
+			LabelKey = "ui.interact.open_container",
+			DurationSeconds = 0.5f,
+			ProgressLabelKey = "ui.progress.opening_container",
+			Order = 10
+		};
+	}
+
+	public Task<string?> ExecuteInteraction( PlayerContext ctx, string optionId )
+	{
+		if ( !string.Equals( optionId, "open", StringComparison.OrdinalIgnoreCase ) )
+			return Task.FromResult<string?>( null );
+
+		if ( ctx.Server.WorldContainers is null )
+			return Task.FromResult<string?>( "err.generic" );
+
+		var result = ctx.Server.WorldContainers.TryOpen( ctx, this );
+		return Task.FromResult( result.Ok ? null : result.MessageKey );
 	}
 }

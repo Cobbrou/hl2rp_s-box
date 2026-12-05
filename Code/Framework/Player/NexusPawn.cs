@@ -1,3 +1,9 @@
+#nullable enable
+
+using System;
+using System.Threading.Tasks;
+using Nexus.Characters;
+using Nexus.Interaction;
 using Nexus.UI;
 
 namespace Nexus.Player;
@@ -7,7 +13,7 @@ namespace Nexus.Player;
 /// else (observer state, teleports) is decided by the host.
 /// </summary>
 [Title( "Nexus Pawn" ), Category( "Nexus" ), Icon( "person" )]
-public sealed class NexusPawn : Component
+public sealed class NexusPawn : Component, IInteractable
 {
 	public const string NoclipTag = "noclip";
 
@@ -113,7 +119,7 @@ public sealed class NexusPawn : Component
 
 	void UpdateWeaponInput()
 	{
-		if ( IsObserver || Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen )
+		if ( IsObserver || Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen || InteractionMenu.IsAnyOpen )
 		{
 			raiseHoldTimer = 0f;
 			raiseToggledThisHold = false;
@@ -209,5 +215,53 @@ public sealed class NexusPawn : Component
 			if ( controller.Body.IsValid() )
 				controller.Body.Velocity = Vector3.Zero;
 		}
+	}
+
+	public string GetInteractionTitle() => CharacterValidator.Excerpt( CharacterDescription, 48 );
+
+	public IEnumerable<InteractionOption> GetInteractionOptions( PlayerContext ctx )
+	{
+		yield return new InteractionOption
+		{
+			Id = "examine",
+			LabelKey = "ui.interact.examine_person",
+			Order = 10
+		};
+		yield return new InteractionOption
+		{
+			Id = "introduce",
+			LabelKey = "ui.interact.introduce",
+			Order = 20
+		};
+	}
+
+	public Task<string?> ExecuteInteraction( PlayerContext ctx, string optionId )
+	{
+		var targetConn = GameObject.Network.Owner;
+		var targetChar = targetConn is not null ? ctx.Server.Characters?.GetActive( targetConn ) : null;
+		if ( targetConn is null || targetChar is null || ctx.Character is null )
+			return Task.FromResult<string?>( null );
+
+		if ( string.Equals( optionId, "examine", StringComparison.OrdinalIgnoreCase ) )
+		{
+			var title = ctx.Server.Recognition?.KnownName( ctx.Character, targetChar )
+				?? CharacterValidator.Excerpt( targetChar.Description, 48 );
+			ctx.Server.Interaction?.ShowInspect( ctx.Connection, title, targetChar.Description );
+			return Task.FromResult<string?>( null );
+		}
+
+		if ( string.Equals( optionId, "introduce", StringComparison.OrdinalIgnoreCase ) )
+		{
+			ctx.Server.Recognition?.Introduce( ctx.Character, targetChar, targetConn.Id, ctx.Character.Name );
+			ctx.Server.Notify( targetConn, "ui.recognition.introduced", new Dictionary<string, string> { ["Name"] = ctx.Character.Name } );
+			ctx.Notify( "cmd.introduce.done", new Dictionary<string, string>
+			{
+				["Name"] = ctx.Character.Name,
+				["Target"] = CharacterValidator.Excerpt( targetChar.Description, 48 )
+			} );
+			return Task.FromResult<string?>( null );
+		}
+
+		return Task.FromResult<string?>( null );
 	}
 }

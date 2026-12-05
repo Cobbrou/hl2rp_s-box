@@ -1,6 +1,8 @@
 #nullable enable
 
 using System;
+using System.Threading.Tasks;
+using Nexus.Interaction;
 
 namespace Nexus.Items;
 
@@ -10,7 +12,7 @@ namespace Nexus.Items;
 /// <c>innerInventoryId</c> or CID fields) stays strictly on the host.
 /// </summary>
 [Title( "World Item" ), Category( "Nexus" ), Icon( "deployed_code" )]
-public sealed class WorldItem : Component
+public sealed class WorldItem : Component, IInteractable
 {
 	public const string DefaultModelPath = "models/dev/box.vmdl";
 	public const string TagName = "nexus_world_item";
@@ -94,5 +96,48 @@ public sealed class WorldItem : Component
 			name = DefinitionId;
 
 		return Quantity > 1 ? $"{name} ×{Quantity}" : name;
+	}
+
+	public string GetInteractionTitle() => GetDisplayLabel();
+
+	public IEnumerable<InteractionOption> GetInteractionOptions( PlayerContext ctx )
+	{
+		yield return new InteractionOption
+		{
+			Id = "pickup",
+			LabelKey = "ui.interact.pickup",
+			Order = 10
+		};
+		yield return new InteractionOption
+		{
+			Id = "examine",
+			LabelKey = "ui.interact.examine",
+			Order = 20
+		};
+	}
+
+	public async Task<string?> ExecuteInteraction( PlayerContext ctx, string optionId )
+	{
+		if ( string.Equals( optionId, "pickup", StringComparison.OrdinalIgnoreCase ) )
+		{
+			if ( ctx.Server.WorldItems is null )
+				return "err.generic";
+
+			var result = await ctx.Server.WorldItems.TryPickup( ctx, this );
+			if ( result.MessageKey is not null )
+				ctx.Notify( result.MessageKey, result.Args );
+			return null;
+		}
+
+		if ( string.Equals( optionId, "examine", StringComparison.OrdinalIgnoreCase ) )
+		{
+			var def = ctx.Server.Items?.Get( DefinitionId );
+			var descToken = def?.Description ?? "";
+			var body = descToken.StartsWith( '#' ) ? Language.GetPhrase( descToken[1..] ) : descToken;
+			ctx.Server.Interaction?.ShowInspect( ctx.Connection, GetDisplayLabel(), body );
+			return null;
+		}
+
+		return null;
 	}
 }

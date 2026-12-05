@@ -54,7 +54,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] Items au sol (jeter / ramasser) + nettoyage auto
 - [x] Conteneurs du monde (casier) persistants
 - [x] Armes levées / baissées
-- [ ] Interaction contextuelle (touche E) + barres de progression
+- [x] Interaction contextuelle (touche E) + barres de progression
 - [x] `/giveitem`, logs `item.*`, détection de duplication
 
 **Critères :** deux joueurs s'échangent un item ; un sac contenant un item est jeté, ramassé par un autre joueur, et le contenu suit ; après redémarrage, le casier contient toujours ses items ; aucun client ne reçoit le contenu de l'inventaire d'un autre (vérification réseau).

@@ -299,5 +299,13 @@
   "weapon.no_ammo": {
     "fr": "Plus de munitions dans cette arme.",
     "en": "Out of ammunition."
+  },
+  "interaction.too_far": {
+    "fr": "Vous êtes trop loin pour interagir.",
+    "en": "You are too far away to interact."
+  },
+  "interaction.cancelled": {
+    "fr": "Action interrompue.",
+    "en": "Action cancelled."
   }
 }

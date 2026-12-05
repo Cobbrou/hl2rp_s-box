@@ -8,6 +8,10 @@
 	{
 		<div class="label @(IsKnown ? "known" : "stranger")">
 			<label>@Text</label>
+			@if ( CanInteract )
+			{
+				<label class="interact-hint">#ui.interact.press_e</label>
+			}
 		</div>
 	}
 </root>
