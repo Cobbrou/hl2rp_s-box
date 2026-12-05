@@ -88,5 +88,8 @@
   "inventory.close": { "fr": "Fermer", "en": "Close" },
   "inventory.illegal": { "fr": "Contrebande", "en": "Contraband" },
   "inventory.equipped_badge": { "fr": "ÉQ", "en": "EQ" },
+  "weapon.raised": { "fr": "Arme levée", "en": "Weapon raised" },
+  "weapon.lowered": { "fr": "Arme baissée", "en": "Weapon lowered" },
+  "weapon.toggle_hint": { "fr": "[Maintenir B]", "en": "[Hold B]" },
   "admin.duplicate_alert": { "fr": "[Alerte staff] Duplication d'item détectée (instance {Instance}…). Consultez les logs.", "en": "[Staff alert] Duplicate item detected (instance {Instance}…). Check the logs." }
 }

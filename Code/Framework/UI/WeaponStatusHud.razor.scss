@@ -1,0 +1,67 @@
+WeaponStatusHud {
+	position: absolute;
+	right: 28px;
+	bottom: 28px;
+	pointer-events: none;
+	font-family: Poppins;
+	z-index: 40;
+
+	&.hidden {
+		display: none;
+	}
+
+	.card {
+		flex-direction: column;
+		gap: 4px;
+		min-width: 210px;
+		padding: 10px 14px;
+		background-color: rgba( 16, 18, 20, 0.85 );
+		border-left: 4px solid #9e9985;
+
+		&.raised {
+			border-left-color: #d46a4c;
+
+			.state {
+				color: #e6866a;
+			}
+		}
+
+		&.lowered {
+			.state {
+				color: #9e9985;
+			}
+		}
+	}
+
+	.row {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+		gap: 14px;
+	}
+
+	.name {
+		font-size: 14px;
+		font-weight: 700;
+		color: #e8e4d8;
+	}
+
+	.ammo {
+		font-size: 14px;
+		font-weight: 700;
+		color: #c8b98a;
+	}
+
+	.meta {
+		.state {
+			font-size: 11px;
+			font-weight: 700;
+			text-transform: uppercase;
+		}
+
+		.hint {
+			font-size: 11px;
+			color: #7c7868;
+		}
+	}
+}

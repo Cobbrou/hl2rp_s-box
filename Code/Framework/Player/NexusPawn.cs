@@ -1,3 +1,5 @@
+using Nexus.UI;
+
 namespace Nexus.Player;
 
 /// <summary>
@@ -30,6 +32,22 @@ public sealed class NexusPawn : Component
 	public string CharacterDescription { get; set; } = "";
 
 	/// <summary>
+	/// Definition ID of the currently equipped weapon (empty if none). Public: others can see what you carry.
+	/// </summary>
+	[Sync( SyncFlags.FromHost )]
+	public string EquippedWeaponId { get; set; } = "";
+
+	/// <summary>
+	/// True when the equipped weapon is raised and ready to fire; false (lowered) by default (docs/04-mecaniques.md §8).
+	/// </summary>
+	[Sync( SyncFlags.FromHost )]
+	public bool IsWeaponRaised { get; set; }
+
+	const float RaiseHoldSeconds = 0.35f;
+	float raiseHoldTimer;
+	bool raiseToggledThisHold;
+
+	/// <summary>
 	/// Where the eyes are, on every machine (the host and other clients included).
 	/// </summary>
 	public Vector3 EyePosition => GetComponent<PlayerController>() is { } controller ? controller.EyePosition : WorldPosition + Vector3.Up * 64f;
@@ -48,6 +66,95 @@ public sealed class NexusPawn : Component
 	{
 		ApplyObserver();
 		ApplyModel();
+	}
+
+	protected override void OnUpdate()
+	{
+		ApplyWeaponPose();
+
+		if ( IsProxy )
+			return;
+
+		UpdateWeaponInput();
+	}
+
+	void ApplyWeaponPose()
+	{
+		var renderer = GetComponent<PlayerController>()?.Renderer;
+		if ( !renderer.IsValid() )
+			return;
+
+		var holdType = ResolveHoldType();
+		var lowered = !string.IsNullOrEmpty( EquippedWeaponId ) && !IsWeaponRaised;
+
+		// AnimGraph2 parameters (S&Box 26.12.01: CitizenAnimationHelper and SkinnedModelRenderer.Set are obsolete).
+		var parameters = renderer.Animation.Parameters;
+		parameters.TrySet( "holdtype", holdType );
+		parameters.TrySet( "b_weapon_lower", lowered );
+	}
+
+	int ResolveHoldType()
+	{
+		if ( string.IsNullOrEmpty( EquippedWeaponId ) )
+			return 0;
+
+		var def = NexusServer.Current?.Items?.Get( EquippedWeaponId );
+		var kind = def?.GetParam( "holdType" )?.ToLowerInvariant();
+		return kind switch
+		{
+			"pistol" => 1,
+			"rifle" => 2,
+			"shotgun" => 3,
+			"item" => 4,
+			"melee" => 6,
+			_ => 1
+		};
+	}
+
+	void UpdateWeaponInput()
+	{
+		if ( IsObserver || Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen )
+		{
+			raiseHoldTimer = 0f;
+			raiseToggledThisHold = false;
+			return;
+		}
+
+		// Hold B for a short delay to raise or lower the equipped weapon (docs/07-ui-ux.md §3).
+		if ( Input.Down( "ToggleRaise" ) )
+		{
+			if ( !raiseToggledThisHold )
+			{
+				raiseHoldTimer += Time.Delta;
+				if ( raiseHoldTimer >= RaiseHoldSeconds )
+				{
+					raiseToggledThisHold = true;
+					WeaponNet.RequestToggleRaise();
+				}
+			}
+		}
+		else
+		{
+			raiseHoldTimer = 0f;
+			raiseToggledThisHold = false;
+		}
+
+		// Firing is only allowed when a weapon is equipped AND raised.
+		if ( !string.IsNullOrEmpty( EquippedWeaponId ) && IsWeaponRaised && Input.Pressed( "Attack1" ) )
+		{
+			WeaponNet.RequestFire();
+		}
+	}
+
+	/// <summary>
+	/// Trigger the attack animation on every machine when the host validates a shot/swing.
+	/// </summary>
+	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Reliable )]
+	public void PlayAttackAnimation()
+	{
+		var renderer = GetComponent<PlayerController>()?.Renderer;
+		if ( renderer.IsValid() )
+			renderer.Animation.Parameters.TryTrigger( "b_attack" );
 	}
 
 	void OnCharacterModelChanged( string oldValue, string newValue )

@@ -324,6 +324,15 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		WorldItems = new WorldItemService( Scene, Logger, Items!, Inventory, Pawns );
 		Inventory.HandleDrop = WorldItems.Drop;
+		Inventory.OnEquippedWeaponChanged = ( ctx, weapon ) =>
+		{
+			var pawn = Pawns.Get( ctx.Connection );
+			if ( pawn is null || !pawn.IsValid() )
+				return;
+
+			pawn.EquippedWeaponId = weapon?.Definition ?? "";
+			pawn.IsWeaponRaised = false;
+		};
 
 		var mapId = Scene.Source?.ResourcePath ?? Scene.Name;
 		WorldContainers = new WorldContainerService( Scene, Persistence, Logger, Inventory, Pawns, mapId );

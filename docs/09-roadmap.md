@@ -53,7 +53,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] UI d'inventaire (glisser-déposer, menu contextuel, infobulle)
 - [x] Items au sol (jeter / ramasser) + nettoyage auto
 - [x] Conteneurs du monde (casier) persistants
-- [ ] Armes levées / baissées
+- [x] Armes levées / baissées
 - [ ] Interaction contextuelle (touche E) + barres de progression
 - [x] `/giveitem`, logs `item.*`, détection de duplication
 

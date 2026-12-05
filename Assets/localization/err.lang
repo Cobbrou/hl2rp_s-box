@@ -291,5 +291,13 @@
   "container.too_far": {
     "fr": "Vous êtes trop loin de ce conteneur.",
     "en": "You are too far from this container."
+  },
+  "weapon.none_equipped": {
+    "fr": "Vous n'avez aucune arme équipée.",
+    "en": "You have no weapon equipped."
+  },
+  "weapon.no_ammo": {
+    "fr": "Plus de munitions dans cette arme.",
+    "en": "Out of ammunition."
   }
 }

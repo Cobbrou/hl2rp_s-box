@@ -1,0 +1,23 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace Nexus.UI
+@inherits PanelComponent
+
+<root class="@(Visible ? "shown" : "hidden")">
+	@if ( Visible )
+	{
+		<div class="card @(IsRaised ? "raised" : "lowered")">
+			<div class="row">
+				<label class="name">@WeaponName</label>
+				@if ( !string.IsNullOrEmpty( AmmoText ) )
+				{
+					<label class="ammo">@AmmoText</label>
+				}
+			</div>
+			<div class="row meta">
+				<label class="state">@(IsRaised ? "#ui.weapon.raised" : "#ui.weapon.lowered")</label>
+				<label class="hint">#ui.weapon.toggle_hint</label>
+			</div>
+		</div>
+	}
+</root>
