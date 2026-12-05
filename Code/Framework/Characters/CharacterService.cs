@@ -438,6 +438,117 @@ public sealed class CharacterService
 	}
 
 	/// <summary>
+	/// Staff change of faction (docs/03-factions-classes.md §5, option B). Resets rank to the lowest and class
+	/// to none, and switches to the new faction's first model if the current one isn't offered.
+	/// </summary>
+	public async Task<CharacterResult> SetFaction( CharacterRecord character, FactionDefinition faction, LogActor? issuer )
+	{
+		if ( string.Equals( character.Faction, faction.Id, StringComparison.OrdinalIgnoreCase ) )
+			return CharacterResult.Fail( "err.character.same_value" );
+
+		var previous = character.Faction;
+		character.Faction = faction.Id;
+		character.Rank = faction.GetLowestRank()?.Id;
+		character.Class = null;
+
+		if ( !faction.OffersModel( character.Model ) && faction.Models.FirstOrDefault( m => m is not null ) is { } model )
+		{
+			character.Model = model.ResourcePath;
+			ApplyModel( character );
+		}
+
+		await Save( character );
+		logger.Write( "admin.character.faction", $"{character.Name}: faction {previous} -> {faction.Id}", issuer, CharacterActor( character ),
+			new Dictionary<string, object?> { ["from"] = previous, ["to"] = faction.Id } );
+		return CharacterResult.Success( character, "cmd.setfaction.done", new() { ["Name"] = character.Name, ["Faction"] = faction.DisplayName } );
+	}
+
+	/// <summary>
+	/// Staff change of rank. <paramref name="rankId"/> must exist in the character's faction.
+	/// </summary>
+	public async Task<CharacterResult> SetRank( CharacterRecord character, string rankId, LogActor? issuer )
+	{
+		var faction = factions.Get( character.Faction );
+		var rank = faction?.FindRank( rankId );
+		if ( faction is null || rank is null )
+			return CharacterResult.Fail( "err.character.unknown_rank", new() { ["Value"] = rankId, ["Values"] = string.Join( ", ", faction?.Ranks.OrderBy( r => r.Order ).Select( r => r.Id ) ?? Enumerable.Empty<string>() ) } );
+
+		var previous = character.Rank;
+		character.Rank = rank.Id;
+		await Save( character );
+		logger.Write( "admin.character.rank", $"{character.Name}: rank {previous ?? "-"} -> {rank.Id}", issuer, CharacterActor( character ),
+			new Dictionary<string, object?> { ["from"] = previous, ["to"] = rank.Id } );
+		return CharacterResult.Success( character, "cmd.setrank.done", new() { ["Name"] = character.Name, ["Rank"] = rank.DisplayName } );
+	}
+
+	/// <summary>
+	/// Staff change of class. <paramref name="classId"/> must exist in the character's faction; null removes the class.
+	/// </summary>
+	public async Task<CharacterResult> SetClass( CharacterRecord character, string? classId, LogActor? issuer )
+	{
+		var faction = factions.Get( character.Faction );
+		ClassDefinition? characterClass = null;
+		if ( classId is not null )
+		{
+			characterClass = faction?.FindClass( classId );
+			if ( characterClass is null )
+				return CharacterResult.Fail( "err.character.unknown_class", new() { ["Value"] = classId, ["Values"] = string.Join( ", ", faction?.Classes.Select( c => c.Id ) ?? Enumerable.Empty<string>() ) } );
+		}
+
+		var previous = character.Class;
+		character.Class = characterClass?.Id;
+
+		// A class may offer its own models: keep the current one only if it is still allowed.
+		var models = characterClass is not null && characterClass.Models.Any( m => m is not null ) ? characterClass.Models : faction?.Models;
+		var allowed = models?.Where( m => m is not null ).ToList() ?? new List<Model>();
+		if ( allowed.Count > 0 && !allowed.Any( m => string.Equals( m.ResourcePath, character.Model, StringComparison.OrdinalIgnoreCase ) ) )
+		{
+			character.Model = allowed[0].ResourcePath;
+			ApplyModel( character );
+		}
+
+		await Save( character );
+		logger.Write( "admin.character.class", $"{character.Name}: class {previous ?? "-"} -> {character.Class ?? "-"}", issuer, CharacterActor( character ),
+			new Dictionary<string, object?> { ["from"] = previous, ["to"] = character.Class } );
+		return CharacterResult.Success( character, "cmd.setclass.done", new() { ["Name"] = character.Name, ["Class"] = characterClass?.DisplayName ?? "#ui.character.no_class" } );
+	}
+
+	/// <summary>
+	/// After a whitelist change: send back to the menu every session of this account playing a character
+	/// it may no longer play. Returns those sessions.
+	/// </summary>
+	public async Task<List<AccountSession>> EnforcePlayable( IEnumerable<AccountSession> sessions )
+	{
+		var kicked = new List<AccountSession>();
+		foreach ( var session in sessions.ToList() )
+		{
+			var character = GetActive( session.Connection );
+			if ( character is null || CheckPlayable( session, character ) is null )
+				continue;
+
+			await Unload( session );
+			kicked.Add( session );
+		}
+		return kicked;
+	}
+
+	void ApplyModel( CharacterRecord character )
+	{
+		foreach ( var (connectionId, playing) in active )
+		{
+			if ( playing == character && pawns.Get( connectionId ) is { } pawn )
+				pawn.CharacterModel = character.Model;
+		}
+	}
+
+	static LogActor CharacterActor( CharacterRecord character ) => new()
+	{
+		SteamId = character.OwnerSteamId,
+		CharacterId = character.Id,
+		Name = character.Name
+	};
+
+	/// <summary>
 	/// Copy every live pawn's position into its character. Cheap; call it often, so a pawn the engine
 	/// removed on disconnect still leaves a recent position behind.
 	/// </summary>

@@ -40,6 +40,16 @@ public sealed class AccountService
 		ulong steamId = connection.SteamId;
 		var actor = LogActor.FromConnection( connection );
 
+		// Several local instances share a SteamID: they must share one record, or their changes would overwrite each other.
+		var shared = FindOnline( steamId );
+		if ( shared is not null )
+		{
+			var sharedSession = new AccountSession( connection, shared, DateTime.UtcNow );
+			sessions[connection.Id] = sharedSession;
+			logger.Write( "account.login", $"{connection.Name} ({steamId}) logged in (account already open)", actor );
+			return sharedSession;
+		}
+
 		AccountRecord? account;
 		try
 		{
@@ -72,6 +82,75 @@ public sealed class AccountService
 			$"{connection.Name} ({steamId}) {(isNew ? "created an account" : "logged in")}", actor );
 
 		return session;
+	}
+
+	/// <summary>
+	/// The account record of an online player, or null if nobody with this SteamID is connected.
+	/// </summary>
+	public AccountRecord? FindOnline( ulong steamId )
+	{
+		return sessions.Values.FirstOrDefault( s => s.Account.SteamId == steamId )?.Account;
+	}
+
+	/// <summary>
+	/// Grant or revoke a faction whitelist. Works for offline accounts (loaded, changed and saved).
+	/// Logs <c>admin.whitelist.grant</c> / <c>admin.whitelist.revoke</c>.
+	/// </summary>
+	public async Task<WhitelistChange> SetWhitelist( ulong steamId, string factionId, bool grant, LogActor? issuer, string? note )
+	{
+		var account = FindOnline( steamId );
+		if ( account is null )
+		{
+			try
+			{
+				account = await persistence.LoadAccount( steamId );
+			}
+			catch ( Exception e )
+			{
+				logger.Write( "account.load_failed", $"Could not read account {steamId}: {e.Message}", issuer );
+				return WhitelistChange.Failed;
+			}
+
+			if ( account is null )
+				return WhitelistChange.AccountNotFound;
+		}
+
+		var existing = account.Whitelists.Where( w => string.Equals( w.Faction, factionId, StringComparison.OrdinalIgnoreCase ) ).ToList();
+		if ( grant && existing.Count > 0 )
+			return WhitelistChange.AlreadyGranted;
+		if ( !grant && existing.Count == 0 )
+			return WhitelistChange.NotGranted;
+
+		if ( grant )
+		{
+			account.Whitelists.Add( new WhitelistEntry
+			{
+				Faction = factionId,
+				GrantedBy = issuer?.SteamId ?? 0UL,
+				GrantedAt = DateTime.UtcNow,
+				Note = string.IsNullOrWhiteSpace( note ) ? null : note
+			} );
+		}
+		else
+		{
+			account.Whitelists.RemoveAll( existing.Contains );
+		}
+
+		try
+		{
+			await persistence.SaveAccount( account );
+		}
+		catch ( Exception e )
+		{
+			logger.Write( "account.save_failed", $"Could not save account {steamId}: {e.Message}", issuer );
+			return WhitelistChange.Failed;
+		}
+
+		logger.Write( grant ? "admin.whitelist.grant" : "admin.whitelist.revoke",
+			$"{steamId} {(grant ? "whitelisted for" : "removed from the whitelist of")} {factionId}", issuer, new LogActor { SteamId = steamId },
+			new Dictionary<string, object?> { ["faction"] = factionId, ["note"] = note } );
+
+		return grant ? WhitelistChange.Granted : WhitelistChange.Revoked;
 	}
 
 	/// <summary>
