@@ -9,10 +9,10 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 
 - [x] Projet S&Box créé (`half_life_2_roleplay.sbproj`, nom de code Nexus), arborescence conforme à `05-architecture.md` §4
 - [x] Scène `dev.scene` (petite map de test, scène de démarrage) et `menu.scene` (caméra seule pour l'instant, UI en M1)
-- [ ] `NexusServer` + `INetworkListener` : connexion, déconnexion, refus des bannis
-- [ ] Mode dédié / mode démo détecté (ADR 0002)
-- [ ] `IPersistenceProvider` + `JsonFileProvider` + versionnage des documents
-- [ ] Logger structuré (console + fichier JSONL)
+- [x] `NexusServer` + `INetworkListener` : connexion, déconnexion, refus des bannis (comptes créés et retrouvés ; pas encore de commande `/ban`, elle viendra avec `CommandRegistry`)
+- [x] Mode dédié / mode démo détecté (ADR 0002), plus un mode `Editor` persistant pour le développement
+- [x] `IPersistenceProvider` + `JsonFileProvider` + versionnage des documents (+ `MemoryPersistenceProvider` pour la démo)
+- [x] Logger structuré (console + fichier JSONL)
 - [ ] Rôles de compte + `Permissions.Has(...)`
 - [ ] `CommandRegistry` avec 3 commandes de test (`/goto`, `/bring`, `/observer`)
 - [ ] `RateLimiter` générique

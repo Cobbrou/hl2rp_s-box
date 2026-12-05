@@ -3,5 +3,21 @@
   "generic": {
     "fr": "Une erreur est survenue.",
     "en": "Something went wrong."
+  },
+  "connection.not_ready": {
+    "fr": "Le serveur démarre, réessayez dans un instant.",
+    "en": "The server is starting, please try again shortly."
+  },
+  "connection.banned": {
+    "fr": "Vous êtes banni de ce serveur. Motif : {Reason}. Fin du bannissement : {Expires}.",
+    "en": "You are banned from this server. Reason: {Reason}. Ban ends: {Expires}."
+  },
+  "connection.banned_permanent": {
+    "fr": "Vous êtes banni définitivement de ce serveur. Motif : {Reason}.",
+    "en": "You are permanently banned from this server. Reason: {Reason}."
+  },
+  "account.load_failed": {
+    "fr": "Impossible de charger votre compte. Contactez le staff.",
+    "en": "Your account could not be loaded. Please contact the staff."
   }
 }

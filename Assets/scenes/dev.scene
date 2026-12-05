@@ -285,6 +285,39 @@
         }
       ],
       "Children": []
+    },
+    {
+      "__guid": "4a1c5199-f507-4542-9d23-11999e61dec2",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "NexusServer",
+      "Position": "0,0,0",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Nexus.NexusServer",
+          "__guid": "c66ec286-b3ec-4e7f-a16e-223d9c323c5a",
+          "__enabled": true,
+          "Flags": 0,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "PersistInEditor": true,
+          "StartLobby": true
+        }
+      ],
+      "Children": []
     }
   ],
   "SceneProperties": {

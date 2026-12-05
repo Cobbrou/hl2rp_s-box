@@ -171,9 +171,27 @@ FactionDefinition
 ## 9. LogEntry
 
 ```json
-{ "at": "…", "type": "item.transfer", "actor": { "steamId": …, "characterId": "…" },
+{ "at": "…", "type": "item.transfer", "message": "Texte lisible pour la console",
+  "actor": { "steamId": …, "characterId": "…", "name": "…" },
   "target": { "characterId": "…" }, "payload": { "item": "hl2.usp", "instance": "…", "from": "…", "to": "…" } }
 ```
 
 Types minimaux : `chat.*`, `item.*`, `money.*`, `combat.damage`, `combat.death`, `admin.*`, `character.*`, `datafile.*`.
+Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`.
+
+## 10. BanList (un seul document : `bans.json`)
+
+```json
+{
+  "schemaVersion": 1,
+  "bans": [
+    { "id": "…", "steamId": 76561198000000000, "reason": "Metagaming répété",
+      "bannedBy": 76561198000000001,            // null = console serveur
+      "createdAt": "…", "expiresAt": "…" }      // null = permanent
+  ]
+}
+```
+
+- Un ban n'est jamais supprimé. Le lever fixe `expiresAt` à l'heure de levée, ce qui garde l'historique.
+- Toute la liste est chargée en mémoire au démarrage : `AcceptConnection` doit répondre sans attendre.
 Stockage : JSONL quotidien (`logs/2026-12-05.jsonl`) avec le `JsonFileProvider`, table dédiée avec le `HttpProvider`.

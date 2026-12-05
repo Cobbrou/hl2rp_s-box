@@ -1,0 +1,118 @@
+#nullable enable
+
+using System;
+using System.Threading.Tasks;
+using Nexus.Persistence;
+
+namespace Nexus.Accounts;
+
+/// <summary>
+/// Loads or creates accounts when players join, and saves them when they leave. Host only.
+/// </summary>
+public sealed class AccountService
+{
+	readonly IPersistenceProvider persistence;
+	readonly NexusLogger logger;
+	readonly Dictionary<Guid, AccountSession> sessions = new();
+
+	public AccountService( IPersistenceProvider persistence, NexusLogger logger )
+	{
+		this.persistence = persistence;
+		this.logger = logger;
+	}
+
+	public IEnumerable<AccountSession> Sessions => sessions.Values;
+
+	public AccountSession? Get( Connection connection )
+	{
+		return sessions.TryGetValue( connection.Id, out var session ) ? session : null;
+	}
+
+	/// <summary>
+	/// Load the player's account, creating it on first join. Returns null if the stored account
+	/// could not be read: the caller must refuse the player rather than start them on a blank account.
+	/// </summary>
+	public async Task<AccountSession?> Open( Connection connection )
+	{
+		if ( sessions.TryGetValue( connection.Id, out var existing ) )
+			return existing;
+
+		ulong steamId = connection.SteamId;
+		var actor = LogActor.FromConnection( connection );
+
+		AccountRecord? account;
+		try
+		{
+			account = await persistence.LoadAccount( steamId );
+		}
+		catch ( Exception e )
+		{
+			logger.Write( "account.load_failed", $"Could not read account {steamId}: {e.Message}", actor );
+			return null;
+		}
+
+		var now = DateTime.UtcNow;
+		var isNew = account is null;
+		account ??= new AccountRecord { SteamId = steamId, FirstSeen = now };
+		account.LastSeen = now;
+
+		// The player may have left while we were loading.
+		if ( !connection.IsActive )
+		{
+			await persistence.SaveAccount( account );
+			return null;
+		}
+
+		await persistence.SaveAccount( account );
+
+		var session = new AccountSession( connection, account, now );
+		sessions[connection.Id] = session;
+
+		logger.Write( isNew ? "account.created" : "account.login",
+			$"{connection.Name} ({steamId}) {(isNew ? "created an account" : "logged in")}", actor );
+
+		return session;
+	}
+
+	/// <summary>
+	/// Save and forget the player's account. Safe to call for a connection that never got a session.
+	/// </summary>
+	public async Task Close( Connection connection )
+	{
+		if ( !sessions.Remove( connection.Id, out var session ) )
+			return;
+
+		await SaveSession( session, DateTime.UtcNow );
+
+		logger.Write( "account.logout", $"{connection.Name} ({session.Account.SteamId}) logged out", LogActor.FromConnection( connection ) );
+	}
+
+	/// <summary>
+	/// Save every open account, e.g. when the server shuts down.
+	/// </summary>
+	public async Task SaveAll()
+	{
+		var now = DateTime.UtcNow;
+		foreach ( var session in sessions.Values.ToList() )
+		{
+			await SaveSession( session, now );
+		}
+	}
+
+	async Task SaveSession( AccountSession session, DateTime now )
+	{
+		var account = session.Account;
+		var since = account.LastSeen > session.ConnectedAt ? account.LastSeen : session.ConnectedAt;
+		account.PlayTimeSeconds += (long)Math.Max( 0, (now - since).TotalSeconds );
+		account.LastSeen = now;
+
+		try
+		{
+			await persistence.SaveAccount( account );
+		}
+		catch ( Exception e )
+		{
+			logger.Write( "account.save_failed", $"Could not save account {account.SteamId}: {e.Message}" );
+		}
+	}
+}

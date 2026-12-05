@@ -16,7 +16,7 @@
 - `SyncFlags.FromHost` : la valeur appartient à l'hôte, qui est le seul à pouvoir la modifier ✅. C'est **la** brique de l'autorité serveur.
 - `NetList<T>` / `NetDictionary<K,V>` sont synchronisables, avec un événement `OnChanged` ✅. `[Change(nameof(Callback))]` sert de callback de changement ✅.
 - RPC : `[Rpc.Broadcast]`, `[Rpc.Owner]`, `[Rpc.Host]` ✅. Les arguments supportés sont les mêmes types que `[Sync]` : types valeur non managés, `string`, `GameObject`, `Component`, `GameResource`, `Connection` ✅.
-- `Rpc.Caller` donne la connexion appelante, ce qui permet de valider côté hôte 🔍 (l'usage est attesté dans des exemples communautaires).
+- `Rpc.Caller` donne la connexion appelante, ce qui permet de valider côté hôte ✅ (présent dans l'API du moteur 26.12.01, avec `Rpc.CallerId`).
 - Filtrage des destinataires d'un broadcast possible 🔍 (`Rpc.FilterInclude` / `Rpc.FilterExclude`).
 - `Component.INetworkListener` (callbacks hôte) : `AcceptConnection`, `OnConnected`, `OnDisconnected`, `OnActive(Connection)`, `OnBecameHost`, `OnHostChanged` ✅.
 - **La doc officielle dit elle-même que le réseau de S&Box ne vise pas d'abord un modèle serveur-autoritaire « à toute épreuve »** : il privilégie la simplicité. Pour un RP avec économie, **c'est à nous d'imposer l'autorité de l'hôte**. Voir l'ADR 0001.
@@ -105,13 +105,21 @@ half_life_2_roleplay/          # dossier du projet (nom de code : Nexus)
 
 ## 5. Bootstrap et services hôte
 
-- Un `GameObject` **NexusServer** présent dans chaque scène de jeu porte les composants « service ». Sur un client, ces composants restent inactifs : leur premier geste dans `OnStart` est de tester s'ils tournent sur l'hôte 🔍 (`Networking.IsHost`).
+> **Implémenté en M0** : `Code/Framework/Core/NexusServer.cs`. Le `GameObject` « NexusServer » est posé dans `dev.scene`.
+
+- Un `GameObject` **NexusServer** présent dans chaque scène de jeu porte le composant `NexusServer`, qui construit les services (C# pur) sur l'hôte. Sur un client, rien n'est construit (`IsReady == false`).
+- Démarrage dans `Task OnLoad()` ✅ : le chargement de la scène **attend** cette tâche. Les bans sont donc en mémoire avant toute connexion. Test d'hôte via `Networking.IsHost` ✅ (vrai aussi hors connexion, en jeu dans l'éditeur).
+- Accès global : `NexusServer.Current` résout `Game.ActiveScene.Get<NexusServer>()` ✅ à chaque appel (pas d'état `static`).
+- **Mode serveur** (ADR 0002) : `Application.IsDedicatedServer` ✅ → `Dedicated` (persistant) ; sinon dans l'éditeur avec `PersistInEditor` → `Editor` (persistant, pour le développement) ; sinon `Demo` (`MemoryPersistenceProvider`, rien n'est sauvegardé). Hors serveur dédié, `NexusServer` ouvre un lobby (`Networking.CreateLobby( new LobbyConfig() )` ✅) pour que d'autres instances puissent rejoindre.
 - `NexusServer` implémente `Component.INetworkListener` ✅ :
-  - `AcceptConnection` : vérification des bans ;
-  - `OnActive(connection)` : chargement ou création du compte, puis envoi au client de l'état « menu principal » (liste de ses personnages) ;
-  - `OnDisconnected` : sauvegarde du personnage actif, puis libération.
+  - `AcceptConnection( Connection, ref string reason )` ✅ : refus si le serveur n'est pas prêt (*fail closed*) ou si la SteamID a un ban actif. Le motif est localisé **côté serveur** (`Language.GetPhrase`), donc dans la langue du serveur : limitation connue, le client n'a pas encore chargé le jeu à ce stade ;
+  - `OnActive(connection)` : chargement ou création du compte. Si le compte existe mais est illisible, le joueur est expulsé (`Connection.Kick` ✅) au lieu de repartir d'un compte vierge. Plus tard : envoi de l'état « menu principal » ;
+  - `OnDisconnected` : sauvegarde du compte (`lastSeen`, temps de jeu). Plus tard : sauvegarde du personnage actif ;
+  - `OnBecameHost` ✅ : migration d'hôte (activée par le template, `SandboxHostMigration`). Elle n'existe qu'en lobby, donc en mode démo : le nouvel hôte redémarre les services en mémoire.
+- `Connection.SteamId` est un `SteamId` ✅ convertible implicitement en `ulong` ; `Connection.IsActive` ✅ sert à détecter un joueur parti pendant un chargement asynchrone.
+- ⚠️ Plusieurs instances locales (test multijoueur sur une même machine) partagent la même SteamID, donc le même compte.
 - Le pawn du joueur n'est spawné qu'**après** la sélection d'un personnage : `prefab.Clone(...)` puis `NetworkSpawn(connection)` 🔍 (la surcharge avec une connexion apparaît dans l'exemple `OnActive` de la doc).
-- Alternative à évaluer : `GameObjectSystem` 🔍 pour les services globaux à la scène.
+- `GameObjectSystem` existe ✅ ; non retenu pour l'instant : un composant posé dans la scène est visible et réglable dans l'éditeur.
 
 ## 6. Hooks (extensibilité à la Helix)
 
@@ -148,10 +156,17 @@ public interface IPersistenceProvider
 }
 ```
 
-- **`JsonFileProvider`** (MVP) : un fichier JSON par document dans `FileSystem.Data` ✅ (`WriteJson` / `ReadJson<T>`). Suffisant pour le développement et un petit serveur.
+> **Implémenté en M0** (`Code/Framework/Persistence/`) : comptes, liste des bans et logs. Les autres documents (personnages, inventaires…) seront ajoutés à l'interface avec leur jalon.
+
+- **`JsonFileProvider`** (MVP) : un fichier JSON par document dans `FileSystem.Data` ✅. Suffisant pour le développement et un petit serveur.
+  - Arborescence : `accounts/{steamId}.json`, `bans.json`, `logs/{aaaa-mm-jj}.jsonl`. En jeu dans l'éditeur, `FileSystem.Data` pointe vers `<moteur>/data/local/half_life_2_roleplay/` ✅.
+  - Sérialisation avec `System.Text.Json` ✅ (autorisé par la liste blanche) et nos propres options : camelCase, enums en texte. `Sandbox.Json` et `WriteJson` / `ReadJson<T>` écrivent en PascalCase, contraire à `06-modele-donnees.md`.
+  - Logs : ajout en fin de fichier via `BaseFileSystem.OpenWrite( path, FileMode.Append )` ✅.
+  - 🔍 `BaseFileSystem` n'a pas de renommage atomique : un crash pendant une écriture peut tronquer un fichier. À traiter (copie de sauvegarde ou `HttpProvider`) avant la bêta.
+- **`MemoryPersistenceProvider`** : mode démo, tout en mémoire.
 - **`HttpProvider`** (P1) : API REST externe (backend maison avec PostgreSQL, ou PocketBase). S&Box peut faire des requêtes HTTP ✅ (page « Http Requests » de la doc réseau). Il permet les sauvegardes, un panel web et plusieurs serveurs.
 - **Stratégie d'écriture** : suivi des documents *dirty*, flush périodique (60 s), flush immédiat à la déconnexion, à l'arrêt et après les transactions économiques importantes.
-- **Versionnage** : chaque document porte `schemaVersion` et des migrations s'appliquent au chargement.
+- **Versionnage** : chaque document porte `schemaVersion` et des migrations s'appliquent au chargement (`DocumentMigrator`, une étape enregistrée par type de document et par version). Un document migré est réécrit, l'original est gardé à côté (`*.vN.bak`). Un document **plus récent** que le code, sans version ou sans étape de migration est refusé et **laissé intact**.
 
 ## 9. Configuration
 

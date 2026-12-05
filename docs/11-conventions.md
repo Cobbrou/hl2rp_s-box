@@ -14,7 +14,7 @@
 - Composants : `sealed` par défaut, sauf s'ils sont conçus pour être hérités.
 - Pas d'état `static` mutable (problèmes de hotload et de multi-scène). Les services vivent sur `NexusServer`.
 - `async` / `await` pour la persistance et le HTTP. Jamais de `.Result` ni de `.Wait()`.
-- Nullabilité explicite (`?`) sur les références qui peuvent être nulles.
+- Nullabilité explicite (`?`) sur les références qui peuvent être nulles. Le `.csproj` généré par l'éditeur désactive les annotations (`<Nullable>disable</Nullable>`). Tout fichier qui utilise `?` sur une référence commence donc par `#nullable enable`.
 
 ## 3. Modèle obligatoire pour une méthode `[Rpc.Host]`
 
