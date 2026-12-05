@@ -36,7 +36,8 @@ public sealed partial class Chatbox
 	/// </summary>
 	const int MaxInputLength = 512;
 
-	bool IsOpen { get; set; }
+	public bool IsOpen { get; private set; }
+	public static bool IsAnyOpen => Game.ActiveScene?.Get<Chatbox>()?.IsOpen ?? false;
 	string Tab { get; set; } = AllTab;
 
 	TextEntry? Entry { get; set; }

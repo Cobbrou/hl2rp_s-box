@@ -1,0 +1,321 @@
+$bg: rgba( 14, 15, 16, 0.94 );
+$panel: rgba( 28, 30, 32, 0.96 );
+$cell: rgba( 18, 20, 22, 0.9 );
+$tile: rgba( 42, 44, 46, 0.96 );
+$tile-hover: rgba( 56, 58, 60, 0.98 );
+$border: rgba( 158, 153, 133, 0.28 );
+$text: #e8e4d8;
+$muted: #9e9985;
+$accent: #c8b98a;
+$danger: #c0503a;
+
+InventoryPanel {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	justify-content: center;
+	align-items: center;
+	font-family: Poppins;
+	color: $text;
+	z-index: 55;
+
+	&.hidden {
+		display: none;
+	}
+
+	&.closed {
+		pointer-events: none;
+	}
+
+	&.open {
+		pointer-events: all;
+		background-color: rgba( 0, 0, 0, 0.45 );
+	}
+
+	.workspace {
+		flex-direction: column;
+		gap: 12px;
+		padding: 20px 24px;
+		background-color: $bg;
+		border: 1px solid $border;
+		transition: opacity 0.15s ease;
+
+		&:intro {
+			opacity: 0;
+		}
+	}
+
+	.grids {
+		flex-direction: row;
+		gap: 24px;
+		align-items: flex-start;
+	}
+
+	.inv-card {
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.inv-header {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+
+		.inv-title {
+			font-size: 18px;
+			font-weight: 700;
+			color: $accent;
+		}
+
+		.inv-meta {
+			flex-direction: row;
+			align-items: center;
+			gap: 10px;
+
+			.inv-dims {
+				font-size: 13px;
+				color: $muted;
+			}
+
+			.close-btn {
+				width: 24px;
+				height: 24px;
+				justify-content: center;
+				align-items: center;
+				background-color: $tile;
+				color: $text;
+				font-size: 16px;
+				cursor: pointer;
+
+				&:hover {
+					background-color: $danger;
+				}
+			}
+		}
+	}
+
+	.grid {
+		position: relative;
+		background-color: rgba( 10, 11, 12, 0.6 );
+		padding: 0;
+	}
+
+	.cell {
+		position: absolute;
+		background-color: $cell;
+		border: 1px solid rgba( 255, 255, 255, 0.06 );
+
+		&.drop-ok {
+			background-color: rgba( 95, 165, 95, 0.32 );
+			border-color: rgba( 130, 210, 130, 0.75 );
+		}
+
+		&.drop-bad {
+			background-color: rgba( 192, 80, 58, 0.34 );
+			border-color: rgba( 220, 95, 72, 0.8 );
+		}
+	}
+
+	.item-tile {
+		position: absolute;
+		background-color: $tile;
+		border: 1px solid rgba( 255, 255, 255, 0.1 );
+		border-left-width: 4px;
+		padding: 6px;
+		flex-direction: column;
+		justify-content: space-between;
+		cursor: pointer;
+		overflow: hidden;
+
+		&:hover {
+			background-color: $tile-hover;
+			border-color: $accent;
+		}
+
+		&.dragging {
+			opacity: 0.35;
+		}
+
+		&.equipped {
+			background-color: rgba( 62, 58, 42, 0.95 );
+		}
+
+		.item-icon {
+			position: absolute;
+			left: 0;
+			top: 0;
+			width: 100%;
+			height: 100%;
+			opacity: 0.25;
+			background-size: contain;
+		}
+
+		.item-name {
+			font-size: 12px;
+			font-weight: 600;
+			color: $text;
+			white-space: normal;
+			text-overflow: ellipsis;
+		}
+
+		.badge-eq {
+			position: absolute;
+			top: 4px;
+			right: 5px;
+			font-size: 10px;
+			font-weight: 700;
+			color: #141516;
+			background-color: $accent;
+			padding: 1px 4px;
+		}
+
+		.item-qty {
+			align-self: flex-end;
+			font-size: 12px;
+			font-weight: 700;
+			color: $accent;
+		}
+	}
+
+	.footer {
+		border-top: 1px solid rgba( 255, 255, 255, 0.08 );
+		padding-top: 8px;
+
+		.hint {
+			font-size: 12px;
+			color: $muted;
+		}
+	}
+
+	.tooltip {
+		position: absolute;
+		width: 280px;
+		flex-direction: column;
+		gap: 6px;
+		padding: 12px 14px;
+		background-color: rgba( 12, 13, 15, 0.97 );
+		border: 1px solid $border;
+		pointer-events: none;
+		z-index: 80;
+
+		.tip-header {
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: center;
+			gap: 8px;
+
+			.tip-name {
+				font-size: 15px;
+				font-weight: 700;
+				color: $accent;
+			}
+
+			.tip-size {
+				font-size: 12px;
+				color: $muted;
+			}
+		}
+
+		.tip-illegal {
+			font-size: 11px;
+			font-weight: 700;
+			color: $danger;
+			text-transform: uppercase;
+		}
+
+		.tip-desc {
+			font-size: 13px;
+			color: #cfcab8;
+			white-space: normal;
+		}
+
+		.tip-row {
+			flex-direction: row;
+			justify-content: space-between;
+			border-top: 1px solid rgba( 255, 255, 255, 0.06 );
+			padding-top: 4px;
+
+			.tip-key {
+				font-size: 12px;
+				color: $muted;
+			}
+
+			.tip-val {
+				font-size: 12px;
+				font-weight: 600;
+				color: $text;
+			}
+		}
+	}
+
+	.context-menu {
+		position: absolute;
+		min-width: 200px;
+		flex-direction: column;
+		background-color: rgba( 14, 15, 17, 0.98 );
+		border: 1px solid $border;
+		padding: 6px 0;
+		z-index: 90;
+
+		.ctx-title {
+			font-size: 12px;
+			font-weight: 700;
+			color: $accent;
+			padding: 4px 12px 6px 12px;
+			border-bottom: 1px solid rgba( 255, 255, 255, 0.08 );
+		}
+
+		.ctx-sep {
+			height: 1px;
+			background-color: rgba( 255, 255, 255, 0.08 );
+			margin: 4px 0;
+		}
+
+		.ctx-item {
+			padding: 7px 14px;
+			font-size: 13px;
+			color: $text;
+			cursor: pointer;
+
+			&:hover {
+				background-color: rgba( 200, 185, 138, 0.22 );
+			}
+
+			&.danger {
+				color: #e47d68;
+
+				&:hover {
+					background-color: rgba( 192, 80, 58, 0.35 );
+					color: #ffffff;
+				}
+			}
+		}
+	}
+
+	.drag-ghost {
+		position: absolute;
+		background-color: rgba( 52, 54, 56, 0.85 );
+		border: 1px solid $accent;
+		border-left-width: 4px;
+		padding: 6px;
+		flex-direction: column;
+		justify-content: space-between;
+		pointer-events: none;
+		z-index: 95;
+
+		.item-name {
+			font-size: 12px;
+			font-weight: 600;
+			color: $text;
+		}
+
+		.item-qty {
+			align-self: flex-end;
+			font-size: 12px;
+			font-weight: 700;
+			color: $accent;
+		}
+	}
+}

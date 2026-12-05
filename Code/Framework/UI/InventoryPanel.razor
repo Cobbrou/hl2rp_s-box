@@ -1,0 +1,152 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Nexus.Inventory;
+@using Nexus.Items;
+@namespace Nexus.UI
+@inherits PanelComponent
+
+<root class="@(IsOpen ? "open" : "closed") @(Visible ? "" : "hidden")" onclick=@OnBackdropClick>
+	@if ( IsOpen && Primary != null )
+	{
+		<div class="workspace" onclick=@StopPropagation>
+			<div class="grids">
+				@RenderGrid( Primary, false )
+
+				@if ( Secondary != null )
+				{
+					@RenderGrid( Secondary, true )
+				}
+			</div>
+
+			<div class="footer">
+				<label class="hint">#ui.inventory.hint</label>
+			</div>
+		</div>
+
+		@if ( HoveredItem != null && DragItem == null && ContextItem == null )
+		{
+			<div class="tooltip" style="left: @(TooltipX)px; top: @(TooltipY)px;">
+				<div class="tip-header">
+					<label class="tip-name">@GetItemName( HoveredItem )</label>
+					<label class="tip-size">@GetItemSizeLabel( HoveredItem )</label>
+				</div>
+
+				@if ( IsIllegal( HoveredItem ) )
+				{
+					<label class="tip-illegal">#ui.inventory.illegal</label>
+				}
+
+				<label class="tip-desc">@GetItemDescription( HoveredItem )</label>
+
+				@foreach ( var line in GetTooltipLines( HoveredItem ) )
+				{
+					<div class="tip-row">
+						<label class="tip-key">@line.Key</label>
+						<label class="tip-val">@line.Value</label>
+					</div>
+				}
+			</div>
+		}
+
+		@if ( ContextItem != null )
+		{
+			<div class="context-menu" style="left: @(ContextX)px; top: @(ContextY)px;" onclick=@StopPropagation>
+				<div class="ctx-title">@GetItemName( ContextItem )</div>
+
+				@foreach ( var action in GetContextActions( ContextItem ) )
+				{
+					<div class="ctx-item" onclick=@(() => RunBehaviorAction( action.Id ))>
+						<label>@TranslateToken( action.LabelKey )</label>
+					</div>
+				}
+
+				<div class="ctx-sep"></div>
+
+				<div class="ctx-item" onclick=@RunGiveAction>
+					<label>#ui.inventory.action.give</label>
+				</div>
+
+				<div class="ctx-item danger" onclick=@RunDropAction>
+					<label>#ui.inventory.action.drop</label>
+				</div>
+			</div>
+		}
+
+		@if ( DragItem != null )
+		{
+			<div class="drag-ghost" style="left: @(DragCursorX)px; top: @(DragCursorY)px; width: @(GetItemPixelWidth( DragItem ))px; height: @(GetItemPixelHeight( DragItem ))px; border-left-color: @(GetItemAccent( DragItem ));">
+				<label class="item-name">@GetItemName( DragItem )</label>
+				@if ( DragItem.Quantity > 1 )
+				{
+					<label class="item-qty">×@DragItem.Quantity</label>
+				}
+			</div>
+		}
+	}
+</root>
+
+@code {
+	RenderFragment RenderGrid( InventorySnapshot inv, bool closable ) => __builder =>
+	{
+		<div class="inv-card">
+			<div class="inv-header">
+				<label class="inv-title">@TranslateToken( inv.TitleKey )</label>
+				<div class="inv-meta">
+					<label class="inv-dims">@($"{inv.Width} × {inv.Height}")</label>
+					@if ( closable )
+					{
+						<div class="close-btn" onclick=@CloseSecondary>
+							<label>×</label>
+						</div>
+					}
+				</div>
+			</div>
+
+			<div class="grid" style="width: @(GridPixelWidth( inv ))px; height: @(GridPixelHeight( inv ))px;">
+				@for ( var y = 0; y < inv.Height; y++ )
+				{
+					var cy = y;
+					@for ( var x = 0; x < inv.Width; x++ )
+					{
+						var cx = x;
+						<div class="cell @(GetCellHighlightClass( inv, cx, cy ))"
+							style="left: @(cx * CellStride)px; top: @(cy * CellStride)px; width: @(CellSize)px; height: @(CellSize)px;"
+							onmouseover=@(() => OnCellHover( inv.Id, cx, cy ))
+							onmouseup=@(() => OnCellDrop( inv.Id, cx, cy ))>
+						</div>
+					}
+				}
+
+				@foreach ( var item in inv.Items )
+				{
+					var captured = item;
+					var isDragged = DragItem != null && DragItem.Id == captured.Id;
+					<div class="item-tile @(isDragged ? "dragging" : "") @(IsEquipped( captured ) ? "equipped" : "")"
+						style="left: @(captured.X * CellStride)px; top: @(captured.Y * CellStride)px; width: @(GetItemPixelWidth( captured ))px; height: @(GetItemPixelHeight( captured ))px; border-left-color: @(GetItemAccent( captured ));"
+						onmouseover=@(() => OnItemHover( inv.Id, captured ))
+						onmouseout=@(() => OnItemLeave( captured ))
+						onmousedown=@(( PanelEvent e ) => OnItemMouseDown( inv.Id, captured, e ))
+						onmouseup=@(() => OnCellDrop( inv.Id, captured.X, captured.Y ))
+						onrightclick=@(() => OnItemRightClick( inv.Id, captured ))>
+						@if ( GetItemIconPath( captured ) is string iconPath )
+						{
+							<img class="item-icon" src="@iconPath" />
+						}
+						<label class="item-name">@GetItemName( captured )</label>
+
+						@if ( IsEquipped( captured ) )
+						{
+							<label class="badge-eq">#ui.inventory.equipped_badge</label>
+						}
+
+						@if ( captured.Quantity > 1 )
+						{
+							<label class="item-qty">×@captured.Quantity</label>
+						}
+					</div>
+				}
+			</div>
+		</div>
+	};
+}
