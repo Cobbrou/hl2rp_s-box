@@ -55,7 +55,7 @@
 - Chaque commande est déclarée avec : nom, alias, nœud de permission, signature d'arguments typée (joueur, entier, durée, texte restant), aide.
 - **Implémenté en M0** : `CommandRegistry` (`Code/Framework/Commands/`). Types d'arguments : `Word`, `Integer`, `Player`, `Text` (le type durée viendra avec `/ban`). Le schema enregistre ses propres commandes dans le même registre.
 - **En attendant le chat (M2)**, on tape les commandes dans la console S&Box : `nx goto Bob`, `nx observer`. La commande console `nx` s'exécute sur l'hôte (`ConVarFlags.Server`). Le chat appellera le même registre.
-- Commandes disponibles : `/goto`, `/bring` (`nexus.admin.teleport`), `/observer` ou `/obs` (`nexus.admin.observer`).
+- Commandes disponibles : `/goto`, `/bring` (`nexus.admin.teleport`), `/observer` ou `/obs` (`nexus.admin.observer`). Joueurs (sans permission) : `/charmenu` ou `/menu` (quitter le personnage joué, retour au menu des personnages).
 - Résolution de `<joueur>` : SteamID, nom Steam partiel ou nom RP partiel. En cas d'ambiguïté, on affiche la liste au lieu d'agir.
 - **Toute commande staff est journalisée** (`admin.*`).
 

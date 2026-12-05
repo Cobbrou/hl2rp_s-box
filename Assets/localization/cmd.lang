@@ -27,5 +27,9 @@
   "observer.off": {
     "fr": "Mode observateur désactivé.",
     "en": "Observer mode disabled."
+  },
+  "charmenu.help": {
+    "fr": "Quitter le personnage joué et revenir au menu des personnages.",
+    "en": "Leave the character you are playing and go back to the character menu."
   }
 }

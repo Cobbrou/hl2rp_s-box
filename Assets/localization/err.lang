@@ -131,5 +131,9 @@
   "character.archived": {
     "fr": "Ce personnage a été archivé et n'est plus jouable.",
     "en": "This character was archived and can no longer be played."
+  },
+  "command.no_character": {
+    "fr": "Vous ne jouez aucun personnage.",
+    "en": "You are not playing a character."
   }
 }

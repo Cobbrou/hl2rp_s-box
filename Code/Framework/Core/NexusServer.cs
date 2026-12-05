@@ -182,6 +182,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		Commands = new CommandRegistry( Accounts, Logger );
 		AdminCommands.Register( Commands, Pawns );
+		CharacterCommands.Register( Commands, Characters );
 
 		IsReady = true;
 		Logger.Write( "server.start", $"Nexus started in {Mode} mode (persistent: {Persistence.IsDurable})",

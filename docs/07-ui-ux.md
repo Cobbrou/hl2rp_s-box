@@ -11,8 +11,8 @@ Toute l'UI est en **Razor** (`PanelComponent`). Principes :
 
 | Écran | Prio | Description |
 |---|---|---|
-| Menu principal | P0 | Fond animé (vue de la Cité, Citadelle). Liste des personnages, Créer, Jouer, Supprimer, Options, Règles du serveur |
-| Création de personnage | P0 | Étapes : faction → modèle (aperçu 3D rotatif) → nom + description → (schema) récapitulatif CID |
+| Menu principal | P0 | Fond animé (vue de la Cité, Citadelle). Liste des personnages, Créer, Jouer, Supprimer, Options, Règles du serveur. **Implémenté en M1** (`CharacterMenu`) : liste (faction, rang, extrait de description, verrouillage), Jouer, Supprimer avec confirmation, Restaurer pendant le délai de grâce, emplacements libres. Affiché tant qu'aucun personnage n'est joué ; `/charmenu` y ramène. Reste à faire : fond animé, Options, Règles du serveur |
+| Création de personnage | P0 | Étapes : faction → modèle (aperçu 3D rotatif) → nom + description → (schema) récapitulatif CID. **Implémenté en M1** sur un seul écran : factions (refusées grisées avec le motif), modèle, nom, description, âge, taille, historique ; vérifications immédiates côté client (mêmes règles que l'hôte, qui revérifie). Reste à faire : aperçu 3D du modèle (`ScenePanel`), récapitulatif CID |
 | HUD citoyen | P0 | Coin bas : santé (seulement si blessé), jetons (sur demande), arme levée ou baissée, notifications |
 | Chatbox | P0 | Onglets IC / OOC / Radio / Staff, couleurs par classe de chat, historique, autocomplétion des commandes |
 | Inventaire | P0 | Grille, glisser-déposer, infobulle (nom, description, données d'instance utiles), menu contextuel (utiliser, jeter, donner, examiner) ; double panneau pour conteneur ou fouille |

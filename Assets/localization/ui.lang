@@ -23,5 +23,26 @@
   "character.restored": {
     "fr": "Personnage {Name} restauré.",
     "en": "Character {Name} restored."
-  }
+  },
+  "charmenu.subtitle": { "fr": "Choisissez qui vous serez dans la Cité.", "en": "Choose who you will be in the City." },
+  "charmenu.loading": { "fr": "Chargement de vos personnages…", "en": "Loading your characters…" },
+  "charmenu.empty": { "fr": "Vous n'avez encore aucun personnage.", "en": "You have no character yet." },
+  "charmenu.slots": { "fr": "Emplacements libres : {Free} / {Total}", "en": "Free slots: {Free} / {Total}" },
+  "charmenu.new": { "fr": "Créer un personnage", "en": "Create a character" },
+  "charmenu.play": { "fr": "Jouer", "en": "Play" },
+  "charmenu.delete": { "fr": "Supprimer", "en": "Delete" },
+  "charmenu.delete_confirm": { "fr": "Confirmer la suppression", "en": "Confirm deletion" },
+  "charmenu.confirm_delete": { "fr": "Supprimer ce personnage ? Il restera restaurable quelques jours.", "en": "Delete this character? It can be restored for a few days." },
+  "charmenu.restore": { "fr": "Restaurer", "en": "Restore" },
+  "charmenu.deleted_until": { "fr": "Supprimé, restaurable jusqu'au {Date}", "en": "Deleted, can be restored until {Date}" },
+  "charmenu.faction": { "fr": "Faction", "en": "Faction" },
+  "charmenu.model": { "fr": "Apparence", "en": "Appearance" },
+  "charmenu.identity": { "fr": "Identité", "en": "Identity" },
+  "charmenu.name": { "fr": "Nom ({Min} à {Max} caractères)", "en": "Name ({Min} to {Max} characters)" },
+  "charmenu.description": { "fr": "Description physique, visible par tous ({Min} à {Max} caractères)", "en": "Physical description, visible to everyone ({Min} to {Max} characters)" },
+  "charmenu.age": { "fr": "Âge apparent ({Min} à {Max}, facultatif)", "en": "Apparent age ({Min} to {Max}, optional)" },
+  "charmenu.height": { "fr": "Taille en cm ({Min} à {Max}, facultatif)", "en": "Height in cm ({Min} to {Max}, optional)" },
+  "charmenu.background": { "fr": "Historique (facultatif, lisible par le staff seulement)", "en": "Background (optional, only staff can read it)" },
+  "charmenu.cancel": { "fr": "Annuler", "en": "Cancel" },
+  "charmenu.create": { "fr": "Créer", "en": "Create" }
 }

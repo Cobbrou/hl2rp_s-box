@@ -25,7 +25,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 ## M1 — Personnages
 - [x] Ressources `FactionDefinition` (classes et rangs imbriqués : `ClassDefinition`, `RankDefinition`) + `FactionRegistry`
 - [x] Factions HL2 de base en données : Citoyens (`hl2.citizen`), PC (`hl2.cp`), sans mécaniques spécifiques
-- [ ] Menu principal + création de personnage + sélection + suppression (délai de grâce) — *logique hôte (`CharacterService`) et adaptateur réseau (`CharacterNet`) faits, UI Razor à faire*
+- [x] Menu principal + création de personnage + sélection + suppression (délai de grâce) : `CharacterService`, `CharacterNet`, UI `CharacterMenu`, commande `/charmenu` (aperçu 3D du modèle et écran des règles reportés)
 - [x] Spawn du pawn après sélection ; position sauvegardée à la déconnexion (+ sauvegarde auto toutes les 60 s)
 - [ ] Whitelists + commandes `/whitelist`, `/setfaction`, `/setrank`
 - [ ] Reconnaissance (se présenter, affichage nom / description)

@@ -1,0 +1,289 @@
+// Citizen palette (docs/07-ui-ux.md §2): desaturated greys and beiges, sober type.
+$bg: rgba( 14, 15, 16, 0.94 );
+$panel: rgba( 32, 34, 35, 0.95 );
+$panel-hover: rgba( 46, 48, 49, 0.95 );
+$text: #e8e4d8;
+$muted: #9e9985;
+$accent: #c8b98a;
+$danger: #c0503a;
+
+CharacterMenu {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	justify-content: center;
+	align-items: center;
+	font-family: Poppins;
+	color: $text;
+	z-index: 50;
+
+	&.closed {
+		pointer-events: none;
+	}
+
+	&.open {
+		pointer-events: all;
+		background-color: rgba( 0, 0, 0, 0.55 );
+	}
+
+	.frame {
+		width: 1100px;
+		max-width: 94%;
+		height: 82%;
+		flex-direction: column;
+		background-color: $bg;
+		padding: 28px 32px;
+		gap: 18px;
+		transition: opacity 0.2s ease;
+
+		&:intro {
+			opacity: 0;
+		}
+	}
+
+	.header {
+		flex-direction: column;
+
+		.title {
+			font-size: 30px;
+			font-weight: 700;
+			color: $accent;
+		}
+
+		.subtitle {
+			font-size: 15px;
+			color: $muted;
+		}
+	}
+
+	.waiting, .empty {
+		color: $muted;
+		font-size: 16px;
+	}
+
+	.section {
+		font-size: 13px;
+		font-weight: 700;
+		color: $muted;
+		text-transform: uppercase;
+		margin-top: 6px;
+	}
+
+	.list {
+		flex-direction: column;
+		flex-grow: 1;
+		gap: 10px;
+		overflow: scroll;
+	}
+
+	.card {
+		flex-direction: column;
+		flex-shrink: 0;
+		padding: 12px 16px;
+		background-color: $panel;
+		gap: 6px;
+		cursor: pointer;
+
+		&:hover {
+			background-color: $panel-hover;
+		}
+
+		&.selected {
+			background-color: $panel-hover;
+			border: 1px solid $accent;
+		}
+
+		&.deleted {
+			opacity: 0.6;
+		}
+
+		.card-head {
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.name {
+			font-size: 19px;
+			font-weight: 700;
+		}
+
+		.faction {
+			font-size: 14px;
+			color: $muted;
+		}
+
+		.desc {
+			font-size: 14px;
+			color: #c9c4b6;
+			white-space: normal;
+		}
+
+		.card-foot {
+			align-items: center;
+			gap: 10px;
+			margin-top: 4px;
+		}
+	}
+
+	.reason {
+		font-size: 13px;
+		color: $danger;
+		white-space: normal;
+	}
+
+	.footer {
+		justify-content: space-between;
+		align-items: center;
+
+		.slots {
+			color: $muted;
+			font-size: 14px;
+		}
+	}
+
+	.create {
+		flex-grow: 1;
+		gap: 24px;
+		overflow: hidden;
+	}
+
+	.column {
+		flex-direction: column;
+		flex-basis: 0;
+		flex-grow: 1;
+		gap: 8px;
+		overflow: scroll;
+	}
+
+	.faction {
+		flex-direction: column;
+		flex-shrink: 0;
+		padding: 10px 14px;
+		background-color: $panel;
+		cursor: pointer;
+
+		&:hover {
+			background-color: $panel-hover;
+		}
+
+		&.selected {
+			border: 1px solid $accent;
+		}
+
+		&.denied {
+			opacity: 0.5;
+		}
+
+		.name {
+			font-size: 17px;
+			font-weight: 700;
+		}
+
+		.desc {
+			font-size: 13px;
+			color: #c9c4b6;
+			white-space: normal;
+		}
+	}
+
+	.models {
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.model {
+		padding: 8px 12px;
+		background-color: $panel;
+		cursor: pointer;
+		font-size: 14px;
+
+		&:hover {
+			background-color: $panel-hover;
+		}
+
+		&.selected {
+			border: 1px solid $accent;
+		}
+	}
+
+	.field {
+		font-size: 13px;
+		color: $muted;
+		margin-top: 4px;
+	}
+
+	TextEntry {
+		flex-shrink: 0;
+		background-color: rgba( 255, 255, 255, 0.06 );
+		border: 1px solid rgba( 255, 255, 255, 0.12 );
+		padding: 8px 10px;
+		font-size: 15px;
+		color: $text;
+		width: 100%;
+
+		&.multiline {
+			min-height: 90px;
+			white-space: normal;
+		}
+
+		&:focus {
+			border: 1px solid $accent;
+		}
+	}
+
+	.row {
+		gap: 12px;
+		flex-shrink: 0;
+
+		.small {
+			flex-direction: column;
+			flex-grow: 1;
+		}
+	}
+
+	.form-error {
+		color: $danger;
+		font-size: 14px;
+		white-space: normal;
+	}
+
+	.actions {
+		justify-content: flex-end;
+		gap: 10px;
+		margin-top: 8px;
+		flex-shrink: 0;
+	}
+
+	Button {
+		padding: 8px 18px;
+		font-size: 15px;
+		font-weight: 600;
+		cursor: pointer;
+		background-color: rgba( 255, 255, 255, 0.08 );
+		color: $text;
+
+		&:hover {
+			background-color: rgba( 255, 255, 255, 0.16 );
+		}
+
+		&.primary {
+			background-color: $accent;
+			color: #1a1a1a;
+
+			&:hover {
+				background-color: #ddd0a4;
+			}
+		}
+
+		&.danger {
+			background-color: rgba( 192, 80, 58, 0.25 );
+			color: #f0b2a5;
+
+			&:hover {
+				background-color: rgba( 192, 80, 58, 0.45 );
+			}
+		}
+	}
+}
