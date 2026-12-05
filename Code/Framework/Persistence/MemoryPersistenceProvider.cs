@@ -17,6 +17,7 @@ public sealed class MemoryPersistenceProvider : IPersistenceProvider
 	readonly Dictionary<ulong, AccountRecord> accounts = new();
 	readonly Dictionary<Guid, CharacterRecord> characters = new();
 	readonly Dictionary<Guid, InventoryRecord> inventories = new();
+	readonly Dictionary<string, WorldStateRecord> worldStates = new( StringComparer.OrdinalIgnoreCase );
 	BanListRecord? bans;
 
 	public bool IsDurable => false;
@@ -67,6 +68,17 @@ public sealed class MemoryPersistenceProvider : IPersistenceProvider
 	public Task SaveInventory( InventoryRecord inventory )
 	{
 		inventories[inventory.Id] = inventory;
+		return Task.CompletedTask;
+	}
+
+	public Task<WorldStateRecord?> LoadWorldState( string mapId )
+	{
+		return Task.FromResult( worldStates.TryGetValue( mapId, out var state ) ? state : null );
+	}
+
+	public Task SaveWorldState( WorldStateRecord state )
+	{
+		worldStates[state.Map] = state;
 		return Task.CompletedTask;
 	}
 

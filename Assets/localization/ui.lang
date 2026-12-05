@@ -78,6 +78,7 @@
   "item.picked_up": { "fr": "Vous ramassez : {Item}.", "en": "You pick up: {Item}." },
   "inventory.title": { "fr": "Inventaire", "en": "Inventory" },
   "inventory.container": { "fr": "Conteneur", "en": "Container" },
+  "container.locker": { "fr": "Casier", "en": "Locker" },
   "inventory.partial_fit": { "fr": "Inventaire presque plein : {Given} sur {Requested} × {Item} ajoutés.", "en": "Inventory nearly full: added {Given} of {Requested} × {Item}." },
   "inventory.gave_item": { "fr": "Vous donnez : {Item}.", "en": "You hand over: {Item}." },
   "inventory.received_item": { "fr": "Vous recevez : {Item}.", "en": "You receive: {Item}." },

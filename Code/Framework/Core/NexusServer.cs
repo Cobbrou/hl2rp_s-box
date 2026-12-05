@@ -78,6 +78,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public ChatService? Chat { get; private set; }
 	public InventoryService? Inventory { get; private set; }
 	public WorldItemService? WorldItems { get; private set; }
+	public WorldContainerService? WorldContainers { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
@@ -323,6 +324,18 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		WorldItems = new WorldItemService( Scene, Logger, Items!, Inventory, Pawns );
 		Inventory.HandleDrop = WorldItems.Drop;
+
+		var mapId = Scene.Source?.ResourcePath ?? Scene.Name;
+		WorldContainers = new WorldContainerService( Scene, Persistence, Logger, Inventory, Pawns, mapId );
+		Inventory.ValidateExternalAccess = WorldContainers.ValidateAccess;
+		try
+		{
+			await WorldContainers.Load();
+		}
+		catch ( Exception e )
+		{
+			Logger.Write( "world.load_failed", $"Could not load world containers: {e.Message}" );
+		}
 
 		Characters.OnLoadedAsync = async ( session, character ) =>
 		{

@@ -53,6 +53,13 @@ public interface IPersistenceProvider
 	Task SaveInventory( InventoryRecord inventory );
 
 	/// <summary>
+	/// Load the persisted state for a map (world containers, doors, alert level…), or null if none exists yet.
+	/// </summary>
+	Task<WorldStateRecord?> LoadWorldState( string mapId );
+
+	Task SaveWorldState( WorldStateRecord state );
+
+	/// <summary>
 	/// Load the server ban list, or null if there is none yet. Throws if the document exists but can't be read.
 	/// </summary>
 	Task<BanListRecord?> LoadBans();

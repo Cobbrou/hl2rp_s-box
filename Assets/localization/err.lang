@@ -283,5 +283,13 @@
   "world_item.blocked": {
     "fr": "Un obstacle vous empêche d'atteindre cet objet.",
     "en": "Something is blocking your reach to that item."
+  },
+  "container.locked": {
+    "fr": "Ce conteneur est verrouillé.",
+    "en": "This container is locked."
+  },
+  "container.too_far": {
+    "fr": "Vous êtes trop loin de ce conteneur.",
+    "en": "You are too far from this container."
   }
 }

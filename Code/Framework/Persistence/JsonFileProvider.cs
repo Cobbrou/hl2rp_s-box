@@ -23,6 +23,7 @@ public sealed class JsonFileProvider : IPersistenceProvider
 	const string AccountsFolder = "accounts";
 	const string CharactersFolder = "characters";
 	const string InventoriesFolder = "inventories";
+	const string WorldFolder = "world";
 	const string LogsFolder = "logs";
 	const string BansFile = "bans.json";
 	const string ConfigFile = "config.json";
@@ -45,6 +46,7 @@ public sealed class JsonFileProvider : IPersistenceProvider
 		fs.CreateDirectory( AccountsFolder );
 		fs.CreateDirectory( CharactersFolder );
 		fs.CreateDirectory( InventoriesFolder );
+		fs.CreateDirectory( WorldFolder );
 		fs.CreateDirectory( LogsFolder );
 	}
 
@@ -118,6 +120,24 @@ public sealed class JsonFileProvider : IPersistenceProvider
 		fs.CreateDirectory( InventoriesFolder );
 		Write( $"{InventoriesFolder}/{inventory.Id}.json", inventory );
 		return Task.CompletedTask;
+	}
+
+	public Task<WorldStateRecord?> LoadWorldState( string mapId )
+	{
+		return Task.FromResult( Read<WorldStateRecord>( "world_state", WorldStatePath( mapId ), WorldStateRecord.CurrentSchemaVersion ) );
+	}
+
+	public Task SaveWorldState( WorldStateRecord state )
+	{
+		fs.CreateDirectory( WorldFolder );
+		Write( WorldStatePath( state.Map ), state );
+		return Task.CompletedTask;
+	}
+
+	static string WorldStatePath( string mapId )
+	{
+		var safe = string.IsNullOrWhiteSpace( mapId ) ? "default" : mapId.Replace( '/', '_' ).Replace( '\\', '_' ).Replace( ':', '_' );
+		return $"{WorldFolder}/{safe}.json";
 	}
 
 	void ReadCharacterFolder( string folder, CharacterLoadResult result )

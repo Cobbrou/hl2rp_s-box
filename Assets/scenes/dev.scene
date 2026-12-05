@@ -355,6 +355,101 @@
         }
       ],
       "Children": []
+    },
+    {
+      "__guid": "706a0a49-a333-4a53-849c-501f9baada50",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Locker",
+      "Position": "160,0,35",
+      "Rotation": "0,0,0,1",
+      "Scale": "0.600000024,0.800000012,1.39999998",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.ModelRenderer",
+          "__guid": "80b8b4db-6cb4-4316-9c73-72de143ea165",
+          "__enabled": true,
+          "Flags": 0,
+          "BodyGroups": 18446744073709551615,
+          "CreateAttachments": false,
+          "LightmapOffset": null,
+          "LodOverride": null,
+          "MaterialGroup": null,
+          "MaterialOverride": null,
+          "Materials": null,
+          "Model": {
+            "Id": "8a84e5a0-01f8-0000-f0db-b088f8010000",
+            "Path": "models/dev/box.vmdl"
+          },
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "RenderOptions": {
+            "GameLayer": true,
+            "OverlayLayer": false,
+            "BloomLayer": false,
+            "AfterUILayer": false
+          },
+          "RenderType": "On",
+          "Tint": "0.35,0.42,0.48,1"
+        },
+        {
+          "__type": "Sandbox.ModelCollider",
+          "__guid": "af35d6ed-1a83-48bf-b3be-3919558ba663",
+          "__enabled": true,
+          "Flags": 0,
+          "ColliderFlags": 0,
+          "Elasticity": null,
+          "Friction": null,
+          "IsTrigger": false,
+          "Model": {
+            "Id": "8a84e5a0-01f8-0000-f0db-b088f8010000",
+            "Path": "models/dev/box.vmdl"
+          },
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "OnObjectTriggerEnter": null,
+          "OnObjectTriggerExit": null,
+          "OnTriggerEnter": null,
+          "OnTriggerExit": null,
+          "RollingResistance": null,
+          "Static": false,
+          "Surface": null,
+          "SurfaceVelocity": "0,0,0"
+        },
+        {
+          "__type": "Nexus.Inventory.WorldContainer",
+          "__guid": "f8e8c1ee-42e7-406c-8fa9-5f0f6aee65ea",
+          "__enabled": true,
+          "Flags": 0,
+          "ContainerId": "dev_locker_1",
+          "DisplayName": "#ui.container.locker",
+          "Height": 4,
+          "InteractRange": 140,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Width": 6
+        }
+      ],
+      "Children": []
     }
   ],
   "SceneProperties": {
