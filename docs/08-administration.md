@@ -18,10 +18,12 @@
 | Rôle | Hérite de | Nœuds par défaut |
 |---|---|---|
 | `user` | — | aucun |
-| `moderator` | `user` | `nexus.admin.teleport`, `nexus.admin.observer`, `nexus.admin.kick`, `nexus.admin.logs` |
+| `moderator` | `user` | `nexus.admin.teleport`, `nexus.admin.observer`, `nexus.admin.kick`, `nexus.admin.logs`, `nexus.chat.staff` (canal `/a`), `nexus.chat.bypass` (ignore cooldowns et classes de chat fermées) |
 | `admin` | `moderator` | `nexus.admin.ban`, `nexus.admin.whitelist`, `nexus.admin.character.*`, `nexus.admin.item.*`, `nexus.admin.money.*`, `nexus.admin.event` |
 | `superadmin` | `admin` | `nexus.admin.*`, `nexus.config.*` |
 | `owner` | `superadmin` | `*` |
+
+> Ces valeurs par défaut ne sont écrites que dans un `config.json` neuf. Un serveur créé avant M2 doit ajouter lui-même `nexus.chat.staff` et `nexus.chat.bypass` au rôle `moderator`.
 
 ## 2. Permissions par nœuds
 

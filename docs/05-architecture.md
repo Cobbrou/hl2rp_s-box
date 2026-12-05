@@ -131,6 +131,12 @@ half_life_2_roleplay/          # dossier du projet (nom de code : Nexus)
   - Un nom inconnu n'arrive donc jamais sur la machine d'un client. La description, publique, est sur le pawn (`NexusPawn.CharacterDescription`, `[Sync( FromHost )]`).
   - Clé = connexion qui joue le personnage, que le client retrouve par `GameObject.Network.OwnerId` 🔍 : supposé identique chez tous les clients, à confirmer avec 2 clients. Les ID de personnage ne quittent pas l'hôte.
   - `PawnLook.Find` (cône de 12°, ligne de vue par `Scene.Trace`) est la même règle sur l'hôte (cible de `/introduce`) et sur le client (étiquette `LookAtLabel`).
+- **Chat (M2)** (`Code/Framework/Chat/`) :
+  - `ChatClass` décrit une classe de chat (commandes, préfixes `//` et `.//`, portée, permission d'envoi et d'écoute, canal de la chatbox, clé de format, couleur, cooldown, étape `Prepare` facultative). `ChatRegistry` les indexe ; `DefaultChatClasses` enregistre celles du framework (IC par défaut, `/y`, `/w`, `/me`, `/it`, `/roll`, `/ooc` ou `//`, `/looc` ou `.//`, `/pm`, `/a`). Le schema ajoute les siennes par `IChatHooks.RegisterChatClasses` (une classe invalide est rejetée et journalisée en `content.invalid`, sans bloquer le démarrage).
+  - `ChatService` (hôte) reçoit la ligne tapée : préfixe, puis commande de chat, sinon la ligne part dans `CommandRegistry` (les commandes se tapent donc dans le chat), sinon classe par défaut. Contrôles : longueur (`chat.maxLength`), limite de 2 messages par seconde, classe désactivée, permission, personnage et pawn requis, cooldown (`nexus.chat.bypass` ignore les deux derniers), `Prepare`, veto `IChatHooks.CanSendChat`.
+  - **Destinataires calculés sur l'hôte** à partir des positions répliquées des pawns (distance entre les pieds, sans tenir compte des murs) ; un joueur au menu des personnages n'entend pas l'IC. Chaque destinataire reçoit **sa** ligne par RPC ciblé (`ChatNet.Send` → `ReceiveLine`, JSON de `ChatLine`) : le nom y est déjà celui qu'il connaît (reconnaissance, sinon extrait de la description). Les classes hors RP affichent le nom Steam, jamais le nom du personnage. Un client ne reçoit donc pas les messages qu'il ne doit pas entendre.
+  - `/roll` est tiré une seule fois sur l'hôte (`Game.Random`) et le même résultat part à tous. `/pm` ne résout la cible que par nom Steam ou SteamID (un nom RP révélerait qui joue qui).
+  - Client : `ChatClient` (sur l'objet NexusServer) traduit la clé de format à la réception et garde les 200 dernières lignes. `ChatNet.RequestCommands` renvoie la liste des commandes et classes autorisées pour l'autocomplétion.
 - **Pawn** (`prefabs/player.prefab`, `NetworkMode.Object`) : `PlayerController` natif ✅ (déplacement, caméra 1ʳᵉ/3ᵉ personne via `ToggleCameraModeButton = "view"`, touche C), modes `MoveModeWalk/Ladder/Swim` ✅, notre `ObserverMoveMode : MoveMode` ✅ (vol libre, adapté du `NoclipMoveMode` de l'addon Sandbox) et `NexusPawn` (état observateur `[Sync( FromHost )]`, `TeleportTo` en `[Rpc.Owner( NetFlags.HostOnly | NetFlags.Reliable )]`). Modèle `models/citizen_human/human.vmdl` ; pas de `Dresser` (l'apparence viendra de la faction, pas de l'avatar Steam).
 - Le mouvement appartenant au client propriétaire, l'hôte téléporte un joueur en lui **demandant** de se déplacer (RPC vers le propriétaire). L'hôte lit les positions répliquées des pawns.
 - L'observateur ignore les collisions via le tag `noclip` (règle `"noclip": "Ignore"` dans `ProjectSettings/Collision.config`) et ses renderers sont masqués chez les autres. 🔍 L'état reste répliqué à tous : un client modifié pourrait voir les observateurs (à corriger avec la visibilité réseau, P2).
@@ -157,6 +163,10 @@ Implémentation : des interfaces C# (`ICharacterHooks`, puis `IInventoryHooks`�
 - `OnCharacterLoaded` : persisté aussi.
 - `OnCharacterUnloaded` : avant la sauvegarde.
 - `OnCharacterFactionChanged` : après un `/setfaction`, avant la sauvegarde.
+
+`IChatHooks` (M2) :
+- `RegisterChatClasses` : au démarrage, après les classes du framework.
+- `CanSendChat` : veto sur un message (bâillonné, inconscient…).
 
 Pas d'événements `static` : le hotload peut conserver des abonnements fantômes.
 

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Nexus.Accounts;
 using Nexus.Characters;
+using Nexus.Chat;
 using Nexus.Commands;
 using Nexus.Factions;
 using Nexus.Persistence;
@@ -65,6 +66,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public PawnService? Pawns { get; private set; }
 	public CharacterService? Characters { get; private set; }
 	public RecognitionService? Recognition { get; private set; }
+	public ChatService? Chat { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
@@ -74,6 +76,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		// Every machine holds its own copy of its character menu.
 		GameObject.GetOrAddComponent<CharacterClient>();
 		GameObject.GetOrAddComponent<RecognitionClient>();
+		GameObject.GetOrAddComponent<ChatClient>();
 		NexusUi.EnsureCreated( Scene );
 	}
 
@@ -134,6 +137,13 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	{
 		var all = new List<ICharacterHooks>();
 		Scene.RunEvent<ICharacterHooks>( all.Add );
+		return all;
+	}
+
+	IEnumerable<IChatHooks> ChatHooks()
+	{
+		var all = new List<IChatHooks>();
+		Scene.RunEvent<IChatHooks>( all.Add );
 		return all;
 	}
 
@@ -217,6 +227,27 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		Recognition = new RecognitionService( Characters, Factions, Logger );
 		CharacterCommands.Register( Commands, Characters, Recognition, Pawns );
 		CharacterAdminCommands.Register( Commands, Accounts, Characters, Factions );
+
+		var chatClasses = new ChatRegistry();
+		DefaultChatClasses.Register( chatClasses );
+		foreach ( var hook in ChatHooks() )
+		{
+			try
+			{
+				hook.RegisterChatClasses( chatClasses );
+			}
+			catch ( Exception e )
+			{
+				// A broken schema class must not keep the server down: skip it and say so.
+				Logger.Write( "content.invalid", $"Chat classes of {hook.GetType().Name} rejected: {e.Message}" );
+			}
+		}
+
+		var permissions = PermissionService;
+		var characters = Characters;
+		Chat = new ChatService( chatClasses, Config.Chat, Accounts, Characters, Recognition, Pawns, Commands, Logger,
+			ChatHooks, ( session, node ) => permissions.Has( session, characters.GetActive( session.Connection ), node ),
+			ChatNet.Send, () => RealTime.Now );
 
 		IsReady = true;
 		Logger.Write( "server.start", $"Nexus started in {Mode} mode (persistent: {Persistence.IsDurable})",
@@ -332,6 +363,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		Logger?.Write( "connection.disconnected", $"{channel.Name} ({channel.SteamId}) disconnected", LogActor.FromConnection( channel ) );
 		RateLimiter?.Forget( channel.Id );
+		Chat?.Forget( channel.Id );
 		_ = ClosePlayer( channel );
 	}
 

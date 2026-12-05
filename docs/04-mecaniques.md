@@ -57,6 +57,12 @@ Chaque section précise si le système appartient au **Framework** (générique)
 - Les portées sont des **valeurs de config**. Chaque classe de chat est un objet enregistré dans un registre, et le schema peut en ajouter.
 - Le nom affiché dans le chat dépend de la reconnaissance (§1.4).
 - Le serveur calcule les destinataires. Un client ne reçoit **jamais** un message qu'il n'est pas censé entendre.
+- **Implémenté en M2** :
+  - Portées par défaut en unités monde (≈ 40 par mètre) : IC, `/me`, `/it`, `/roll` et LOOC 400 ; `/y` 1000 ; `/w` 120. Modifiables par classe dans `config.json` (`chat.ranges`), comme les cooldowns (`chat.cooldowns`, OOC : 10 s) et les classes fermées (`chat.disabled`).
+  - `/roll [faces]` : 100 faces par défaut, de 2 à 1000.
+  - `/a` (ou `/staff`) demande `nexus.chat.staff` pour écrire et pour lire.
+  - IC, `/y`, `/w`, `/me`, `/it`, `/roll` et LOOC demandent un personnage joué ; OOC, MP et staff fonctionnent aussi depuis le menu des personnages.
+  - Le nom affiché est celui que le lecteur connaît, sinon un extrait de la description (48 caractères). L'OOC, le LOOC, les MP et le staff affichent le nom Steam.
 
 ### 2.2 Extensions Schema HL2
 | Commande | Qui | Description |

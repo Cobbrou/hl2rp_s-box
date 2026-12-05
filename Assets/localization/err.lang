@@ -179,5 +179,25 @@
   "introduce.no_target": {
     "fr": "Regardez la personne à qui vous voulez vous présenter (à moins de 3 m).",
     "en": "Look at the person you want to introduce yourself to (within 3 m)."
+  },
+  "chat.too_long": {
+    "fr": "Message trop long ({Max} caractères au plus).",
+    "en": "Message too long ({Max} characters at most)."
+  },
+  "chat.disabled": {
+    "fr": "Ce canal est désactivé sur ce serveur.",
+    "en": "This channel is disabled on this server."
+  },
+  "chat.cooldown": {
+    "fr": "Patientez encore {Seconds} s avant d'écrire sur ce canal.",
+    "en": "Wait {Seconds} more seconds before writing on this channel."
+  },
+  "chat.unknown": {
+    "fr": "Message non reconnu.",
+    "en": "Message not recognised."
+  },
+  "chat.roll_sides": {
+    "fr": "Le nombre de faces doit être compris entre 2 et {Max}.",
+    "en": "The number of sides must be between 2 and {Max}."
   }
 }

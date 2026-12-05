@@ -197,7 +197,7 @@ Plus tard (avec leur jalon) :
 ```
 
 Types minimaux : `chat.*`, `item.*`, `money.*`, `combat.damage`, `combat.death`, `admin.*`, `character.*`, `datafile.*`.
-Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`, `admin.command` (toute commande soumise à permission, avec le rôle de l'auteur et la cible), `command.error`, `pawn.spawn_failed` ; M1 : `content.invalid` (définition de contenu ignorée ou suspecte), `character.created`, `character.deleted`, `character.restored`, `character.loaded`, `character.unloaded`, `character.load_failed`, `character.save_failed`, `character.error`, `character.introduced` (nom donné, et s'il est vrai), `hl2.cid.issued`, `hl2.cid.exhausted`, `admin.whitelist.grant`, `admin.whitelist.revoke`, `admin.character.faction`, `admin.character.rank`, `admin.character.class`.
+Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`, `admin.command` (toute commande soumise à permission, avec le rôle de l'auteur et la cible), `command.error`, `pawn.spawn_failed` ; M1 : `content.invalid` (définition de contenu ignorée ou suspecte), `character.created`, `character.deleted`, `character.restored`, `character.loaded`, `character.unloaded`, `character.load_failed`, `character.save_failed`, `character.error`, `character.introduced` (nom donné, et s'il est vrai), `hl2.cid.issued`, `hl2.cid.exhausted`, `admin.whitelist.grant`, `admin.whitelist.revoke`, `admin.character.faction`, `admin.character.rank`, `admin.character.class`. M2 : `chat.<classe>` (`chat.ic`, `chat.yell`, `chat.whisper`, `chat.me`, `chat.it`, `chat.roll`, `chat.ooc`, `chat.looc`, `chat.pm`, `chat.staff`, puis `chat.hl2.…` pour les classes du schema), avec le texte, les SteamID de ceux qui l'ont reçu (`heardBy`), la cible d'un MP et le résultat d'un `/roll`.
 
 ## 11. ServerConfig (`config.json`)
 
@@ -214,6 +214,12 @@ Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `
     "ageMin": 18, "ageMax": 90, "heightMinCm": 140, "heightMaxCm": 215,
     "deleteGraceDays": 7, "autosaveSeconds": 60,
     "introduceRange": 120                       // unités monde (≈ 3 m) pour /introduce
+  },
+  "chat": {
+    "maxLength": 256,
+    "ranges": { "ic": 400, "whisper": 120 },    // surcharges par ID de classe, unités monde (≈ 40 par mètre)
+    "cooldowns": { "ooc": 10 },                 // secondes entre deux messages de la classe
+    "disabled": [ "ooc" ]                       // classes fermées (ici l'OOC global)
   }
 }
 ```

@@ -1,6 +1,7 @@
 #nullable enable
 
 using Nexus.Characters;
+using Nexus.Chat;
 
 namespace Nexus;
 
@@ -28,4 +29,9 @@ public sealed class ServerConfig
 	/// Character creation rules and timings.
 	/// </summary>
 	public CharacterSettings Characters { get; set; } = new();
+
+	/// <summary>
+	/// Chat ranges, cooldowns and disabled classes.
+	/// </summary>
+	public ChatSettings Chat { get; set; } = new();
 }

@@ -37,10 +37,10 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 ---
 
 ## M2 — Communication
-- [ ] `ChatService` + registre de classes de chat (IC, `/y`, `/w`, `/me`, `/it`, `/roll`, OOC, LOOC, PM, staff)
-- [ ] Destinataires calculés côté serveur, noms selon la reconnaissance
+- [x] `ChatService` + registre de classes de chat (IC, `/y`, `/w`, `/me`, `/it`, `/roll`, OOC, LOOC, PM, staff) : `ChatRegistry`, `DefaultChatClasses`, `IChatHooks`, section `chat` de `config.json`
+- [x] Destinataires calculés côté serveur, noms selon la reconnaissance (une ligne personnalisée par destinataire, RPC ciblé `ChatNet`)
 - [ ] Chatbox Razor (onglets, historique, autocomplétion)
-- [ ] Logs `chat.*`
+- [x] Logs `chat.*`
 - [ ] Voix de proximité (🔍 vérifier les capacités natives)
 
 **Critères :** un `/w` n'est reçu qu'à moins de 3 m (vérifier qu'il n'arrive même pas sur le réseau des autres clients) ; un `/roll` donne le même résultat chez tous.

@@ -32,7 +32,7 @@ public sealed class RoleDefinition
 		{
 			Name = Moderator,
 			Inherits = User,
-			Permissions = { "nexus.admin.teleport", "nexus.admin.observer", "nexus.admin.kick", "nexus.admin.logs" }
+			Permissions = { "nexus.admin.teleport", "nexus.admin.observer", "nexus.admin.kick", "nexus.admin.logs", "nexus.chat.staff", "nexus.chat.bypass" }
 		},
 		new RoleDefinition
 		{
