@@ -1,0 +1,22 @@
+{
+    "BasePrice":  80,
+    "Id":  "hl2.usp",
+    "Model":  "models/dev/box.vmdl",
+    "Width":  2,
+    "BehaviorParams":  {
+                           "ammoType":  "9mm",
+                           "holdType":  "pistol",
+                           "clipSize":  "18"
+                       },
+    "WorldScale":  0.24,
+    "DisplayName":  "#item.hl2.usp.name",
+    "Tint":  "0.22,0.24,0.28,1",
+    "Description":  "#item.hl2.usp.desc",
+    "Behavior":  "Weapon",
+    "Height":  1,
+    "Category":  "weapon",
+    "Flags":  [
+                  "illegal"
+              ],
+    "MaxStack":  1
+}

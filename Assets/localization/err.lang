@@ -199,5 +199,25 @@
   "chat.roll_sides": {
     "fr": "Le nombre de faces doit être compris entre 2 et {Max}.",
     "en": "The number of sides must be between 2 and {Max}."
+  },
+  "item.unknown_action": {
+    "fr": "Cette action n'est pas disponible pour cet objet.",
+    "en": "This action is not available for this item."
+  },
+  "item.already_full_health": {
+    "fr": "Votre santé est déjà au maximum.",
+    "en": "Your health is already full."
+  },
+  "item.already_equipped": {
+    "fr": "Cette arme est déjà équipée.",
+    "en": "This weapon is already equipped."
+  },
+  "item.not_equipped": {
+    "fr": "Cette arme n'est pas équipée.",
+    "en": "This weapon is not equipped."
+  },
+  "item.no_matching_weapon": {
+    "fr": "Aucune arme compatible n'a besoin d'être rechargée.",
+    "en": "No matching weapon needs reloading."
   }
 }

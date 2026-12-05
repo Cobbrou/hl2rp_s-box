@@ -1,0 +1,20 @@
+{
+    "BasePrice":  25,
+    "Id":  "hl2.medkit",
+    "Model":  "models/dev/box.vmdl",
+    "Width":  2,
+    "BehaviorParams":  {
+                           "heal":  "45"
+                       },
+    "WorldScale":  0.28,
+    "DisplayName":  "#item.hl2.medkit.name",
+    "Tint":  "0.86,0.28,0.28,1",
+    "Description":  "#item.hl2.medkit.desc",
+    "Behavior":  "Consumable",
+    "Height":  1,
+    "Category":  "medical",
+    "Flags":  [
+
+              ],
+    "MaxStack":  1
+}

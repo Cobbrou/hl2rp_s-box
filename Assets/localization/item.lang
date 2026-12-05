@@ -1,0 +1,19 @@
+{
+  "@prefix": "item",
+  "hl2.water.name": { "fr": "Canette d'eau de Breen", "en": "Breen's Private Reserve Water" },
+  "hl2.water.desc": { "fr": "Une canette bleue au goût légèrement chimique. Rétablit un peu de vigueur.", "en": "A blue can with a faintly chemical taste. Restores a bit of vigour." },
+  "hl2.ration_bar.name": { "fr": "Barre nutritive", "en": "Nutrient Bar" },
+  "hl2.ration_bar.desc": { "fr": "Bloc compact de suppléments distribué dans les rations standards.", "en": "Compact block of supplements issued in standard rations." },
+  "hl2.medkit.name": { "fr": "Trousse de secours", "en": "First Aid Kit" },
+  "hl2.medkit.desc": { "fr": "Bandages stériles et gel antiseptique. Soigne les blessures courantes.", "en": "Sterile bandages and antiseptic gel. Treats common wounds." },
+  "hl2.usp.name": { "fr": "Pistolet 9 mm Match", "en": "9mm Match Pistol" },
+  "hl2.usp.desc": { "fr": "Arme de poing standard de la Protection Civile. Contrebande pour un citoyen.", "en": "Standard Civil Protection sidearm. Contraband for citizens." },
+  "hl2.ammo_9mm.name": { "fr": "Chargeur 9 mm", "en": "9mm Magazine" },
+  "hl2.ammo_9mm.desc": { "fr": "Boîte de 18 cartouches de calibre 9 mm.", "en": "Box of 18 9mm rounds." },
+  "hl2.bag_small.name": { "fr": "Petit sac de toile", "en": "Small Canvas Bag" },
+  "hl2.bag_small.desc": { "fr": "Un sac usé offrant un espace de rangement supplémentaire.", "en": "A worn bag offering extra storage space." },
+  "hl2.cid.name": { "fr": "Carte d'identification (CID)", "en": "Citizen Identification Card (CID)" },
+  "hl2.cid.desc": { "fr": "Carte magnétique obligatoire délivrée par le Combine à tout citoyen.", "en": "Mandatory magnetic card issued by the Combine to every citizen." },
+  "hl2.scrap_metal.name": { "fr": "Ferraille", "en": "Scrap Metal" },
+  "hl2.scrap_metal.desc": { "fr": "Pièces métalliques tordues récupérées dans les décombres.", "en": "Bent metal parts salvaged from rubble." }
+}

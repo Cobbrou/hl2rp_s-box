@@ -1,0 +1,21 @@
+{
+    "BasePrice":  30,
+    "Id":  "hl2.bag_small",
+    "Model":  "models/dev/box.vmdl",
+    "Width":  2,
+    "BehaviorParams":  {
+                           "height":  "3",
+                           "width":  "4"
+                       },
+    "WorldScale":  0.34,
+    "DisplayName":  "#item.hl2.bag_small.name",
+    "Tint":  "0.45,0.38,0.28,1",
+    "Description":  "#item.hl2.bag_small.desc",
+    "Behavior":  "Container",
+    "Height":  2,
+    "Category":  "container",
+    "Flags":  [
+
+              ],
+    "MaxStack":  1
+}

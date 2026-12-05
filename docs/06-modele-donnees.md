@@ -113,8 +113,10 @@ Conventions :
 | `Category` | string | `food` |
 | `BasePrice` | int | 5 |
 | `Behavior` | string | `Consumable` |
-| `BehaviorParams` | dictionnaire | `{ "heal": 0, "thirst": -40 }` |
+| `BehaviorParams` | dictionnaire | `{ "heal": "5" }` |
 | `Flags` | liste | `["illegal"]`, `["faction:hl2.cp"]` |
+
+- Implémenté en M3 (`Code/Framework/Items/`). Ajout de `WorldScale` (échelle du prop au sol) et `Tint` (teinte de secours dans la grille et le monde). `BehaviorParams` est un `Dictionary<string, string>` (sérialisé nativement dans les `.item` ✅). Items de base livrés dans `Assets/data/items/` : `hl2.water`, `hl2.ration_bar`, `hl2.medkit`, `hl2.usp`, `hl2.ammo_9mm`, `hl2.bag_small`, `hl2.cid`, `hl2.scrap_metal` ; textes dans `Assets/localization/item.lang`.
 
 ## 5. Faction / Class / Rank (ressources)
 

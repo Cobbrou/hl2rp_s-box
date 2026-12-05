@@ -1,0 +1,21 @@
+{
+    "BasePrice":  15,
+    "Id":  "hl2.ammo_9mm",
+    "Model":  "models/dev/box.vmdl",
+    "Width":  1,
+    "BehaviorParams":  {
+                           "ammoType":  "9mm",
+                           "amount":  "18"
+                       },
+    "WorldScale":  0.14,
+    "DisplayName":  "#item.hl2.ammo_9mm.name",
+    "Tint":  "0.75,0.6,0.22,1",
+    "Description":  "#item.hl2.ammo_9mm.desc",
+    "Behavior":  "Ammo",
+    "Height":  1,
+    "Category":  "ammo",
+    "Flags":  [
+                  "illegal"
+              ],
+    "MaxStack":  6
+}

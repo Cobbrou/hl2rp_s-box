@@ -1,0 +1,20 @@
+{
+    "BasePrice":  3,
+    "Id":  "hl2.scrap_metal",
+    "Model":  "models/dev/box.vmdl",
+    "Width":  1,
+    "BehaviorParams":  {
+
+                       },
+    "WorldScale":  0.22,
+    "DisplayName":  "#item.hl2.scrap_metal.name",
+    "Tint":  "0.48,0.5,0.52,1",
+    "Description":  "#item.hl2.scrap_metal.desc",
+    "Behavior":  "Junk",
+    "Height":  1,
+    "Category":  "junk",
+    "Flags":  [
+
+              ],
+    "MaxStack":  8
+}

@@ -8,6 +8,8 @@ using Nexus.Characters;
 using Nexus.Chat;
 using Nexus.Commands;
 using Nexus.Factions;
+using Nexus.Items;
+using Nexus.Items.Behaviors;
 using Nexus.Persistence;
 using Nexus.Player;
 using Nexus.UI;
@@ -54,6 +56,12 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	/// </summary>
 	public FactionRegistry? Factions { get; private set; }
 
+	/// <summary>
+	/// Item behaviors and item definitions. Built on host and clients so UI tooltips and actions match host rules.
+	/// </summary>
+	public ItemBehaviorRegistry? ItemBehaviors { get; private set; }
+	public ItemRegistry? Items { get; private set; }
+
 	public ServerConfig? Config { get; private set; }
 	public IPersistenceProvider? Persistence { get; private set; }
 	public DocumentMigrator? Migrator { get; private set; }
@@ -83,12 +91,33 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	protected override async Task OnLoad()
 	{
 		Factions = FactionRegistry.Load();
+		LoadItems();
 
 		// The scene waits for this, so bans are loaded before anyone can connect.
 		if ( !Networking.IsHost )
 			return;
 
 		await Boot();
+	}
+
+	void LoadItems()
+	{
+		ItemBehaviors = new ItemBehaviorRegistry();
+		DefaultItemBehaviors.Register( ItemBehaviors );
+
+		foreach ( var hook in ItemHooks() )
+		{
+			try
+			{
+				hook.RegisterItemBehaviors( ItemBehaviors );
+			}
+			catch ( Exception e )
+			{
+				Log.Warning( $"[Nexus] Item behaviors of {hook.GetType().Name} rejected: {e.Message}" );
+			}
+		}
+
+		Items = ItemRegistry.Load( ItemBehaviors );
 	}
 
 	protected override void OnStart()
@@ -147,6 +176,13 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		return all;
 	}
 
+	public IEnumerable<IItemHooks> ItemHooks()
+	{
+		var all = new List<IItemHooks>();
+		Scene.RunEvent<IItemHooks>( all.Add );
+		return all;
+	}
+
 	/// <summary>
 	/// Push known names to the players whose list changed (targeted, see RecognitionNet).
 	/// </summary>
@@ -183,6 +219,14 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		Factions ??= FactionRegistry.Load();
 		foreach ( var problem in Factions.Problems )
+			Logger.Write( "content.invalid", problem );
+
+		if ( ItemBehaviors is null || Items is null )
+			LoadItems();
+
+		foreach ( var problem in ItemBehaviors!.Problems )
+			Logger.Write( "content.invalid", problem );
+		foreach ( var problem in Items!.Problems )
 			Logger.Write( "content.invalid", problem );
 
 		try

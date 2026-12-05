@@ -1,0 +1,20 @@
+{
+    "BasePrice":  0,
+    "Id":  "hl2.cid",
+    "Model":  "models/dev/box.vmdl",
+    "Width":  1,
+    "BehaviorParams":  {
+
+                       },
+    "WorldScale":  0.12,
+    "DisplayName":  "#item.hl2.cid.name",
+    "Tint":  "0.72,0.78,0.82,1",
+    "Description":  "#item.hl2.cid.desc",
+    "Behavior":  "Card",
+    "Height":  1,
+    "Category":  "card",
+    "Flags":  [
+
+              ],
+    "MaxStack":  1
+}
