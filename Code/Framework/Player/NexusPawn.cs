@@ -73,7 +73,7 @@ public sealed class NexusPawn : Component
 	/// <summary>
 	/// Move the pawn. Runs on the owner, who simulates movement; only the host may call it.
 	/// </summary>
-	[Rpc.Owner( NetFlags.HostOnly )]
+	[Rpc.Owner( NetFlags.HostOnly | NetFlags.Reliable )]
 	public void TeleportTo( Vector3 position, Angles facing )
 	{
 		WorldPosition = position;

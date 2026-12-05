@@ -32,7 +32,7 @@ public static class CharacterNet
 		}
 	}
 
-	[Rpc.Broadcast( NetFlags.HostOnly )]
+	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Reliable )]
 	static void ReceiveState( string json )
 	{
 		CharacterClient.Current?.Apply( json );

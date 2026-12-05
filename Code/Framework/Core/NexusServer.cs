@@ -238,7 +238,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		}
 	}
 
-	[Rpc.Broadcast( NetFlags.HostOnly )]
+	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Reliable )]
 	static void ReceiveNotification( string key, string argsJson )
 	{
 		var data = new Dictionary<string, object>();
