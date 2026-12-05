@@ -1,0 +1,13 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace Nexus.UI
+@inherits PanelComponent
+
+<root>
+	@if ( HasTarget )
+	{
+		<div class="label @(IsKnown ? "known" : "stranger")">
+			<label>@Text</label>
+		</div>
+	}
+</root>

@@ -147,6 +147,11 @@ public sealed class CharacterService
 	/// </summary>
 	public IEnumerable<(Guid ConnectionId, CharacterRecord Character)> Active => active.Select( p => (p.Key, p.Value) );
 
+	/// <summary>
+	/// Bumped whenever who plays what changes (load, unload, faction change), e.g. to resend known names.
+	/// </summary>
+	public int RosterVersion { get; private set; }
+
 	int UsedSlots( AccountSession session )
 	{
 		return Owned( session ).Count( c => c.Status == CharacterStatus.Active );
@@ -399,11 +404,16 @@ public sealed class CharacterService
 		if ( character.Position is { } saved && saved.Map == currentMap() )
 			spawn = new Transform( saved.ToVector(), Rotation.FromYaw( saved.Yaw ) );
 
-		var pawn = pawns.Spawn( session.Connection, prefab, spawn, p => p.CharacterModel = character.Model );
+		var pawn = pawns.Spawn( session.Connection, prefab, spawn, p =>
+		{
+			p.CharacterModel = character.Model;
+			p.CharacterDescription = character.Description;
+		} );
 		if ( pawn is null )
 			return CharacterResult.Fail( "err.generic" );
 
 		active[session.Connection.Id] = character;
+		RosterVersion++;
 		character.LastPlayedAt = DateTime.UtcNow;
 
 		foreach ( var hook in hooks() )
@@ -424,6 +434,8 @@ public sealed class CharacterService
 	{
 		if ( !active.Remove( session.Connection.Id, out var character ) )
 			return;
+
+		RosterVersion++;
 
 		CapturePosition( session.Connection, character );
 		pawns.Despawn( session.Connection );
@@ -466,6 +478,8 @@ public sealed class CharacterService
 			character.Model = model.ResourcePath;
 			ApplyModel( character );
 		}
+
+		RosterVersion++;
 
 		foreach ( var hook in hooks() )
 		{

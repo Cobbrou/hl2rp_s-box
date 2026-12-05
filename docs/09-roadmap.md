@@ -28,7 +28,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] Menu principal + création de personnage + sélection + suppression (délai de grâce) : `CharacterService`, `CharacterNet`, UI `CharacterMenu`, commande `/charmenu` (aperçu 3D du modèle et écran des règles reportés)
 - [x] Spawn du pawn après sélection ; position sauvegardée à la déconnexion (+ sauvegarde auto toutes les 60 s)
 - [x] Whitelists + commandes `/whitelist`, `/setfaction`, `/setrank` (+ `/setclass`, whitelist d'un compte hors ligne par SteamID)
-- [ ] Reconnaissance (se présenter, affichage nom / description)
+- [x] Reconnaissance (se présenter, affichage nom / description) : `/introduce [nom]`, `RecognitionService` (noms envoyés uniquement à qui les connaît), étiquette `LookAtLabel`, faction `MembersRecognizeEachOther` (PC)
 - [x] Hooks `ICharacterHooks` (`CanCreateCharacter`, `OnCharacterCreated`, `OnCharacterLoaded`, `OnCharacterUnloaded`)
 - [ ] Schema : génération du CID à la création d'un citoyen (dans `data`)
 

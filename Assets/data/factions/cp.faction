@@ -6,6 +6,7 @@
   "IsDefault": false,
   "RequiresWhitelist": true,
   "MaxCharactersPerAccount": 1,
+  "MembersRecognizeEachOther": true,
   "Models": [ "models/citizen_human/human.vmdl" ],
   "Permissions": [],
   "Classes": [

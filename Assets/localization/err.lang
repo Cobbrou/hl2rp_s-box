@@ -175,5 +175,9 @@
   "whitelist.account_not_found": {
     "fr": "Aucun compte connu pour {Name} : le joueur doit s'être connecté au moins une fois.",
     "en": "No known account for {Name}: the player must have joined at least once."
+  },
+  "introduce.no_target": {
+    "fr": "Regardez la personne à qui vous voulez vous présenter (à moins de 3 m).",
+    "en": "Look at the person you want to introduce yourself to (within 3 m)."
   }
 }

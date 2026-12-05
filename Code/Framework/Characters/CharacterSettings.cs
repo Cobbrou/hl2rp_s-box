@@ -25,4 +25,9 @@ public sealed class CharacterSettings
 	/// Seconds between automatic saves of the characters being played.
 	/// </summary>
 	public int AutosaveSeconds { get; set; } = 60;
+
+	/// <summary>
+	/// How close (in world units, about 40 per metre) a player must be to introduce themselves to someone.
+	/// </summary>
+	public float IntroduceRange { get; set; } = 120f;
 }

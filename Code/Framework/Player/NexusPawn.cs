@@ -23,6 +23,23 @@ public sealed class NexusPawn : Component
 	public string CharacterModel { get; set; } = "";
 
 	/// <summary>
+	/// Physical description of the character. Public on purpose: anyone who looks at the body may read it.
+	/// The name is <b>not</b> here: each client only receives the names it knows (<see cref="Characters.RecognitionNet"/>).
+	/// </summary>
+	[Sync( SyncFlags.FromHost )]
+	public string CharacterDescription { get; set; } = "";
+
+	/// <summary>
+	/// Where the eyes are, on every machine (the host and other clients included).
+	/// </summary>
+	public Vector3 EyePosition => GetComponent<PlayerController>() is { } controller ? controller.EyePosition : WorldPosition + Vector3.Up * 64f;
+
+	/// <summary>
+	/// Where the eyes look, as last replicated to this machine.
+	/// </summary>
+	public Rotation EyeRotation => GetComponent<PlayerController>() is { } controller ? controller.EyeAngles.ToRotation() : WorldRotation;
+
+	/// <summary>
 	/// Horizontal look direction, as last replicated to this machine.
 	/// </summary>
 	public float FacingYaw => GetComponent<PlayerController>() is { } controller ? controller.EyeAngles.yaw : WorldRotation.Yaw();

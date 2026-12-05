@@ -1,0 +1,33 @@
+LookAtLabel {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 54%;
+	justify-content: center;
+	pointer-events: none;
+	z-index: 50;
+
+	.label {
+		max-width: 520px;
+		padding: 4px 10px;
+		background-color: rgba( 20, 22, 24, 0.6 );
+		color: #e8e4d8;
+		font-family: Poppins;
+		font-size: 16px;
+		text-align: center;
+		transition: opacity 0.15s ease-out;
+
+		&.known {
+			font-weight: 600;
+		}
+
+		&.stranger {
+			font-style: italic;
+			color: #c9c4b4;
+		}
+
+		&:intro {
+			opacity: 0;
+		}
+	}
+}

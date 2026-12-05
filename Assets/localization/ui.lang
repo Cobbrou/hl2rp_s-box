@@ -50,5 +50,6 @@
   "character.rank_changed": { "fr": "Votre personnage a maintenant le rang {Rank}.", "en": "Your character now has the rank {Rank}." },
   "character.class_changed": { "fr": "Classe de votre personnage : {Class}.", "en": "Your character's class: {Class}." },
   "whitelist.granted": { "fr": "Vous avez maintenant accès à la faction {Faction}.", "en": "You now have access to the {Faction} faction." },
-  "whitelist.revoked": { "fr": "Votre accès à la faction {Faction} a été retiré.", "en": "Your access to the {Faction} faction was revoked." }
+  "whitelist.revoked": { "fr": "Votre accès à la faction {Faction} a été retiré.", "en": "Your access to the {Faction} faction was revoked." },
+  "recognition.introduced": { "fr": "Quelqu'un se présente à vous : {Name}.", "en": "Someone introduces themselves to you: {Name}." }
 }

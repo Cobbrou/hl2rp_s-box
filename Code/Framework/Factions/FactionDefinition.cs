@@ -45,6 +45,11 @@ public sealed class FactionDefinition : GameResource
 	[Property] public int MaxCharactersPerAccount { get; set; }
 
 	/// <summary>
+	/// Members know each other's names without introducing themselves (docs/04-mecaniques.md §1.4), e.g. the PC.
+	/// </summary>
+	[Property] public bool MembersRecognizeEachOther { get; set; }
+
+	/// <summary>
 	/// Models offered at character creation. The chosen one is stored by path in the character.
 	/// </summary>
 	[Property] public List<Model> Models { get; set; } = new();

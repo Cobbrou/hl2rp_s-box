@@ -71,6 +71,15 @@ public static class CharacterValidator
 	}
 
 	/// <summary>
+	/// First <paramref name="maxLength"/> characters of a text on one line, with an ellipsis if it was cut.
+	/// </summary>
+	public static string Excerpt( string text, int maxLength )
+	{
+		var line = text.Replace( '\n', ' ' ).Trim();
+		return line.Length <= maxLength ? line : line[..maxLength].TrimEnd() + "…";
+	}
+
+	/// <summary>
 	/// Key used to compare names for uniqueness: case and accents don't make two names different.
 	/// </summary>
 	public static string NameKey( string name )

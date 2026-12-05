@@ -29,6 +29,12 @@ Chaque section précise si le système appartient au **Framework** (générique)
 - Commande ou interaction « Se présenter » : la cible apprend le nom que l'on donne. Un faux nom est autorisé, et c'est voulu.
 - La reconnaissance est stockée **par personnage** (liste des personnages connus, avec le nom sous lequel ils sont connus).
 - Exceptions configurables : les membres d'une même faction se connaissent (ex. la PC voit les noms d'unités entre collègues).
+- **Implémenté en M1** :
+  - `/introduce [nom]` vise la personne regardée à 3 m au plus. La cible est choisie par l'hôte. Sans argument, on donne son vrai nom.
+  - L'étiquette sous le réticule affiche le nom connu, sinon un extrait de la description.
+  - Option de faction `MembersRecognizeEachOther` (activée pour `hl2.cp`).
+  - Les noms d'unités viendront en M5. En attendant, les collègues voient le nom du personnage.
+  - Plus tard : se présenter à tous à portée de voix (avec le chat, M2).
 
 ---
 

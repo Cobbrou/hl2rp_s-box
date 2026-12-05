@@ -18,7 +18,7 @@ Toute l'UI est en **Razor** (`PanelComponent`). Principes :
 | Inventaire | P0 | Grille, glisser-déposer, infobulle (nom, description, données d'instance utiles), menu contextuel (utiliser, jeter, donner, examiner) ; double panneau pour conteneur ou fouille |
 | Menu d'interaction | P0 | Viser une entité ou un joueur + touche E : roue ou liste d'actions contextuelles (se présenter, donner, menotter, fouiller, montrer son CID…) |
 | Barre de progression | P0 | Action longue (menotter, crocheter, travailler), annulable |
-| Écran « regarder quelqu'un » | P0 | Nom (si reconnu) ou extrait de description, sous le réticule ; touche pour la description complète |
+| Écran « regarder quelqu'un » | P0 | Nom (si reconnu) ou extrait de description, sous le réticule ; touche pour la description complète. **Implémenté en M1** (`LookAtLabel`) : nom en gras si connu, sinon les 64 premiers caractères de la description en italique, jusqu'à 6 m. Reste à faire : touche pour la description complète (avec le menu d'interaction, M3) |
 | Scoreboard | P0 | Liste des joueurs **par nom OOC Steam** et ping. **Pas de faction ni de nom RP** pour éviter le métagaming (configurable) |
 | Notifications | P0 | Toasts (succès, erreur, info). **Implémenté en M1** : `NotificationToasts` (en haut à droite, 6 s, 5 au plus) ; style erreur si la clé commence par `err.` ; un argument qui est lui-même une clé (`#faction.…`) est traduit chez le client |
 | Panneau vendeur | P0 | Liste achat / vente, prix, stock |

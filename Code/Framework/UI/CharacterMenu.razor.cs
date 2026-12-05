@@ -189,12 +189,7 @@ public sealed partial class CharacterMenu
 		return dot > 0 ? name[..dot] : name;
 	}
 
-	static string Excerpt( string text )
-	{
-		const int max = 140;
-		var line = text.Replace( '\n', ' ' );
-		return line.Length <= max ? line : line[..max].TrimEnd() + "…";
-	}
+	static string Excerpt( string text ) => CharacterValidator.Excerpt( text, 140 );
 
 	static string Local( DateTime? utc )
 	{

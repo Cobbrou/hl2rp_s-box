@@ -64,6 +64,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public CommandRegistry? Commands { get; private set; }
 	public PawnService? Pawns { get; private set; }
 	public CharacterService? Characters { get; private set; }
+	public RecognitionService? Recognition { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
@@ -72,6 +73,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	{
 		// Every machine holds its own copy of its character menu.
 		GameObject.GetOrAddComponent<CharacterClient>();
+		GameObject.GetOrAddComponent<RecognitionClient>();
 		NexusUi.EnsureCreated( Scene );
 	}
 
@@ -120,6 +122,25 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		{
 			sinceAutosave = 0;
 			_ = Characters.SaveActive();
+		}
+
+		SendKnownNames();
+	}
+
+	/// <summary>
+	/// Push known names to the players whose list changed (targeted, see RecognitionNet).
+	/// </summary>
+	void SendKnownNames()
+	{
+		if ( Recognition is null || Accounts is null )
+			return;
+
+		var online = Accounts.Sessions.Select( s => s.Connection ).ToList();
+		foreach ( var (connectionId, names) in Recognition.TakePending( online.Select( c => c.Id ) ) )
+		{
+			var connection = online.FirstOrDefault( c => c.Id == connectionId );
+			if ( connection is not null && connection.IsActive )
+				RecognitionNet.Send( connection, names );
 		}
 	}
 
@@ -183,7 +204,8 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		Commands = new CommandRegistry( Accounts, Logger );
 		AdminCommands.Register( Commands, Pawns );
 		Commands.CharacterName = session => Characters.GetActive( session.Connection )?.Name;
-		CharacterCommands.Register( Commands, Characters );
+		Recognition = new RecognitionService( Characters, Factions, Logger );
+		CharacterCommands.Register( Commands, Characters, Recognition, Pawns );
 		CharacterAdminCommands.Register( Commands, Accounts, Characters, Factions );
 
 		IsReady = true;

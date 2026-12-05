@@ -67,5 +67,13 @@
   "setclass.done": {
     "fr": "Classe de {Name} : {Class}.",
     "en": "{Name}'s class: {Class}."
+  },
+  "introduce.help": {
+    "fr": "Se présenter à la personne regardée. Sans nom, vous donnez le vôtre ; un faux nom est permis.",
+    "en": "Introduce yourself to the person you are looking at. Without a name you give yours; a false name is allowed."
+  },
+  "introduce.done": {
+    "fr": "Vous vous êtes présenté sous le nom de {Name} à : {Target}",
+    "en": "You introduced yourself as {Name} to: {Target}"
   }
 }
