@@ -92,6 +92,8 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public SalaryService? Salaries { get; private set; }
 	public DoorService? Doors { get; private set; }
 	public DeathService? Deaths { get; private set; }
+	public DamageService? Damage { get; private set; }
+	public WeaponService? Weapons { get; private set; }
 	public StartingKitService? StartingKits { get; private set; }
 	public MovementMonitor? Movement { get; private set; }
 
@@ -448,6 +450,8 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		Deaths = new DeathService( Logger, Config.Death, Pawns, Inventory, WorldItems, Items!, CombatHooks,
 			ctx => FindSpawn( ctx.Character?.Faction ), () => RealTime.Now );
 		Characters.ReviveHealth = Math.Clamp( Config.Death.RespawnHealth, 1f, 100f );
+		Damage = new DamageService( Logger, CombatHooks, () => Deaths );
+		Weapons = new WeaponService( Scene, Pawns, Inventory, Items!, Damage, Logger, CombatHooks, () => RealTime.Now );
 
 		var mapId = Scene.Source?.ResourcePath ?? Scene.Name;
 		WorldState = new WorldStateService( Persistence, Logger, mapId );
@@ -746,6 +750,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		Logger?.Write( "connection.disconnected", $"{channel.Name} ({channel.SteamId}) disconnected", LogActor.FromConnection( channel ) );
 		RateLimiter?.Forget( channel.Id );
 		Movement?.Forget( channel.Id );
+		Weapons?.Forget( channel.Id );
 		Chat?.Forget( channel.Id );
 		Interaction?.Forget( channel );
 		VendorService?.Forget( channel );

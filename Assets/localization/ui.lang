@@ -199,6 +199,8 @@
   "rules.key.inventory": { "fr": "Inventaire", "en": "Inventory" },
   "rules.key.interact": { "fr": "Interagir / Examiner", "en": "Interact / Examine" },
   "rules.key.weapon": { "fr": "Maintenir : lever / baisser l'arme", "en": "Hold: raise / lower weapon" },
+  "rules.key.reload": { "fr": "Recharger l'arme", "en": "Reload weapon" },
+  "rules.key.shove": { "fr": "Arme de mêlée levée : repousser", "en": "Melee weapon raised: shove" },
   "rules.key.scoreboard": { "fr": "Liste des joueurs (OOC)", "en": "Player list (OOC)" },
   "rules.key.voice": { "fr": "Voix de proximité", "en": "Proximity voice" },
   "rules.key.wallet": { "fr": "Maintenir : afficher les jetons", "en": "Hold: show token balance" },

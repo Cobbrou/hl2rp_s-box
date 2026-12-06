@@ -231,6 +231,7 @@ Objectif : l'économie doit rester **pauvre**. Un citoyen moyen ne doit jamais s
 ## 8. Santé, combat et armes — Framework — P0 / P1
 
 - **Armes baissées par défaut** (P0, mécanique clé de Helix) : un joueur doit *lever* son arme (touche dédiée, délai court) pour tirer. Une arme levée est visible et menaçante, ce qui crée du RP plutôt que du deathmatch.
+- **Armes** (P0, implémenté en M5.5 pour la matraque et l'USP) : chaque arme est un item dont les paramètres fixent cadence, portée, dispersion, chargeur et sons. `R` recharge en consommant un chargeur compatible de l'inventaire. Le clic droit de la matraque levée **repousse** sans blesser (contrôle de foule, file d'attente). La matraque reste non létale : ses coups mènent à l'inconscience. Tout est vérifié par l'hôte ; le client ne fait qu'anticiper l'animation et le son.
 - **Points de vie** standards (P0), **blessures localisées** (P2 : une jambe touchée fait boiter, un bras touché fait trembler la visée).
 - **Saignement** (P1) : il s'arrête avec un bandage. L'**inconscience** (P1) précède la mort sous un seuil de PV, ce qui permet secours et arrestations.
 - **Soins** (P0) : items consommables (kit de soin, fiole) ; l'UTC Médical et la PC HELIX ont des soins plus efficaces.

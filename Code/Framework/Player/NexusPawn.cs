@@ -4,7 +4,6 @@ using System;
 using System.Threading.Tasks;
 using Nexus.Characters;
 using Nexus.Interaction;
-using Nexus.UI;
 
 namespace Nexus.Player;
 
@@ -85,11 +84,8 @@ public sealed class NexusPawn : Component, IInteractable
 	/// </summary>
 	public bool IsIncapacitated => IsRestrained || IsUnconscious || IsDead;
 
-	const float RaiseHoldSeconds = 0.35f;
 	const float EscortFollowDistance = 68f;
 	const float EscortFollowSpeed = 135f;
-	float raiseHoldTimer;
-	bool raiseToggledThisHold;
 	float defaultWalkSpeed = 110f;
 	float defaultRunSpeed = 240f;
 	float defaultJumpSpeed = 300f;
@@ -140,7 +136,6 @@ public sealed class NexusPawn : Component, IInteractable
 			return;
 
 		ApplyMovementConstraints();
-		UpdateWeaponInput();
 	}
 
 	void ApplyBodyPose()
@@ -245,50 +240,18 @@ public sealed class NexusPawn : Component, IInteractable
 		};
 	}
 
-	void UpdateWeaponInput()
-	{
-		if ( IsObserver || IsIncapacitated || Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen || InteractionMenu.IsAnyOpen || VendorPanel.IsAnyOpen )
-		{
-			raiseHoldTimer = 0f;
-			raiseToggledThisHold = false;
-			return;
-		}
-
-		// Hold B for a short delay to raise or lower the equipped weapon (docs/07-ui-ux.md §3).
-		if ( Input.Down( "ToggleRaise" ) )
-		{
-			if ( !raiseToggledThisHold )
-			{
-				raiseHoldTimer += Time.Delta;
-				if ( raiseHoldTimer >= RaiseHoldSeconds )
-				{
-					raiseToggledThisHold = true;
-					WeaponNet.RequestToggleRaise();
-				}
-			}
-		}
-		else
-		{
-			raiseHoldTimer = 0f;
-			raiseToggledThisHold = false;
-		}
-
-		// Firing is only allowed when a weapon is equipped AND raised.
-		if ( !string.IsNullOrEmpty( EquippedWeaponId ) && IsWeaponRaised && Input.Pressed( "Attack1" ) )
-		{
-			WeaponNet.RequestFire();
-		}
-	}
-
 	/// <summary>
-	/// Trigger the attack animation on every machine when the host validates a shot/swing.
+	/// Push the pawn (shove). Runs on the owner, who simulates movement; only the host may call it.
 	/// </summary>
-	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Reliable )]
-	public void PlayAttackAnimation()
+	[Rpc.Owner( NetFlags.HostOnly | NetFlags.Reliable )]
+	public void ApplyPush( Vector3 velocity )
 	{
-		var renderer = GetComponent<PlayerController>()?.Renderer;
-		if ( renderer.IsValid() )
-			renderer.Animation.Parameters.TryTrigger( "b_attack" );
+		if ( IsObserver || IsDead || GetComponent<PlayerController>() is not { } controller || !controller.Body.IsValid() )
+			return;
+
+		// Leave the ground for a moment, or friction eats the push at once.
+		controller.PreventGrounding( 0.2f );
+		controller.Body.Velocity += velocity;
 	}
 
 	void OnCharacterModelChanged( string oldValue, string newValue )

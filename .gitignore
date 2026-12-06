@@ -17,6 +17,9 @@ code/Properties/*
 *.*_c
 *.*_d
 !*.shader_c
+# View model animations copied from the Sandbox addon ship compiled only (no sources to rebuild them from)
+!Assets/weapons/**/*.anim_c
+!Assets/weapons/**/*.skel_c
 *.los
 *.vpk
 

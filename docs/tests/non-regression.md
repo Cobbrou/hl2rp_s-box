@@ -38,6 +38,10 @@ Reporter le résultat (date, version, ✅ / ❌ + remarque) dans le tableau en b
 - [ ] Un sac contenant un item est jeté par B, ramassé par C : le contenu suit
 - [ ] Le casier du monde garde ses items après redémarrage
 - [ ] Arme levée / baissée visible par les autres
+- [ ] Arme équipée : A voit le pistolet dans la main de B (3ᵉ personne), B voit son viewmodel avec les bras, sans le modèle du monde
+- [ ] B tire à l'USP : A entend le tir et voit l'impact ; munitions décomptées dans le HUD de B ; un tir sur A retire des PV (log `combat.damage`)
+- [ ] B appuie sur `R` : un chargeur disparaît de l'inventaire (log `item.consume`), le HUD repasse à 18, le tir est bloqué pendant le rechargement ; sans chargeur, message « aucun chargeur compatible »
+- [ ] C (PC) frappe B à la matraque : B tombe inconscient après le nombre de coups configuré, sans mourir ; clic droit : B est repoussé (log `combat.shove`)
 - [ ] Barre de progression annulée par `Échap` ou en s'éloignant
 
 ## M4 — Ville et économie

@@ -304,6 +304,10 @@
     "fr": "Plus de munitions dans cette arme.",
     "en": "Out of ammunition."
   },
+  "weapon.no_reserve": {
+    "fr": "Vous n'avez aucun chargeur compatible.",
+    "en": "You have no matching magazine."
+  },
   "interaction.too_far": {
     "fr": "Vous êtes trop loin pour interagir.",
     "en": "You are too far away to interact."
