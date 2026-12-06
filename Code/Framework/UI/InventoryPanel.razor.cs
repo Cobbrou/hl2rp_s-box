@@ -77,7 +77,7 @@ public sealed partial class InventoryPanel
 				Open();
 		}
 
-		if ( !Chatbox.IsAnyOpen && Input.Pressed( ToggleAction ) )
+		if ( !Chatbox.IsAnyOpen && !VendorPanel.IsAnyOpen && Input.Pressed( ToggleAction ) )
 		{
 			if ( IsOpen )
 				Close();

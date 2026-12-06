@@ -1,0 +1,230 @@
+$bg: rgba( 14, 15, 16, 0.95 );
+$row: rgba( 30, 32, 34, 0.92 );
+$row-hover: rgba( 42, 45, 48, 0.96 );
+$border: rgba( 158, 153, 133, 0.28 );
+$text: #e8e4d8;
+$muted: #9e9985;
+$accent: #c8b98a;
+$danger: #c0503a;
+
+VendorPanel {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	justify-content: center;
+	align-items: center;
+	font-family: Poppins;
+	color: $text;
+	z-index: 58;
+
+	&.hidden {
+		display: none;
+	}
+
+	&.closed {
+		pointer-events: none;
+	}
+
+	&.open {
+		pointer-events: all;
+		background-color: rgba( 0, 0, 0, 0.5 );
+	}
+
+	.vendor-card {
+		width: 680px;
+		max-height: 760px;
+		flex-direction: column;
+		gap: 14px;
+		padding: 20px 24px;
+		background-color: $bg;
+		border: 1px solid $border;
+	}
+
+	.header {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: 16px;
+
+		.title-block {
+			flex-direction: column;
+			gap: 4px;
+
+			.title {
+				font-size: 20px;
+				font-weight: 700;
+				color: $accent;
+			}
+
+			.subtitle {
+				font-size: 13px;
+				color: $muted;
+			}
+		}
+
+		.header-right {
+			flex-direction: row;
+			align-items: center;
+			gap: 10px;
+
+			.wallet-pill {
+				font-size: 13px;
+				font-weight: 700;
+				color: $accent;
+				background-color: rgba( 200, 185, 138, 0.14 );
+				border: 1px solid rgba( 200, 185, 138, 0.35 );
+				padding: 4px 10px;
+			}
+
+			.close-btn {
+				width: 28px;
+				height: 28px;
+				justify-content: center;
+				align-items: center;
+				background-color: $row;
+				color: $text;
+				font-size: 18px;
+				cursor: pointer;
+
+				&:hover {
+					background-color: $danger;
+				}
+			}
+		}
+	}
+
+	.tabs {
+		flex-direction: row;
+		gap: 8px;
+		border-bottom: 1px solid rgba( 255, 255, 255, 0.08 );
+		padding-bottom: 8px;
+
+		.tab {
+			padding: 6px 16px;
+			font-size: 13px;
+			font-weight: 600;
+			color: $muted;
+			background-color: $row;
+			cursor: pointer;
+
+			&:hover {
+				color: $text;
+			}
+
+			&.active {
+				color: #141516;
+				background-color: $accent;
+			}
+		}
+	}
+
+	.list {
+		flex-direction: column;
+		gap: 8px;
+		overflow-y: scroll;
+		max-height: 480px;
+	}
+
+	.empty {
+		font-size: 13px;
+		color: $muted;
+		padding: 20px 0;
+		text-align: center;
+	}
+
+	.row {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+		gap: 14px;
+		padding: 12px 14px;
+		background-color: $row;
+		border: 1px solid rgba( 255, 255, 255, 0.06 );
+
+		&:hover {
+			background-color: $row-hover;
+		}
+
+		&.disabled {
+			opacity: 0.55;
+		}
+
+		.row-info {
+			flex-direction: column;
+			gap: 3px;
+			flex-grow: 1;
+
+			.row-name {
+				font-size: 14px;
+				font-weight: 600;
+				color: $text;
+			}
+
+			.row-desc {
+				font-size: 12px;
+				color: $muted;
+				white-space: normal;
+			}
+		}
+
+		.row-meta {
+			flex-direction: row;
+			align-items: center;
+			gap: 12px;
+			flex-shrink: 0;
+
+			.stock {
+				font-size: 12px;
+				color: $muted;
+			}
+
+			.price {
+				font-size: 13px;
+				font-weight: 700;
+				color: $accent;
+				min-width: 72px;
+				text-align: right;
+			}
+
+			.action-btn {
+				padding: 6px 14px;
+				font-size: 12px;
+				font-weight: 700;
+				color: #141516;
+				background-color: $accent;
+				cursor: pointer;
+
+				&:hover {
+					background-color: #dcd0a8;
+				}
+
+				&.sell {
+					background-color: #7b9674;
+					color: #101410;
+
+					&:hover {
+						background-color: #93b08b;
+					}
+				}
+
+				&.off {
+					background-color: rgba( 120, 120, 120, 0.35 );
+					color: $muted;
+					pointer-events: none;
+				}
+			}
+		}
+	}
+
+	.footer {
+		border-top: 1px solid rgba( 255, 255, 255, 0.08 );
+		padding-top: 8px;
+
+		.hint {
+			font-size: 12px;
+			color: $muted;
+		}
+	}
+}

@@ -343,5 +343,45 @@
   "hl2.ration.cooldown": {
     "fr": "Ration déjà distribuée. Prochaine ration disponible dans {Remaining}.",
     "en": "Ration already claimed. Next ration available in {Remaining}."
+  },
+  "vendor.not_found": {
+    "fr": "Ce vendeur n'est pas disponible.",
+    "en": "This vendor is not available."
+  },
+  "vendor.not_open": {
+    "fr": "Vous n'êtes plus en train de commercer avec ce vendeur.",
+    "en": "You are no longer trading with this vendor."
+  },
+  "vendor.too_far": {
+    "fr": "Vous êtes trop loin du vendeur.",
+    "en": "You are too far from the vendor."
+  },
+  "vendor.faction_denied": {
+    "fr": "Ce vendeur ne sert pas votre faction.",
+    "en": "This vendor does not serve your faction."
+  },
+  "vendor.permission_denied": {
+    "fr": "Vous n'avez pas l'autorisation d'utiliser ce vendeur.",
+    "en": "You are not authorized to use this vendor."
+  },
+  "vendor.not_sold": {
+    "fr": "Cet objet n'est pas en vente ici.",
+    "en": "This item is not sold here."
+  },
+  "vendor.not_bought": {
+    "fr": "Ce vendeur ne rachète pas cet objet.",
+    "en": "This vendor does not buy that item."
+  },
+  "vendor.out_of_stock": {
+    "fr": "Rupture de stock pour cet article.",
+    "en": "This item is out of stock."
+  },
+  "hl2.vendor.anticitizen": {
+    "fr": "Transaction refusée : statut Anticitoyen détecté.",
+    "en": "Transaction refused: Anticitizen status detected."
+  },
+  "hl2.vendor.status_required": {
+    "fr": "Votre statut civique ne permet pas d'accéder à ce comptoir.",
+    "en": "Your civic status does not allow access to this counter."
   }
 }

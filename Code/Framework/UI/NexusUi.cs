@@ -23,6 +23,7 @@ public static class NexusUi
 		go.AddComponent<NotificationFeed>();
 		go.AddComponent<CharacterMenu>();
 		go.AddComponent<InventoryPanel>();
+		go.AddComponent<VendorPanel>();
 		go.AddComponent<LookAtLabel>();
 		go.AddComponent<InteractionMenu>();
 		go.AddComponent<ActionProgressBar>();

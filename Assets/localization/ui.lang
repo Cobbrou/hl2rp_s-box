@@ -110,5 +110,18 @@
   "economy.received": { "fr": "Vous recevez {Amount} jetons.", "en": "You receive {Amount} tokens." },
   "economy.withdrew": { "fr": "Vous sortez {Amount} jetons de votre porte-monnaie.", "en": "You withdraw {Amount} tokens from your wallet." },
   "economy.deposited": { "fr": "Vous rangez {Amount} jetons dans votre porte-monnaie.", "en": "You put {Amount} tokens into your wallet." },
-  "economy.balance_updated": { "fr": "Votre solde est désormais de {Balance} jetons.", "en": "Your balance is now {Balance} tokens." }
+  "economy.balance_updated": { "fr": "Votre solde est désormais de {Balance} jetons.", "en": "Your balance is now {Balance} tokens." },
+  "interact.trade": { "fr": "Commercer", "en": "Trade" },
+  "vendor.default_title": { "fr": "Vendeur", "en": "Vendor" },
+  "vendor.tab_buy": { "fr": "Acheter", "en": "Buy" },
+  "vendor.tab_sell": { "fr": "Vendre", "en": "Sell" },
+  "vendor.buy": { "fr": "Acheter", "en": "Buy" },
+  "vendor.sell": { "fr": "Vendre", "en": "Sell" },
+  "vendor.empty_buy": { "fr": "Aucun article en vente pour le moment.", "en": "No items for sale right now." },
+  "vendor.empty_sell": { "fr": "Vous ne portez aucun objet racheté par ce vendeur.", "en": "You carry nothing this vendor buys." },
+  "vendor.stock_unlimited": { "fr": "Stock illimité", "en": "Unlimited stock" },
+  "vendor.stock_count": { "fr": "Stock : {Stock} / {Max}", "en": "Stock: {Stock} / {Max}" },
+  "vendor.bought": { "fr": "Acheté {Qty} × {Item} pour {Price} jetons.", "en": "Bought {Qty} × {Item} for {Price} tokens." },
+  "vendor.sold": { "fr": "Vendu {Item} pour {Price} jetons.", "en": "Sold {Item} for {Price} tokens." },
+  "vendor.hint": { "fr": "Échap ou clic à l'extérieur pour fermer", "en": "Esc or click outside to close" }
 }

@@ -1,0 +1,105 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Nexus.Economy;
+@namespace Nexus.UI
+@inherits PanelComponent
+
+<root class="@(IsOpen ? "open" : "closed") @(Visible ? "" : "hidden")" onclick=@Close>
+	@if ( IsOpen && Vendor != null )
+	{
+		<div class="vendor-card" onclick=@StopPropagation>
+			<div class="header">
+				<div class="title-block">
+					<label class="title">@TranslateToken( Vendor.TitleKey )</label>
+					@if ( !string.IsNullOrEmpty( Vendor.DescriptionKey ) )
+					{
+						<label class="subtitle">@TranslateToken( Vendor.DescriptionKey )</label>
+					}
+				</div>
+
+				<div class="header-right">
+					<label class="wallet-pill">@WalletBalanceLabel</label>
+					<div class="close-btn" onclick=@Close>
+						<label>×</label>
+					</div>
+				</div>
+			</div>
+
+			<div class="tabs">
+				<div class="tab @(ActiveTab == 0 ? "active" : "")" onclick=@(() => ActiveTab = 0)>
+					<label>#ui.vendor.tab_buy</label>
+				</div>
+				<div class="tab @(ActiveTab == 1 ? "active" : "")" onclick=@(() => ActiveTab = 1)>
+					<label>#ui.vendor.tab_sell</label>
+				</div>
+			</div>
+
+			<div class="list">
+				@if ( ActiveTab == 0 )
+				{
+					@if ( BuyOffers.Count == 0 )
+					{
+						<label class="empty">#ui.vendor.empty_buy</label>
+					}
+					else
+					{
+						@foreach ( var offer in BuyOffers )
+						{
+							var captured = offer;
+							var canAfford = WalletBalance >= captured.BuyPrice;
+							var inStock = captured.MaxStock < 0 || captured.Stock > 0;
+							var enabled = canAfford && inStock;
+
+							<div class="row @(enabled ? "" : "disabled")">
+								<div class="row-info">
+									<label class="row-name">@GetItemName( captured.ItemId )</label>
+									<label class="row-desc">@GetItemDescription( captured.ItemId )</label>
+								</div>
+
+								<div class="row-meta">
+									<label class="stock">@GetStockLabel( captured )</label>
+									<label class="price">@FormatPrice( captured.BuyPrice )</label>
+									<div class="action-btn @(enabled ? "" : "off")" onclick=@(() => Buy( captured.ItemId ))>
+										<label>#ui.vendor.buy</label>
+									</div>
+								</div>
+							</div>
+						}
+					}
+				}
+				else
+				{
+					@if ( Vendor.Sellables.Count == 0 )
+					{
+						<label class="empty">#ui.vendor.empty_sell</label>
+					}
+					else
+					{
+						@foreach ( var item in Vendor.Sellables )
+						{
+							var captured = item;
+							<div class="row">
+								<div class="row-info">
+									<label class="row-name">@GetItemName( captured.ItemId )@(captured.Quantity > 1 ? $" ×{captured.Quantity}" : "")</label>
+									<label class="row-desc">@GetItemDescription( captured.ItemId )</label>
+								</div>
+
+								<div class="row-meta">
+									<label class="price">@FormatPrice( captured.UnitSellPrice )</label>
+									<div class="action-btn sell" onclick=@(() => Sell( captured.InstanceId ))>
+										<label>#ui.vendor.sell</label>
+									</div>
+								</div>
+							</div>
+						}
+					}
+				}
+			</div>
+
+			<div class="footer">
+				<label class="hint">#ui.vendor.hint</label>
+			</div>
+		</div>
+	}
+</root>

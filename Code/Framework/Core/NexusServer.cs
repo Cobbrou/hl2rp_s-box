@@ -64,6 +64,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	/// </summary>
 	public ItemBehaviorRegistry? ItemBehaviors { get; private set; }
 	public ItemRegistry? Items { get; private set; }
+	public VendorRegistry? Vendors { get; private set; }
 
 	public ServerConfig? Config { get; private set; }
 	public IPersistenceProvider? Persistence { get; private set; }
@@ -80,9 +81,11 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public ChatService? Chat { get; private set; }
 	public InventoryService? Inventory { get; private set; }
 	public WorldItemService? WorldItems { get; private set; }
+	public WorldStateService? WorldState { get; private set; }
 	public WorldContainerService? WorldContainers { get; private set; }
 	public InteractionService? Interaction { get; private set; }
 	public WalletService? Wallet { get; private set; }
+	public VendorService? VendorService { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
@@ -97,6 +100,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		GameObject.GetOrAddComponent<InventoryClient>();
 		GameObject.GetOrAddComponent<InteractionClient>();
 		GameObject.GetOrAddComponent<WalletClient>();
+		GameObject.GetOrAddComponent<VendorClient>();
 		NexusUi.EnsureCreated( Scene );
 	}
 
@@ -104,6 +108,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	{
 		Factions = FactionRegistry.Load();
 		LoadItems();
+		Vendors = VendorRegistry.Load();
 
 		// The scene waits for this, so bans are loaded before anyone can connect.
 		if ( !Networking.IsHost )
@@ -147,6 +152,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		// Providers write synchronously for now, so this completes before the scene is gone.
 		_ = Inventory?.SaveDirty();
+		_ = WorldState?.SaveIfDirty();
 		_ = Characters?.SaveActive();
 		_ = Accounts.SaveAll();
 		Logger?.Write( "server.stop", "Nexus server stopped" );
@@ -168,6 +174,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			sinceAutosave = 0;
 			_ = Characters.SaveActive();
 			_ = Inventory?.SaveDirty();
+			_ = WorldState?.SaveIfDirty();
 		}
 
 		if ( sinceWorldCleanup > 10f )
@@ -177,6 +184,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		}
 
 		Inventory?.ValidateOpenContainers( Resolve );
+		VendorService?.Tick( Resolve );
 		Interaction?.Tick();
 		SendKnownNames();
 	}
@@ -216,6 +224,13 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	{
 		var all = new List<IInteractionHooks>();
 		Scene.RunEvent<IInteractionHooks>( all.Add );
+		return all;
+	}
+
+	public IEnumerable<IVendorHooks> VendorHooks()
+	{
+		var all = new List<IVendorHooks>();
+		Scene.RunEvent<IVendorHooks>( all.Add );
 		return all;
 	}
 
@@ -259,10 +274,13 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		if ( ItemBehaviors is null || Items is null )
 			LoadItems();
+		Vendors ??= VendorRegistry.Load();
 
 		foreach ( var problem in ItemBehaviors!.Problems )
 			Logger.Write( "content.invalid", problem );
 		foreach ( var problem in Items!.Problems )
+			Logger.Write( "content.invalid", problem );
+		foreach ( var problem in Vendors.Problems )
 			Logger.Write( "content.invalid", problem );
 
 		try
@@ -349,7 +367,10 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		};
 
 		var mapId = Scene.Source?.ResourcePath ?? Scene.Name;
-		WorldContainers = new WorldContainerService( Scene, Persistence, Logger, Inventory, Pawns, mapId );
+		WorldState = new WorldStateService( Persistence, Logger, mapId );
+		await WorldState.Load();
+
+		WorldContainers = new WorldContainerService( Scene, WorldState, Logger, Inventory, Pawns );
 		Inventory.ValidateExternalAccess = WorldContainers.ValidateAccess;
 		try
 		{
@@ -367,6 +388,18 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			( session, node ) => permissions.Has( session, characters.GetActive( session.Connection ), node ),
 			Notify, WalletNet.SendBalance, () => RealTime.Now );
 
+		VendorService = new VendorService(
+			Scene, WorldState, Logger, Vendors!, Items!, Accounts, Characters, Inventory, Wallet, Pawns,
+			VendorHooks, () => RealTime.Now, VendorNet.SendSnapshot, VendorNet.SendClose );
+		try
+		{
+			await VendorService.Load();
+		}
+		catch ( Exception e )
+		{
+			Logger.Write( "world.load_failed", $"Could not load world vendors: {e.Message}" );
+		}
+
 		Characters.OnLoadedAsync = async ( session, character ) =>
 		{
 			var ctx = Resolve( session.Connection );
@@ -379,6 +412,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		Characters.OnUnloadedAsync = async ( session, character ) =>
 		{
 			Interaction?.Forget( session.Connection );
+			VendorService?.Close( session.Connection, sendRpc: session.Connection.IsActive );
 			Wallet.DetachPlayer( session.Connection );
 			await Inventory.DetachPlayer( session.Connection, character );
 		};
@@ -506,6 +540,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		RateLimiter?.Forget( channel.Id );
 		Chat?.Forget( channel.Id );
 		Interaction?.Forget( channel );
+		VendorService?.Forget( channel );
 		_ = ClosePlayer( channel );
 	}
 

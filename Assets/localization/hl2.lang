@@ -20,5 +20,7 @@
   "ration.open": { "fr": "Ouvrir la ration", "en": "Open ration" },
   "ration.opened": { "fr": "Vous ouvrez votre paquet de ration.", "en": "You open your ration package." },
   "ration.tip_tier": { "fr": "Statut", "en": "Status" },
-  "ration.tip_tokens": { "fr": "Jetons inclus", "en": "Tokens included" }
+  "ration.tip_tokens": { "fr": "Jetons inclus", "en": "Tokens included" },
+  "vendor.city.name": { "fr": "Distributeur civil de l'Union", "en": "Union Civil Vending Terminal" },
+  "vendor.city.desc": { "fr": "Fournitures de base autorisées pour les citoyens de la Cité.", "en": "Authorized basic supplies for City citizens." }
 }

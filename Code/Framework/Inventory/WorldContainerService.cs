@@ -14,38 +14,34 @@ namespace Nexus.Inventory;
 public sealed class WorldContainerService
 {
 	readonly Scene scene;
-	readonly IPersistenceProvider persistence;
+	readonly WorldStateService worldState;
 	readonly NexusLogger logger;
 	readonly InventoryService inventory;
 	readonly PawnService pawns;
-	readonly string mapId;
 
 	readonly Dictionary<Guid, WorldContainer> byInventoryId = new();
 	readonly Dictionary<string, WorldContainer> byContainerId = new( StringComparer.OrdinalIgnoreCase );
-	WorldStateRecord state = new();
 
 	public WorldContainerService(
 		Scene scene,
-		IPersistenceProvider persistence,
+		WorldStateService worldState,
 		NexusLogger logger,
 		InventoryService inventory,
-		PawnService pawns,
-		string mapId )
+		PawnService pawns )
 	{
 		this.scene = scene;
-		this.persistence = persistence;
+		this.worldState = worldState;
 		this.logger = logger;
 		this.inventory = inventory;
 		this.pawns = pawns;
-		this.mapId = mapId;
 	}
 
 	/// <summary>
-	/// Load the map's <see cref="WorldStateRecord"/> and attach every <see cref="WorldContainer"/> in the scene.
+	/// Attach every <see cref="WorldContainer"/> in the scene to its persisted inventory in <see cref="WorldStateService"/>.
 	/// </summary>
 	public async Task Load()
 	{
-		state = await persistence.LoadWorldState( mapId ) ?? new WorldStateRecord { Map = mapId };
+		var state = worldState.State;
 		var stateDirty = false;
 
 		foreach ( var container in scene.GetAll<WorldContainer>() )
@@ -94,7 +90,7 @@ public sealed class WorldContainerService
 
 		if ( stateDirty )
 		{
-			await persistence.SaveWorldState( state );
+			await worldState.SaveNow();
 			await inventory.SaveDirty();
 		}
 	}

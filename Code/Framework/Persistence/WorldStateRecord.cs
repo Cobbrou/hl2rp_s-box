@@ -13,5 +13,6 @@ public sealed class WorldStateRecord
 	public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 	public string Map { get; set; } = "";
 	public List<WorldContainerState> Containers { get; set; } = new();
+	public List<WorldVendorState> Vendors { get; set; } = new();
 	public Dictionary<string, string> Data { get; set; } = new();
 }

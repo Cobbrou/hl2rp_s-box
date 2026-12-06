@@ -69,7 +69,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] Porte-monnaie (jetons) + logs `money.*`
 - [x] Item CID (P0) + action « Montrer son CID »
 - [x] Distributeur de rations (CID, cooldown, contenu selon le statut)
-- [ ] Vendeurs (PNJ ou terminal) avec stock et restrictions
+- [x] Vendeurs (PNJ ou terminal) avec stock et restrictions
 - [ ] Salaires de faction
 - [ ] Portes : publiques, de faction, attribuées ; clés
 - [ ] *(P1)* Travail, commerce UTC, licences, loyers

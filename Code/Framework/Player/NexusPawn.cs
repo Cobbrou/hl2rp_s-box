@@ -119,7 +119,7 @@ public sealed class NexusPawn : Component, IInteractable
 
 	void UpdateWeaponInput()
 	{
-		if ( IsObserver || Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen || InteractionMenu.IsAnyOpen )
+		if ( IsObserver || Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen || InteractionMenu.IsAnyOpen || VendorPanel.IsAnyOpen )
 		{
 			raiseHoldTimer = 0f;
 			raiseToggledThisHold = false;

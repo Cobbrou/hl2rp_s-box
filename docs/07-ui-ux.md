@@ -21,7 +21,7 @@ Toute l'UI est en **Razor** (`PanelComponent`). Principes :
 | Écran « regarder quelqu'un » | P0 | Nom (si reconnu) ou extrait de description, sous le réticule ; touche pour la description complète. **Implémenté en M1/M3** (`LookAtLabel`) : nom en gras si connu, sinon les 64 premiers caractères de la description en italique jusqu'à 6 m, plus nom et invite `[E]` pour les objets au sol, conteneurs et joueurs à portée (description complète via `E` → Examiner) |
 | Scoreboard | P0 | Liste des joueurs **par nom OOC Steam** et ping. **Pas de faction ni de nom RP** pour éviter le métagaming (configurable) |
 | Notifications | P0 | Toasts (succès, erreur, info). **Implémenté en M1** : `NotificationToasts` (en haut à droite, 6 s, 5 au plus) ; style erreur si la clé commence par `err.` ; un argument qui est lui-même une clé (`#faction.…`) est traduit chez le client |
-| Panneau vendeur | P0 | Liste achat / vente, prix, stock |
+| Panneau vendeur | P0 | Liste achat / vente, prix, stock. **Implémenté en M4** (`VendorPanel`) : onglets Acheter / Vendre, solde en jetons, stock temps réel, bouton désactivé si fonds insuffisants ou rupture ; fermé automatiquement si le joueur s'éloigne |
 | HUD PC (visière) | P1 | Teinte, overlay de lignes, nom d'unité, niveau d'alerte, liste des unités actives avec état du biosignal, flux de `/request` et alertes, points de navigation |
 | Terminal Combine | P1 | Recherche par CID ; affichage du datafile, ajout d'entrée, modification des PL (selon le rang), gestion des BOL, niveau d'alerte |
 | Terminal citoyen | P1 | Consultation de son propre statut, `/request` |

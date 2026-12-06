@@ -59,7 +59,7 @@ public sealed partial class InteractionMenu
 		}
 
 		// Don't trigger E while typing in chat, browsing inventory, or running a timed action.
-		if ( Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen || Client?.Progress is { Active: true } )
+		if ( Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen || VendorPanel.IsAnyOpen || Client?.Progress is { Active: true } )
 			return;
 
 		if ( Input.Pressed( "Use" ) )

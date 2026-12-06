@@ -1,0 +1,50 @@
+{
+    "Id": "hl2.city_vendor",
+    "DisplayName": "#hl2.vendor.city.name",
+    "Description": "#hl2.vendor.city.desc",
+    "AllowedFactions": [],
+    "RequiredPermissions": [],
+    "Tags": [ "hl2.no_anticitizen" ],
+    "Items": [
+        {
+            "ItemId": "hl2.water",
+            "BuyPrice": 5,
+            "SellPrice": 0,
+            "MaxStock": 15,
+            "RestockIntervalSeconds": 600,
+            "RestockAmount": 2
+        },
+        {
+            "ItemId": "hl2.ration_bar",
+            "BuyPrice": 8,
+            "SellPrice": 0,
+            "MaxStock": 10,
+            "RestockIntervalSeconds": 600,
+            "RestockAmount": 2
+        },
+        {
+            "ItemId": "hl2.medkit",
+            "BuyPrice": 35,
+            "SellPrice": 0,
+            "MaxStock": 4,
+            "RestockIntervalSeconds": 900,
+            "RestockAmount": 1
+        },
+        {
+            "ItemId": "hl2.bag_small",
+            "BuyPrice": 40,
+            "SellPrice": 0,
+            "MaxStock": 3,
+            "RestockIntervalSeconds": 1200,
+            "RestockAmount": 1
+        },
+        {
+            "ItemId": "hl2.scrap_metal",
+            "BuyPrice": 0,
+            "SellPrice": 4,
+            "MaxStock": -1,
+            "RestockIntervalSeconds": 0,
+            "RestockAmount": 0
+        }
+    ]
+}
