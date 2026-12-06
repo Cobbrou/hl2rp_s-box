@@ -62,13 +62,23 @@ public sealed class PawnService
 	}
 
 	/// <summary>
-	/// A spawn point of the scene, chosen at random, or <paramref name="fallback"/> if the map has none.
+	/// A spawn point of the scene, chosen at random among those whose GameObject has one of <paramref name="tags"/>
+	/// (a faction's spawn tags). No tag given, or no point carries one: any spawn point. None in the map:
+	/// <paramref name="fallback"/>.
 	/// </summary>
-	public Transform FindSpawn( Transform fallback )
+	public Transform FindSpawn( Transform fallback, IReadOnlyCollection<string>? tags = null )
 	{
-		var points = scene.GetAll<SpawnPoint>().ToList();
+		var points = scene.GetAll<SpawnPoint>().Where( p => p.IsValid() && p.Active ).ToList();
 		if ( points.Count == 0 )
 			return fallback;
+
+		if ( tags is { Count: > 0 } )
+		{
+			// GameObject tags are lower-cased on add and compared case-insensitively.
+			var tagged = points.Where( p => tags.Any( t => !string.IsNullOrWhiteSpace( t ) && p.GameObject.Tags.Has( t ) ) ).ToList();
+			if ( tagged.Count > 0 )
+				points = tagged;
+		}
 
 		return points[Random.Shared.Next( points.Count )].WorldTransform;
 	}

@@ -77,6 +77,17 @@ public sealed class FactionDefinition : GameResource
 	/// </summary>
 	[Property] public SalaryDefinition Salary { get; set; } = new();
 
+	/// <summary>
+	/// Items a member receives once, the first time they play in this faction (creation or <c>/setfaction</c>).
+	/// </summary>
+	[Property] public List<StartingItem> StartingItems { get; set; } = new();
+
+	/// <summary>
+	/// GameObject tags of the <see cref="SpawnPoint"/>s members appear at (first spawn and respawn), e.g.
+	/// <c>spawn_cp</c>. Empty, or no matching point in the map = any spawn point.
+	/// </summary>
+	[Property] public List<string> SpawnTags { get; set; } = new();
+
 	[Property] public List<ClassDefinition> Classes { get; set; } = new();
 
 	/// <summary>

@@ -10,6 +10,8 @@
   "Models": [ "models/citizen_human/human.vmdl" ],
   "Permissions": [],
   "Tags": [ "hl2.cid" ],
+  "StartingItems": [ { "Item": "hl2.water", "Quantity": 1 } ],
+  "SpawnTags": [ "spawn_citizen" ],
   "Classes": [],
   "Ranks": []
 }

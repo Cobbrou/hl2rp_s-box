@@ -91,6 +91,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public SalaryService? Salaries { get; private set; }
 	public DoorService? Doors { get; private set; }
 	public DeathService? Deaths { get; private set; }
+	public StartingKitService? StartingKits { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
@@ -304,9 +305,14 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	}
 
 	/// <summary>
-	/// A spawn point of the map, or this object's position if the map has none. Host only.
+	/// A spawn point of the map for a member of <paramref name="factionId"/> (its <see cref="FactionDefinition.SpawnTags"/>),
+	/// any spawn point if none matches, or this object's position if the map has none. Host only.
 	/// </summary>
-	public Transform FindSpawn() => Pawns?.FindSpawn( WorldTransform ) ?? WorldTransform;
+	public Transform FindSpawn( string? factionId = null )
+	{
+		var tags = string.IsNullOrEmpty( factionId ) ? null : Factions?.Get( factionId )?.SpawnTags;
+		return Pawns?.FindSpawn( WorldTransform, tags ) ?? WorldTransform;
+	}
 
 	async Task Boot()
 	{
@@ -424,7 +430,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		};
 
 		Deaths = new DeathService( Logger, Config.Death, Pawns, Inventory, WorldItems, Items!, CombatHooks,
-			_ => FindSpawn(), () => RealTime.Now );
+			ctx => FindSpawn( ctx.Character?.Faction ), () => RealTime.Now );
 		Characters.ReviveHealth = Math.Clamp( Config.Death.RespawnHealth, 1f, 100f );
 
 		var mapId = Scene.Source?.ResourcePath ?? Scene.Name;
@@ -473,6 +479,11 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			Logger.Write( "world.load_failed", $"Could not load world doors: {e.Message}" );
 		}
 
+		StartingKits = new StartingKitService( Factions, Items!, Inventory, Logger, Notify );
+		foreach ( var problem in StartingKits.Validate() )
+			Logger.Write( "content.invalid", problem );
+
+		var kits = StartingKits;
 		Characters.OnLoadedAsync = async ( session, character ) =>
 		{
 			var ctx = Resolve( session.Connection );
@@ -480,7 +491,14 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			{
 				await Inventory.AttachPlayer( ctx );
 				Wallet.AttachPlayer( session.Connection, character );
+				await kits.IssuePending( character, session.Connection );
 			}
+		};
+		Characters.OnAssignmentChangedAsync = character =>
+		{
+			var online = characters.FindActiveById( character.Id );
+			var connection = online is null ? null : ResolveById( online.Value.ConnectionId )?.Connection;
+			return kits.IssuePending( character, connection );
 		};
 		Characters.OnUnloadedAsync = async ( session, character ) =>
 		{

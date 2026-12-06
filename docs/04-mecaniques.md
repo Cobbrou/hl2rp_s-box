@@ -18,7 +18,8 @@ Chaque section précise si le système appartient au **Framework** (générique)
 
 ### 1.2 Sélection et chargement
 - Menu principal : liste des personnages du compte, avec bouton créer, jouer et supprimer (suppression avec confirmation et délai de grâce, par exemple restauration possible pendant 7 jours).
-- Charger un personnage = instancier le pawn du joueur, appliquer le modèle et la faction, charger l'inventaire et téléporter au dernier emplacement connu (ou au spawn de la faction).
+- Charger un personnage = instancier le pawn du joueur, appliquer le modèle et la faction, charger l'inventaire et téléporter au dernier emplacement connu (ou au spawn de la faction : `SpawnPoint` tagué, ex. gare pour les citoyens, Nexus pour la PC).
+- **Équipement de départ** (M5.5) : au premier chargement, le personnage reçoit le kit de sa faction (ex. PC : matraque électrique, menottes, radio) et celui de sa classe (ex. `helix` : kits médicaux). Chaque kit n'est remis qu'une fois, y compris après un changement de faction ou de classe par le staff.
 
 ### 1.3 Mort et blessures (voir aussi §9)
 - La mort n'est **pas** un permakill par défaut. Le personnage réapparaît après un délai, perd éventuellement une partie de son inventaire (configurable) et oublie les circonstances de sa mort (règle RP affichée).

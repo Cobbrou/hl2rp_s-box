@@ -113,7 +113,7 @@ public static class CharacterNet
 			return;
 
 		var server = ctx.Server;
-		Run( ctx, characters => characters.Load( ctx.Session, id, server.PlayerPrefab, server.FindSpawn() ) );
+		Run( ctx, characters => characters.Load( ctx.Session, id, server.PlayerPrefab, c => server.FindSpawn( c.Faction ) ) );
 	}
 
 	[Rpc.Host]

@@ -245,5 +245,7 @@
   "admin.search": { "fr": "Rechercher", "en": "Search" },
   "admin.logs_placeholder": { "fr": "Mots à chercher, ou type:admin. pour filtrer par type", "en": "Words to search, or type:admin. to filter by type" },
   "admin.logs_empty": { "fr": "Aucune entrée.", "en": "No entries." },
-  "admin.logs_hint": { "fr": "Entrées depuis le démarrage du serveur (150 dernières). L'historique complet est dans data/logs/*.jsonl.", "en": "Entries since the server started (latest 150). Full history is in data/logs/*.jsonl." }
+  "admin.logs_hint": { "fr": "Entrées depuis le démarrage du serveur (150 dernières). L'historique complet est dans data/logs/*.jsonl.", "en": "Entries since the server started (latest 150). Full history is in data/logs/*.jsonl." },
+  "kit.issued": { "fr": "Vous avez reçu votre équipement de départ ({Count} objet(s)). Ouvrez votre inventaire pour le consulter.", "en": "You received your starting equipment ({Count} item(s)). Open your inventory to check it." },
+  "kit.missing": { "fr": "Inventaire plein : {Count}× {Item} de votre équipement de départ n'a pas pu vous être remis. Contactez le staff.", "en": "Inventory full: {Count}× {Item} from your starting equipment could not be given. Contact staff." }
 }

@@ -27,4 +27,9 @@ public sealed class ClassDefinition
 	/// Permission nodes granted on top of the faction's.
 	/// </summary>
 	[Property] public List<string> Permissions { get; set; } = new();
+
+	/// <summary>
+	/// Items given once on top of the faction's starting items, the first time the character gets this class.
+	/// </summary>
+	[Property] public List<StartingItem> ExtraItems { get; set; } = new();
 }

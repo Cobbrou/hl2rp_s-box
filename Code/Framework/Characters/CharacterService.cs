@@ -174,6 +174,11 @@ public sealed class CharacterService
 	public Func<AccountSession, CharacterRecord, Task>? OnLoadedAsync { get; set; }
 	public Func<AccountSession, CharacterRecord, Task>? OnUnloadedAsync { get; set; }
 
+	/// <summary>
+	/// Staff changed a character's faction or class; runs after the hooks, before the save (e.g. starting kits).
+	/// </summary>
+	public Func<CharacterRecord, Task>? OnAssignmentChangedAsync { get; set; }
+
 	int UsedSlots( AccountSession session )
 	{
 		return Owned( session ).Count( c => c.Status == CharacterStatus.Active );
@@ -398,10 +403,10 @@ public sealed class CharacterService
 	}
 
 	/// <summary>
-	/// Start playing a character: spawn the pawn at the saved position (same map) or at a spawn point.
-	/// Stops the current character first.
+	/// Start playing a character: spawn the pawn at the saved position (same map) or at a spawn point of its
+	/// faction (<paramref name="findSpawn"/>). Stops the current character first.
 	/// </summary>
-	public async Task<CharacterResult> Load( AccountSession session, Guid characterId, GameObject? prefab, Transform fallbackSpawn )
+	public async Task<CharacterResult> Load( AccountSession session, Guid characterId, GameObject? prefab, Func<CharacterRecord, Transform> findSpawn )
 	{
 		var character = Owned( session ).FirstOrDefault( c => c.Id == characterId );
 		if ( character is null )
@@ -431,9 +436,9 @@ public sealed class CharacterService
 			character.Position = null;
 		}
 
-		var spawn = fallbackSpawn;
-		if ( character.Position is { } saved && saved.Map == currentMap() )
-			spawn = new Transform( saved.ToVector(), Rotation.FromYaw( saved.Yaw ) );
+		var spawn = character.Position is { } saved && saved.Map == currentMap()
+			? new Transform( saved.ToVector(), Rotation.FromYaw( saved.Yaw ) )
+			: findSpawn( character );
 
 		var pawn = pawns.Spawn( session.Connection, prefab, spawn, p =>
 		{
@@ -544,6 +549,9 @@ public sealed class CharacterService
 			hook.OnCharacterFactionChanged( session, character, previous );
 		}
 
+		if ( OnAssignmentChangedAsync is not null )
+			await OnAssignmentChangedAsync( character );
+
 		await Save( character );
 		logger.Write( "admin.character.faction", $"{character.Name}: faction {previous} -> {faction.Id}", issuer, CharacterActor( character ),
 			new Dictionary<string, object?> { ["from"] = previous, ["to"] = faction.Id } );
@@ -604,6 +612,10 @@ public sealed class CharacterService
 			hook.OnCharacterClassChanged( character, previous );
 		}
 		RosterVersion++;
+
+		if ( OnAssignmentChangedAsync is not null )
+			await OnAssignmentChangedAsync( character );
+
 		await Save( character );
 		logger.Write( "admin.character.class", $"{character.Name}: class {previous ?? "-"} -> {character.Class ?? "-"}", issuer, CharacterActor( character ),
 			new Dictionary<string, object?> { ["from"] = previous, ["to"] = character.Class } );

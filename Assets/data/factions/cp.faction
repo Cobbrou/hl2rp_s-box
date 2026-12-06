@@ -22,9 +22,15 @@
   ],
   "Tags": [ "hl2.unit_name", "hl2.mask_voice", "hl2.combine" ],
   "Salary": { "Amount": 25, "IntervalMinutes": 30 },
+  "StartingItems": [
+    { "Item": "hl2.stunstick", "Quantity": 1 },
+    { "Item": "hl2.handcuffs", "Quantity": 1 },
+    { "Item": "hl2.radio", "Quantity": 1 }
+  ],
+  "SpawnTags": [ "spawn_cp" ],
   "Classes": [
     { "Id": "union", "DisplayName": "#faction.hl2.cp.class.union", "Models": [], "Permissions": [] },
-    { "Id": "helix", "DisplayName": "#faction.hl2.cp.class.helix", "Models": [], "Permissions": [] },
+    { "Id": "helix", "DisplayName": "#faction.hl2.cp.class.helix", "Models": [], "Permissions": [], "ExtraItems": [ { "Item": "hl2.medkit", "Quantity": 2 } ] },
     { "Id": "grid", "DisplayName": "#faction.hl2.cp.class.grid", "Models": [], "Permissions": [ "hl2.cp.locks.manage", "hl2.cp.forcefield.toggle" ] },
     { "Id": "jury", "DisplayName": "#faction.hl2.cp.class.jury", "Models": [], "Permissions": [ "hl2.cp.datafile.edit", "hl2.cp.bol.manage" ] }
   ],

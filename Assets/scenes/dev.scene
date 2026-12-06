@@ -327,11 +327,11 @@
       "__guid": "dba7b200-2864-4a30-a97b-c86628e817c3",
       "__version": 2,
       "Flags": 0,
-      "Name": "SpawnPoint",
+      "Name": "SpawnPoint (Citizen)",
       "Position": "0,0,8",
       "Rotation": "0,0,0,1",
       "Scale": "1,1,1",
-      "Tags": "",
+      "Tags": "spawn_citizen",
       "Enabled": true,
       "NetworkMode": 2,
       "NetworkFlags": 0,
@@ -1247,6 +1247,39 @@
           "OnComponentFixedUpdate": null,
           "OnComponentStart": null,
           "OnComponentUpdate": null
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "4c9842a2-55e5-4a9b-94ae-768fc39439fd",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "SpawnPoint (CP)",
+      "Position": "-160,120,8",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "spawn_cp",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.SpawnPoint",
+          "__guid": "ecf8619d-e094-48bb-a175-403e59fc76b0",
+          "__enabled": true,
+          "Flags": 0,
+          "Color": "0.8902,0.31765,0.05098,1",
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Priority": 0
         }
       ],
       "Children": []

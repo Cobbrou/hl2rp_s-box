@@ -79,6 +79,12 @@ public sealed class CharacterRecord
 	public List<Guid> Groups { get; set; } = new();
 
 	/// <summary>
+	/// Starting kits already given, so each one is given only once: the faction ID (<c>hl2.cp</c>) for
+	/// <see cref="Factions.FactionDefinition.StartingItems"/>, <c>faction/class</c> (<c>hl2.cp/grid</c>) for class extras.
+	/// </summary>
+	public List<string> IssuedKits { get; set; } = new();
+
+	/// <summary>
 	/// Free storage for the schema, with prefixed keys (<c>hl2.cid</c>). The framework never reads these keys.
 	/// </summary>
 	public Dictionary<string, string> Data { get; set; } = new();
