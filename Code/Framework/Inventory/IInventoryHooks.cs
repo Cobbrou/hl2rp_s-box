@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Threading.Tasks;
 using Nexus.Items;
 
 namespace Nexus.Inventory;
@@ -11,6 +12,12 @@ namespace Nexus.Inventory;
 /// </summary>
 public interface IInventoryHooks
 {
+	/// <summary>
+	/// Called on the host right after a character's primary inventory is loaded and attached to their session.
+	/// Suitable for granting schema-specific starter items once (e.g. a citizen's CID card).
+	/// </summary>
+	Task OnPrimaryInventoryAttached( PlayerContext ctx, InventoryRecord inventory ) => Task.CompletedTask;
+
 	/// <summary>
 	/// Veto moving an item from one inventory/slot to another. Return an error localization key to block, or null to allow.
 	/// </summary>

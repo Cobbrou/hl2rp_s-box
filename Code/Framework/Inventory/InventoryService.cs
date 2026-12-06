@@ -118,6 +118,18 @@ public sealed class InventoryService
 		// Reapply any previously equipped weapon on spawn.
 		var equipped = FindEquippedWeapon( inv );
 		OnEquippedWeaponChanged?.Invoke( ctx, equipped );
+
+		foreach ( var hook in inventoryHooks() )
+		{
+			try
+			{
+				await hook.OnPrimaryInventoryAttached( ctx, inv );
+			}
+			catch ( Exception e )
+			{
+				logger.Write( "inventory.hook_error", $"OnPrimaryInventoryAttached of {hook.GetType().Name} failed: {e.Message}", ctx.Actor );
+			}
+		}
 	}
 
 	/// <summary>
@@ -739,6 +751,106 @@ public sealed class InventoryService
 	{
 		if ( instanceLocations.TryGetValue( instanceId, out var loc ) && loc == WorldLocationId )
 			instanceLocations.Remove( instanceId );
+	}
+
+	/// <summary>
+	/// Return the first item matching <paramref name="predicate"/> in <paramref name="character"/>'s loaded
+	/// primary inventory (and optionally inside any loaded nested bags).
+	/// </summary>
+	public ItemInstance? FindFirstItem( CharacterRecord character, Func<ItemInstance, bool> predicate, bool includeNestedBags = true )
+	{
+		if ( character.InventoryId is not { } rootId || !loaded.TryGetValue( rootId, out var root ) )
+			return null;
+
+		return FindFirstRecursive( root, predicate, includeNestedBags, new HashSet<Guid> { root.Id } );
+	}
+
+	ItemInstance? FindFirstRecursive( InventoryRecord inv, Func<ItemInstance, bool> predicate, bool includeNestedBags, HashSet<Guid> visited )
+	{
+		foreach ( var item in inv.Items )
+		{
+			if ( predicate( item ) )
+				return item;
+		}
+
+		if ( !includeNestedBags )
+			return null;
+
+		foreach ( var item in inv.Items )
+		{
+			if ( item.GetData( ContainerBehavior.InnerInventoryKey ) is not { } raw || !Guid.TryParse( raw, out var innerId ) )
+				continue;
+
+			if ( !visited.Add( innerId ) || !loaded.TryGetValue( innerId, out var inner ) )
+				continue;
+
+			var found = FindFirstRecursive( inner, predicate, true, visited );
+			if ( found is not null )
+				return found;
+		}
+
+		return null;
+	}
+
+	/// <summary>
+	/// Remove <paramref name="quantity"/> units of a specific item instance from the caller's primary inventory.
+	/// Used by vendors and server-side item consumption.
+	/// </summary>
+	public InventoryResult TryRemoveFromPrimary( PlayerContext ctx, Guid itemId, int quantity = 1 )
+	{
+		if ( !ctx.HasCharacter )
+			return InventoryResult.Fail( "err.command.no_character" );
+
+		if ( quantity < 1 )
+			return InventoryResult.Fail( "err.item.bad_quantity" );
+
+		if ( !primaryByConnection.TryGetValue( ctx.Connection.Id, out var primaryId ) || !loaded.TryGetValue( primaryId, out var inv ) )
+			return InventoryResult.Fail( "err.inventory.not_found" );
+
+		var item = inv.Items.FirstOrDefault( i => i.Id == itemId );
+		if ( item is null )
+			return InventoryResult.Fail( "err.item.not_found" );
+
+		if ( item.Quantity < quantity )
+			return InventoryResult.Fail( "err.item.bad_quantity" );
+
+		var definition = items.Get( item.Definition );
+		if ( item.Quantity == quantity )
+		{
+			if ( definition is not null )
+				behaviors.Get( definition.Behavior )?.OnRemoved( BuildItemContext( ctx, inv, item, definition ) );
+
+			if ( item.GetData( ContainerBehavior.InnerInventoryKey ) is { } innerRaw
+				&& Guid.TryParse( innerRaw, out var innerId )
+				&& secondaryByConnection.TryGetValue( ctx.Connection.Id, out var openSec )
+				&& openSec == innerId )
+			{
+				CloseSecondary( ctx.Connection );
+			}
+
+			inv.Items.Remove( item );
+			UnregisterInstanceLocation( item.Id );
+		}
+		else
+		{
+			item.Quantity -= quantity;
+		}
+
+		MarkDirtyAndReplicate( inv );
+		return InventoryResult.Success( item: item );
+	}
+
+	/// <summary>
+	/// Check whether <paramref name="character"/>'s loaded primary inventory has room for <paramref name="definitionId"/>.
+	/// </summary>
+	public bool HasFreeSpace( CharacterRecord character, string definitionId )
+	{
+		if ( character.InventoryId is not { } rootId || !loaded.TryGetValue( rootId, out var inv ) )
+			return false;
+
+		var def = items.Get( definitionId );
+		var (w, h) = InventoryGrid.GetSize( def );
+		return InventoryGrid.FindFreeSlot( inv, items, w, h, out _, out _ );
 	}
 
 	/// <summary>

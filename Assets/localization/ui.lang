@@ -67,6 +67,7 @@
   "item.tip.capacity": { "fr": "Capacité", "en": "Capacity" },
   "item.tip.card_number": { "fr": "Numéro", "en": "Number" },
   "item.tip.card_holder": { "fr": "Titulaire", "en": "Holder" },
+  "item.tip.card_issued": { "fr": "Émise le", "en": "Issued on" },
   "item.consumed": { "fr": "Vous utilisez : {Item}.", "en": "You use: {Item}." },
   "item.equipped": { "fr": "Arme équipée : {Item}.", "en": "Weapon equipped: {Item}." },
   "item.unequipped": { "fr": "Arme rangée : {Item}.", "en": "Weapon holstered: {Item}." },

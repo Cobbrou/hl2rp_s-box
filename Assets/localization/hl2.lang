@@ -3,5 +3,9 @@
   "cid.issued": {
     "fr": "Votre numéro de citoyen (CID) : {Cid}. Retenez-le.",
     "en": "Your citizen ID (CID): {Cid}. Remember it."
+  },
+  "interact.show_cid": {
+    "fr": "Montrer son CID",
+    "en": "Show CID card"
   }
 }

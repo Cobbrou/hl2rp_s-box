@@ -327,5 +327,9 @@
   "economy.no_currency_item": {
     "fr": "Aucun objet de monnaie n'est configuré sur ce serveur.",
     "en": "No currency item is configured on this server."
+  },
+  "hl2.no_cid_card": {
+    "fr": "Vous n'avez aucune carte CID sur vous.",
+    "en": "You are not carrying a CID card."
   }
 }
