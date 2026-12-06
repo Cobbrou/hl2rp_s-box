@@ -52,6 +52,7 @@ Reporter le résultat (date, version, ✅ / ❌ + remarque) dans le tableau en b
 - [ ] `/alert` change l'atmosphère et la bannière chez tous
 - [ ] `/r` (radio) n'est reçu que par les porteurs de radio sur la fréquence ; `/dispatch`, `/request`, `/v`
 - [ ] Verrou Combine et champ de force : passent pour la PC, bloquent un citoyen
+- [ ] C verbalise B (`/fine 20 Détritus`) : 20 jetons retirés, entrée `infraction` signée de son nom d'unité au dossier, log `money.fine` ; refus si B n'a pas assez de jetons ou au-delà de `economy.maxFine`
 
 ## M5.5 — Finalisation MVP
 - [ ] B tué : écran de mort avec rappel NLR, réapparition après le délai au spawn de sa faction, log `combat.death`

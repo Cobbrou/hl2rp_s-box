@@ -191,5 +191,6 @@
   "promote.help": { "fr": "Promouvoir d'un rang un subordonné de votre faction (la personne regardée, ou son nom).", "en": "Promote a subordinate of your faction by one rank (the person you look at, or their name)." },
   "promote.done": { "fr": "{Name} est promu au rang {Rank}.", "en": "{Name} is promoted to {Rank}." },
   "demote.help": { "fr": "Rétrograder d'un rang un subordonné de votre faction (la personne regardée, ou son nom).", "en": "Demote a subordinate of your faction by one rank (the person you look at, or their name)." },
-  "demote.done": { "fr": "{Name} est rétrogradé au rang {Rank}.", "en": "{Name} is demoted to {Rank}." }
+  "demote.done": { "fr": "{Name} est rétrogradé au rang {Rank}.", "en": "{Name} is demoted to {Rank}." },
+  "fine.help": { "fr": "Verbaliser la personne regardée : /fine <montant> <motif>. Les jetons sont retirés et l'amende inscrite au dossier.", "en": "Fine the person you look at: /fine <amount> <reason>. The tokens are taken and the fine is written in the datafile." }
 }

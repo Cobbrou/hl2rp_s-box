@@ -527,5 +527,11 @@
   "promote.not_junior": { "fr": "Vous ne pouvez agir que sur un subordonné.", "en": "You can only act on a subordinate." },
   "promote.beyond_authority": { "fr": "Ce rang dépasse ce que votre grade vous autorise.", "en": "That rank is beyond your authority." },
   "promote.top": { "fr": "Cette personne a déjà le rang le plus élevé.", "en": "This person already has the highest rank." },
-  "promote.bottom": { "fr": "Cette personne a déjà le rang le plus bas.", "en": "This person already has the lowest rank." }
+  "promote.bottom": { "fr": "Cette personne a déjà le rang le plus bas.", "en": "This person already has the lowest rank." },
+  "hl2.fine.no_target": { "fr": "Regardez la personne à verbaliser (à moins de 3 m).", "en": "Look at the person to fine (within 3 m)." },
+  "hl2.fine.disabled": { "fr": "Les amendes sont désactivées sur ce serveur.", "en": "Fines are disabled on this server." },
+  "hl2.fine.self": { "fr": "Vous ne pouvez pas vous verbaliser vous-même.", "en": "You cannot fine yourself." },
+  "hl2.fine.no_cid": { "fr": "Seul un citoyen enregistré (CID) peut recevoir une amende.", "en": "Only a registered citizen (CID) can be fined." },
+  "hl2.fine.amount": { "fr": "Montant invalide : entre 1 et {Max} jetons.", "en": "Invalid amount: between 1 and {Max} tokens." },
+  "hl2.fine.reason": { "fr": "Motif requis ({Min} à {Max} caractères).", "en": "Reason required ({Min} to {Max} characters)." }
 }

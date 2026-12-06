@@ -189,6 +189,8 @@ Voir `02-lore-setting.md` §3. Variable globale du schema, modifiable par rang o
 | Revente d'items et de matériaux | Amendes de la PC |
 | Contrebande | Pots-de-vin (RP) |
 
+- **Amendes de la PC** *(M5.5)* : `/fine <montant> <motif>` (alias `/amende`, permission `hl2.cp.fine`, rangs i5 et au-dessus) vise le citoyen regardé à 3,5 m au plus. Montant de 1 à `economy.maxFine` jetons (200 par défaut, 0 = désactivé), motif de 3 à 200 caractères, cible avec un CID et différente de l'agent. Si le citoyen ne peut pas payer la totalité, rien n'est prélevé (l'agent choisit un autre montant ou procède à l'arrestation). Les jetons sont **détruits** (puits), log `money.fine` (CID, agent, motif) ; une entrée `infraction` signée du nom d'unité est ajoutée au dossier. `FineService` (règles pures testées) + `FineSystem` (commande).
+
 Objectif : l'économie doit rester **pauvre**. Un citoyen moyen ne doit jamais se sentir riche, c'est le ton HL2.
 
 ### 5.3 Vendeurs — P0

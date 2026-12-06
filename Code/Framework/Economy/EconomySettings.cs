@@ -23,4 +23,10 @@ public sealed class EconomySettings
 	/// When empty, the first registered item with the <c>Currency</c> behavior is used.
 	/// </summary>
 	public string CurrencyItemId { get; set; } = "";
+
+	/// <summary>
+	/// Largest fine an officer may issue in one go, in tokens (schema fine commands, e.g. <c>/fine</c>). 0 = fines disabled.
+	/// Fined tokens are destroyed: fines are a token sink (docs/04-mecaniques.md §5).
+	/// </summary>
+	public int MaxFine { get; set; } = 200;
 }

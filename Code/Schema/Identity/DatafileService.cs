@@ -365,7 +365,7 @@ public sealed class DatafileService
 	/// <summary>
 	/// Record an automatic system event (e.g. ration dispensed or apartment assigned) into a citizen's datafile.
 	/// </summary>
-	public async Task AppendSystemEntry( NexusServer server, CharacterRecord character, string type, string text, string? housingUpdate = null )
+	public async Task AppendSystemEntry( NexusServer server, CharacterRecord character, string type, string text, string? housingUpdate = null, string author = "SYSTEM" )
 	{
 		var record = await EnsureForCharacter( server, character );
 		if ( record is null )
@@ -377,7 +377,7 @@ public sealed class DatafileService
 		record.Entries.Add( new DatafileEntry
 		{
 			At = DateTime.UtcNow,
-			Author = "SYSTEM",
+			Author = author,
 			Type = type,
 			Text = text
 		} );

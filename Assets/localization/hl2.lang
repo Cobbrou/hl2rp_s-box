@@ -155,5 +155,8 @@
   "visor.bio_trauma": { "fr": "TRAUMA DÉTECTÉ", "en": "TRAUMA DETECTED" },
   "visor.bio_critical": { "fr": "BIOSIGNAL CRITIQUE", "en": "BIOSIGNAL CRITICAL" },
   "alert.banner_eyebrow": { "fr": "DIFFUSION OVERWATCH // STATUT SOCIO-STABLE", "en": "OVERWATCH BROADCAST // SOCIO-STABILITY STATUS" },
-  "alert.strip_prefix": { "fr": "ALERTE URBAINE :", "en": "URBAN ALERT:" }
+  "alert.strip_prefix": { "fr": "ALERTE URBAINE :", "en": "URBAN ALERT:" },
+  "fine.issued": { "fr": "Amende de {Amount} jetons infligée à {Name} ({Reason}).", "en": "{Name} fined {Amount} tokens ({Reason})." },
+  "fine.received": { "fr": "Vous recevez une amende de {Amount} jetons : {Reason}.", "en": "You have been fined {Amount} tokens: {Reason}." },
+  "datafile.fine_entry": { "fr": "Amende de {Amount} jetons : {Reason}", "en": "Fine of {Amount} tokens: {Reason}" }
 }
