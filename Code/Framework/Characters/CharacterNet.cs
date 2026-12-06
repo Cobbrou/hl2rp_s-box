@@ -25,7 +25,7 @@ public static class CharacterNet
 		if ( characters is null )
 			return;
 
-		var json = JsonSerializer.Serialize( characters.BuildMenuState( ctx.Session ) );
+		var json = NetJson.Serialize( characters.BuildMenuState( ctx.Session ) );
 		using ( Rpc.FilterInclude( ctx.Connection ) )
 		{
 			ReceiveState( json );
@@ -89,7 +89,7 @@ public static class CharacterNet
 		CharacterCreateRequest? request;
 		try
 		{
-			request = JsonSerializer.Deserialize<CharacterCreateRequest>( json );
+			request = NetJson.Deserialize<CharacterCreateRequest>( json );
 		}
 		catch ( JsonException )
 		{

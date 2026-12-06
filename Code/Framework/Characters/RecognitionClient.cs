@@ -31,7 +31,7 @@ public sealed class RecognitionClient : Component
 	{
 		try
 		{
-			names = JsonSerializer.Deserialize<Dictionary<Guid, string>>( json ) ?? new();
+			names = NetJson.Deserialize<Dictionary<Guid, string>>( json ) ?? new();
 			Version++;
 		}
 		catch ( JsonException e )

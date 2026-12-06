@@ -16,7 +16,7 @@ public sealed class CombineHudClient : Component
 
 	public void Apply( string json )
 	{
-		Snapshot = JsonSerializer.Deserialize<CombineHudSnapshot>( json );
+		Snapshot = NetJson.Deserialize<CombineHudSnapshot>( json );
 		Version++;
 	}
 

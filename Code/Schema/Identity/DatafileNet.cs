@@ -17,7 +17,7 @@ public static class DatafileNet
 		if ( !connection.IsActive )
 			return;
 
-		var json = JsonSerializer.Serialize( snapshot );
+		var json = NetJson.Serialize( snapshot );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveDatafile( json );
@@ -29,7 +29,7 @@ public static class DatafileNet
 		if ( !connection.IsActive )
 			return;
 
-		var json = JsonSerializer.Serialize( results );
+		var json = NetJson.Serialize( results );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveSearchResults( json );
@@ -41,7 +41,7 @@ public static class DatafileNet
 		if ( !connection.IsActive )
 			return;
 
-		var json = JsonSerializer.Serialize( bols );
+		var json = NetJson.Serialize( bols );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveBolList( json );

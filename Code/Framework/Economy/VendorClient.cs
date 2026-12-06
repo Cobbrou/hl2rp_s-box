@@ -19,7 +19,7 @@ public sealed class VendorClient : Component
 	{
 		try
 		{
-			ActiveVendor = JsonSerializer.Deserialize<VendorSnapshot>( json );
+			ActiveVendor = NetJson.Deserialize<VendorSnapshot>( json );
 			Version++;
 		}
 		catch ( JsonException e )

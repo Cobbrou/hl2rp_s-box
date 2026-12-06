@@ -14,7 +14,7 @@ public static class CombineTerminalNet
 		if ( !connection.IsActive )
 			return;
 
-		var json = JsonSerializer.Serialize( snapshot );
+		var json = NetJson.Serialize( snapshot );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveOpen( json );
@@ -26,7 +26,7 @@ public static class CombineTerminalNet
 		if ( !connection.IsActive )
 			return;
 
-		var json = JsonSerializer.Serialize( units );
+		var json = NetJson.Serialize( units );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveUnits( json );

@@ -14,7 +14,7 @@ public static class CombineHudNet
 		if ( !connection.IsActive )
 			return;
 
-		var json = JsonSerializer.Serialize( snapshot );
+		var json = NetJson.Serialize( snapshot );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveSnapshot( json );

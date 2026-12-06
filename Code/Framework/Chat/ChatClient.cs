@@ -52,7 +52,7 @@ public sealed class ChatClient : Component
 		ChatLine? line;
 		try
 		{
-			line = JsonSerializer.Deserialize<ChatLine>( json );
+			line = NetJson.Deserialize<ChatLine>( json );
 		}
 		catch ( JsonException e )
 		{
@@ -88,7 +88,7 @@ public sealed class ChatClient : Component
 	{
 		try
 		{
-			Commands = JsonSerializer.Deserialize<List<ChatCommandInfo>>( json ) ?? new List<ChatCommandInfo>();
+			Commands = NetJson.Deserialize<List<ChatCommandInfo>>( json ) ?? new List<ChatCommandInfo>();
 			CommandsVersion++;
 		}
 		catch ( JsonException e )

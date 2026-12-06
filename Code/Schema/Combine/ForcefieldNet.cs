@@ -14,7 +14,7 @@ public static class ForcefieldNet
 		if ( !connection.IsActive )
 			return;
 
-		var json = JsonSerializer.Serialize( allowedForcefieldIds );
+		var json = NetJson.Serialize( allowedForcefieldIds );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveAccess( json );

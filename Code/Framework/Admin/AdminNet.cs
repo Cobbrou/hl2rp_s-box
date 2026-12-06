@@ -34,7 +34,7 @@ public static class AdminNet
 			return;
 		}
 
-		var json = JsonSerializer.Serialize( BuildSnapshot( ctx ) );
+		var json = NetJson.Serialize( BuildSnapshot( ctx ) );
 		using ( Rpc.FilterInclude( ctx.Connection ) )
 		{
 			ReceiveSnapshot( json );
@@ -82,7 +82,7 @@ public static class AdminNet
 			.Select( e => new AdminLogLine { At = e.At, Type = e.Type, Message = e.Message } )
 			.ToList();
 
-		var json = JsonSerializer.Serialize( lines );
+		var json = NetJson.Serialize( lines );
 		using ( Rpc.FilterInclude( ctx.Connection ) )
 		{
 			ReceiveLogs( json );

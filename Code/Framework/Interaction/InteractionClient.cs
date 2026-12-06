@@ -25,7 +25,7 @@ public sealed class InteractionClient : Component
 	{
 		try
 		{
-			Menu = JsonSerializer.Deserialize<InteractionMenuSnapshot>( json );
+			Menu = NetJson.Deserialize<InteractionMenuSnapshot>( json );
 			Inspect = null;
 			Version++;
 		}
@@ -48,7 +48,7 @@ public sealed class InteractionClient : Component
 	{
 		try
 		{
-			var state = JsonSerializer.Deserialize<ProgressBarState>( json );
+			var state = NetJson.Deserialize<ProgressBarState>( json );
 			if ( state is null || !state.Active )
 			{
 				Progress = null;
@@ -71,7 +71,7 @@ public sealed class InteractionClient : Component
 	{
 		try
 		{
-			Inspect = JsonSerializer.Deserialize<InteractionInspectSnapshot>( json );
+			Inspect = NetJson.Deserialize<InteractionInspectSnapshot>( json );
 			Menu = null;
 			Version++;
 		}

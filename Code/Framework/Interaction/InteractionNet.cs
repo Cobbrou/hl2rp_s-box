@@ -15,7 +15,7 @@ public static class InteractionNet
 		if ( !connection.IsActive )
 			return;
 
-		var json = JsonSerializer.Serialize( menu );
+		var json = NetJson.Serialize( menu );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveMenu( json );
@@ -38,7 +38,7 @@ public static class InteractionNet
 		if ( !connection.IsActive )
 			return;
 
-		var json = JsonSerializer.Serialize( state );
+		var json = NetJson.Serialize( state );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveProgress( json );
@@ -50,7 +50,7 @@ public static class InteractionNet
 		if ( !connection.IsActive )
 			return;
 
-		var json = JsonSerializer.Serialize( inspect );
+		var json = NetJson.Serialize( inspect );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveInspect( json );

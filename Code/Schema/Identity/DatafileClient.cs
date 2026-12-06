@@ -19,19 +19,19 @@ public sealed class DatafileClient : Component
 
 	public void ApplyDatafile( string json )
 	{
-		ActiveDatafile = JsonSerializer.Deserialize<DatafileSnapshot>( json );
+		ActiveDatafile = NetJson.Deserialize<DatafileSnapshot>( json );
 		Version++;
 	}
 
 	public void ApplySearchResults( string json )
 	{
-		SearchResults = JsonSerializer.Deserialize<List<DatafileSummary>>( json ) ?? new();
+		SearchResults = NetJson.Deserialize<List<DatafileSummary>>( json ) ?? new();
 		Version++;
 	}
 
 	public void ApplyBolList( string json )
 	{
-		BolList = JsonSerializer.Deserialize<List<DatafileSummary>>( json ) ?? new();
+		BolList = NetJson.Deserialize<List<DatafileSummary>>( json ) ?? new();
 		Version++;
 	}
 

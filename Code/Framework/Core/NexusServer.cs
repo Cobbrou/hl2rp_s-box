@@ -41,6 +41,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 	/// <summary>
 	/// Open a lobby when started outside a dedicated server, so other local instances can join.
+	/// A dedicated server always opens one: the engine does not do it for the game.
 	/// </summary>
 	[Property] public bool StartLobby { get; set; } = true;
 
@@ -149,7 +150,12 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 	protected override void OnStart()
 	{
-		if ( !IsReady || Mode == ServerMode.Dedicated || !StartLobby || Networking.IsActive )
+		if ( !IsReady || Networking.IsActive )
+			return;
+
+		// On a dedicated server, CreateLobby starts the dedicated socket (Networking.CreateDedicatedServer
+		// in the engine). Without it the server never accepts connections ("Not Connected").
+		if ( Mode != ServerMode.Dedicated && !StartLobby )
 			return;
 
 		Networking.CreateLobby( new LobbyConfig() );
@@ -604,7 +610,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	/// </summary>
 	public void Notify( Connection connection, string key, Dictionary<string, string>? args = null )
 	{
-		var json = args is null ? "" : JsonSerializer.Serialize( args );
+		var json = args is null ? "" : NetJson.Serialize( args );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveNotification( key, json );
@@ -634,7 +640,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		if ( !string.IsNullOrEmpty( argsJson ) )
 		{
 			// An argument may itself be a token (a faction or rank name): translate it too.
-			foreach ( var (name, value) in JsonSerializer.Deserialize<Dictionary<string, string>>( argsJson ) ?? new() )
+			foreach ( var (name, value) in NetJson.Deserialize<Dictionary<string, string>>( argsJson ) ?? new() )
 				data[name] = value.StartsWith( '#' ) ? Language.GetPhrase( value[1..] ) : value;
 		}
 

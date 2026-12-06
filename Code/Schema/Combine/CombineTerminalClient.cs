@@ -16,7 +16,7 @@ public sealed class CombineTerminalClient : Component
 
 	public void ApplyOpen( string json )
 	{
-		Session = JsonSerializer.Deserialize<CombineTerminalSessionSnapshot>( json );
+		Session = NetJson.Deserialize<CombineTerminalSessionSnapshot>( json );
 		Version++;
 		CombineAudio.PlayTerminalBeep( error: false );
 	}
@@ -26,7 +26,7 @@ public sealed class CombineTerminalClient : Component
 		if ( Session is null )
 			return;
 
-		Session.Units = JsonSerializer.Deserialize<List<CombineUnitSnapshot>>( json ) ?? new();
+		Session.Units = NetJson.Deserialize<List<CombineUnitSnapshot>>( json ) ?? new();
 		Version++;
 	}
 

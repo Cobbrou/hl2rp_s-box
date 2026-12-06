@@ -44,7 +44,7 @@ public sealed class CharacterClient : Component
 	{
 		try
 		{
-			State = JsonSerializer.Deserialize<CharacterMenuState>( json );
+			State = NetJson.Deserialize<CharacterMenuState>( json );
 			Version++;
 		}
 		catch ( JsonException e )

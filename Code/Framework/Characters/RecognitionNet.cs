@@ -16,7 +16,7 @@ public static class RecognitionNet
 	/// </summary>
 	public static void Send( Connection connection, Dictionary<Guid, string> names )
 	{
-		var json = JsonSerializer.Serialize( names );
+		var json = NetJson.Serialize( names );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveKnownNames( json );

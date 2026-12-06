@@ -22,7 +22,7 @@ public static class ChatNet
 	/// </summary>
 	public static void Send( Connection connection, ChatLine line )
 	{
-		var json = JsonSerializer.Serialize( line );
+		var json = NetJson.Serialize( line );
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveLine( json );
@@ -71,7 +71,7 @@ public static class ChatNet
 		if ( ctx is null || chat is null || !ctx.RateLimit( "chat.commands", 1, 2f ) )
 			return;
 
-		var json = JsonSerializer.Serialize( chat.ListCommands( ctx ) );
+		var json = NetJson.Serialize( chat.ListCommands( ctx ) );
 		using ( Rpc.FilterInclude( ctx.Connection ) )
 		{
 			ReceiveCommands( json );

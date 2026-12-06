@@ -33,7 +33,7 @@ public sealed class InventoryClient : Component
 	{
 		try
 		{
-			var snapshot = JsonSerializer.Deserialize<InventorySnapshot>( json );
+			var snapshot = NetJson.Deserialize<InventorySnapshot>( json );
 			if ( snapshot is null )
 				return;
 

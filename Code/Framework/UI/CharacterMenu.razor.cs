@@ -210,7 +210,7 @@ public sealed partial class CharacterMenu
 		}
 
 		FormError = null;
-		CharacterNet.RequestCreate( JsonSerializer.Serialize( request ) );
+		CharacterNet.RequestCreate( NetJson.Serialize( request ) );
 	}
 
 	void SetChatSize( int size ) => Prefs?.SetChatFontSize( size );

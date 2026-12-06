@@ -23,7 +23,7 @@ public sealed class ForcefieldClient : Component
 	public void ApplyAccess( string json )
 	{
 		passableIds.Clear();
-		var ids = JsonSerializer.Deserialize<List<string>>( json );
+		var ids = NetJson.Deserialize<List<string>>( json );
 		if ( ids is null )
 			return;
 

@@ -43,7 +43,7 @@ public sealed class AdminClient : Component
 	{
 		try
 		{
-			Snapshot = JsonSerializer.Deserialize<AdminPanelSnapshot>( json );
+			Snapshot = NetJson.Deserialize<AdminPanelSnapshot>( json );
 			Version++;
 		}
 		catch ( JsonException e )
@@ -63,7 +63,7 @@ public sealed class AdminClient : Component
 	{
 		try
 		{
-			Logs = JsonSerializer.Deserialize<List<AdminLogLine>>( json ) ?? new();
+			Logs = NetJson.Deserialize<List<AdminLogLine>>( json ) ?? new();
 			Version++;
 		}
 		catch ( JsonException e )
