@@ -7,6 +7,7 @@ using Nexus.Accounts;
 using Nexus.Characters;
 using Nexus.Chat;
 using Nexus.Commands;
+using Nexus.Doors;
 using Nexus.Economy;
 using Nexus.Factions;
 using Nexus.Interaction;
@@ -87,6 +88,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public WalletService? Wallet { get; private set; }
 	public VendorService? VendorService { get; private set; }
 	public SalaryService? Salaries { get; private set; }
+	public DoorService? Doors { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
@@ -240,6 +242,13 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	{
 		var all = new List<IVendorHooks>();
 		Scene.RunEvent<IVendorHooks>( all.Add );
+		return all;
+	}
+
+	public IEnumerable<IDoorHooks> DoorHooks()
+	{
+		var all = new List<IDoorHooks>();
+		Scene.RunEvent<IDoorHooks>( all.Add );
 		return all;
 	}
 
@@ -411,6 +420,16 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			Logger.Write( "world.load_failed", $"Could not load world vendors: {e.Message}" );
 		}
 
+		Doors = new DoorService( Scene, WorldState, Logger, Accounts, Items!, Inventory, Pawns, DoorHooks, Notify );
+		try
+		{
+			await Doors.Load();
+		}
+		catch ( Exception e )
+		{
+			Logger.Write( "world.load_failed", $"Could not load world doors: {e.Message}" );
+		}
+
 		Characters.OnLoadedAsync = async ( session, character ) =>
 		{
 			var ctx = Resolve( session.Connection );
@@ -436,6 +455,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		InventoryAdminCommands.Register( Commands, Characters, Items!, Inventory );
 		EconomyCommands.Register( Commands, Characters, Wallet );
+		DoorCommands.Register( Commands, Characters, Factions, Pawns, Doors );
 
 		IsReady = true;
 		Logger.Write( "server.start", $"Nexus started in {Mode} mode (persistent: {Persistence.IsDurable})",

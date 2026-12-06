@@ -71,7 +71,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] Distributeur de rations (CID, cooldown, contenu selon le statut)
 - [x] Vendeurs (PNJ ou terminal) avec stock et restrictions
 - [x] Salaires de faction
-- [ ] Portes : publiques, de faction, attribuées ; clés
+- [x] Portes : publiques, de faction, attribuées ; clés
 - [ ] *(P1)* Travail, commerce UTC, licences, loyers
 
 **Critères MVP :** un citoyen récupère sa ration, achète de l'eau chez un vendeur, refuse la ration avant la fin du cooldown ; un appartement attribué n'ouvre qu'à son occupant et à la PC.

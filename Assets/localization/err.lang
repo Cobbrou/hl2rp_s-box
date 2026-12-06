@@ -383,5 +383,25 @@
   "hl2.vendor.status_required": {
     "fr": "Votre statut civique ne permet pas d'accéder à ce comptoir.",
     "en": "Your civic status does not allow access to this counter."
+  },
+  "door.locked": {
+    "fr": "Cette porte est verrouillée.",
+    "en": "This door is locked."
+  },
+  "door.no_access": {
+    "fr": "Vous n'avez pas l'accès requis pour cette porte.",
+    "en": "You do not have access to this door."
+  },
+  "door.none_looked_at": {
+    "fr": "Regardez une porte à proximité.",
+    "en": "Look at a nearby door."
+  },
+  "door.wrong_key": {
+    "fr": "Cette clé ne correspond pas à cette serrure.",
+    "en": "This key does not fit this lock."
+  },
+  "door.no_key_item": {
+    "fr": "Aucun objet clé n'est configuré sur ce serveur.",
+    "en": "No key item is configured on this server."
   }
 }

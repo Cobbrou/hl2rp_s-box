@@ -38,7 +38,7 @@ public sealed class RoleDefinition
 		{
 			Name = Admin,
 			Inherits = Moderator,
-			Permissions = { "nexus.admin.ban", "nexus.admin.whitelist", "nexus.admin.character.*", "nexus.admin.item.*", "nexus.admin.money.*", "nexus.admin.event" }
+			Permissions = { "nexus.admin.ban", "nexus.admin.whitelist", "nexus.admin.character.*", "nexus.admin.item.*", "nexus.admin.money.*", "nexus.admin.doors", "nexus.doors.assign", "nexus.admin.event" }
 		},
 		new RoleDefinition
 		{

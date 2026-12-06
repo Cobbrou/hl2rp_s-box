@@ -8,7 +8,7 @@
   "MaxCharactersPerAccount": 1,
   "MembersRecognizeEachOther": true,
   "Models": [ "models/citizen_human/human.vmdl" ],
-  "Permissions": [],
+  "Permissions": [ "hl2.doors.override", "nexus.doors.assign" ],
   "Tags": [],
   "Salary": { "Amount": 25, "IntervalMinutes": 30 },
   "Classes": [

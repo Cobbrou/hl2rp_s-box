@@ -23,5 +23,7 @@
   "hl2.ration_standard.name": { "fr": "Ration standard", "en": "Standard Ration" },
   "hl2.ration_standard.desc": { "fr": "Paquet scellé de l'Union contenant eau, barre nutritive et allocation en jetons.", "en": "Sealed Union package containing water, nutrient bar and token stipend." },
   "hl2.ration_loyalist.name": { "fr": "Ration loyaliste", "en": "Loyalist Ration" },
-  "hl2.ration_loyalist.desc": { "fr": "Ration améliorée destinée aux citoyens loyaux envers l'Union.", "en": "Enhanced ration issued to citizens loyal to the Union." }
+  "hl2.ration_loyalist.desc": { "fr": "Ration améliorée destinée aux citoyens loyaux envers l'Union.", "en": "Enhanced ration issued to citizens loyal to the Union." },
+  "hl2.key.name": { "fr": "Clé de logement", "en": "Apartment Key" },
+  "hl2.key.desc": { "fr": "Clé métallique ouvrant une porte ou un logement précis.", "en": "Metal key fitting a specific door or apartment." }
 }

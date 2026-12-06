@@ -124,5 +124,20 @@
   "vendor.stock_count": { "fr": "Stock : {Stock} / {Max}", "en": "Stock: {Stock} / {Max}" },
   "vendor.bought": { "fr": "Acheté {Qty} × {Item} pour {Price} jetons.", "en": "Bought {Qty} × {Item} for {Price} tokens." },
   "vendor.sold": { "fr": "Vendu {Item} pour {Price} jetons.", "en": "Sold {Item} for {Price} tokens." },
-  "vendor.hint": { "fr": "Échap ou clic à l'extérieur pour fermer", "en": "Esc or click outside to close" }
+  "vendor.hint": { "fr": "Échap ou clic à l'extérieur pour fermer", "en": "Esc or click outside to close" },
+  "item.action.use_key": { "fr": "Utiliser sur la porte visée", "en": "Use on looked-at door" },
+  "item.tip.key_door": { "fr": "Ouvre", "en": "Unlocks" },
+  "door.default": { "fr": "Porte", "en": "Door" },
+  "door.public": { "fr": "publique", "en": "public" },
+  "door.locked_suffix": { "fr": "(Verrouillée)", "en": "(Locked)" },
+  "door.open": { "fr": "Ouvrir", "en": "Open" },
+  "door.close": { "fr": "Fermer", "en": "Close" },
+  "door.lock": { "fr": "Verrouiller", "en": "Lock" },
+  "door.unlock": { "fr": "Déverrouiller", "en": "Unlock" },
+  "door.knock": { "fr": "Frapper à la porte", "en": "Knock" },
+  "door.locked": { "fr": "Porte verrouillée.", "en": "Door locked." },
+  "door.unlocked": { "fr": "Porte déverrouillée.", "en": "Door unlocked." },
+  "door.knock_heard": { "fr": "Quelqu'un frappe à la porte ({Door}).", "en": "Someone knocks on the door ({Door})." },
+  "door.assigned_to_you": { "fr": "La porte « {Door} » vous a été attribuée.", "en": "The door \"{Door}\" has been assigned to you." },
+  "door.key_received": { "fr": "Vous avez reçu une clé pour « {Door} ».", "en": "You received a key for \"{Door}\"." }
 }

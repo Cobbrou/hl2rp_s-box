@@ -99,5 +99,41 @@
   "withdraw.help": {
     "fr": "Sortir des jetons en objet physique dans votre inventaire (/withdraw <montant>).",
     "en": "Withdraw tokens as a physical item in your inventory (/withdraw <amount>)."
+  },
+  "doorassign.help": {
+    "fr": "Attribuer la porte regardée à un joueur et lui remettre une clé (/doorassign <joueur>).",
+    "en": "Assign the looked-at door to a player and issue a key (/doorassign <player>)."
+  },
+  "doorassign.done": {
+    "fr": "Porte « {Door} » attribuée à {Name}.",
+    "en": "Door \"{Door}\" assigned to {Name}."
+  },
+  "doorunassign.help": {
+    "fr": "Retirer l'attribution de la porte regardée (/doorunassign).",
+    "en": "Remove assignment from the looked-at door (/doorunassign)."
+  },
+  "doorunassign.done": {
+    "fr": "Porte « {Door} » rendue publique.",
+    "en": "Door \"{Door}\" is now public."
+  },
+  "doorgivekey.help": {
+    "fr": "Donner une clé de la porte regardée à un joueur (/doorgivekey <joueur>).",
+    "en": "Give a key for the looked-at door to a player (/doorgivekey <player>)."
+  },
+  "doorgivekey.done": {
+    "fr": "Clé de « {Door} » donnée à {Name}.",
+    "en": "Key for \"{Door}\" given to {Name}."
+  },
+  "doorfaction.help": {
+    "fr": "Restreindre la porte regardée à une faction, ou 'none' pour publique (/doorfaction <faction|none>).",
+    "en": "Restrict the looked-at door to a faction, or 'none' for public (/doorfaction <faction|none>)."
+  },
+  "doorfaction.done": {
+    "fr": "Porte « {Door} » restreinte à : {Faction}.",
+    "en": "Door \"{Door}\" restricted to: {Faction}."
+  },
+  "doorlock.help": {
+    "fr": "Verrouiller ou déverrouiller la porte regardée (/doorlock).",
+    "en": "Lock or unlock the looked-at door (/doorlock)."
   }
 }

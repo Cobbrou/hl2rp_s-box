@@ -1,0 +1,16 @@
+{
+    "BasePrice": 5,
+    "Id": "hl2.key",
+    "Model": "models/dev/box.vmdl",
+    "Width": 1,
+    "BehaviorParams": {},
+    "WorldScale": 0.1,
+    "DisplayName": "#item.hl2.key.name",
+    "Tint": "0.78,0.74,0.52,1",
+    "Description": "#item.hl2.key.desc",
+    "Behavior": "Key",
+    "Height": 1,
+    "Category": "key",
+    "Flags": [],
+    "MaxStack": 1
+}
