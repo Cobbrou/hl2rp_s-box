@@ -25,7 +25,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 ## M1 — Personnages
 - [x] Ressources `FactionDefinition` (classes et rangs imbriqués : `ClassDefinition`, `RankDefinition`) + `FactionRegistry`
 - [x] Factions HL2 de base en données : Citoyens (`hl2.citizen`), PC (`hl2.cp`), sans mécaniques spécifiques
-- [x] Menu principal + création de personnage + sélection + suppression (délai de grâce) : `CharacterService`, `CharacterNet`, UI `CharacterMenu`, commande `/charmenu` (aperçu 3D du modèle et écran des règles reportés)
+- [x] Menu principal + création de personnage + sélection + suppression (délai de grâce) : `CharacterService`, `CharacterNet`, UI `CharacterMenu`, commande `/charmenu` (refondu avec aperçu 3D rotatif `CharacterPreviewPanel`, caméra animée `MenuCameraController`, onglets Options et Règles)
 - [x] Spawn du pawn après sélection ; position sauvegardée à la déconnexion (+ sauvegarde auto toutes les 60 s)
 - [x] Whitelists + commandes `/whitelist`, `/setfaction`, `/setrank` (+ `/setclass`, whitelist d'un compte hors ligne par SteamID)
 - [x] Reconnaissance (se présenter, affichage nom / description) : `/introduce [nom]`, `RecognitionService` (noms envoyés uniquement à qui les connaît), étiquette `LookAtLabel`, faction `MembersRecognizeEachOther` (PC)
@@ -61,10 +61,6 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 
 ---
 
-## 🎯 MVP jouable = M0 → M3 + M4 (partiel) + M5 (partiel)
-
----
-
 ## M4 — Ville et économie
 - [x] Porte-monnaie (jetons) + logs `money.*`
 - [x] Item CID (P0) + action « Montrer son CID »
@@ -72,7 +68,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] Vendeurs (PNJ ou terminal) avec stock et restrictions
 - [x] Salaires de faction
 - [x] Portes : publiques, de faction, attribuées ; clés
-- [ ] *(P1)* Travail, commerce UTC, licences, loyers
+- [ ] *(Reporté en M6A)* Travail, commerce UTC, licences, loyers
 
 **Critères MVP :** un citoyen récupère sa ration, achète de l'eau chez un vendeur, refuse la ration avant la fin du cooldown ; un appartement attribué n'ouvre qu'à son occupant et à la PC.
 
@@ -82,9 +78,9 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] Nom d'unité généré pour la PC, voix et masque (filtre audio)
 - [x] Menottes, fouille (P0), escorte, assommer (P1)
 - [x] Datafile simple (P0 : notes et infractions) puis complet (P1 : PL, BOL, statut)
-- [x] Terminal Combine (UI)
-- [x] HUD PC (visière), biosignal
-- [x] Niveau d'alerte urbaine
+- [x] Terminal Combine (UI) + Terminal citoyen
+- [x] HUD PC (visière diégétique, séquence de boot, waypoints 3D), biosignal, bannière d'alerte urbaine
+- [x] Niveau d'alerte urbaine + atmosphère dynamique (post-processing, brouillard, ambiance sonore)
 - [x] `/dispatch`, `/request`, `/r` (radio), `/v` (répliques)
 - [x] Verrous Combine, champs de force
 
@@ -92,24 +88,122 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 
 ---
 
-## M6 — Profondeur RP (P1)
-- [ ] UTC complète (classes, licences, commandes de stock)
-- [ ] Groupes (organisations joueurs), fréquences radio privées
-- [ ] Craft (établis + recettes en données)
-- [ ] Contrebande (flag `illegal`, conséquences)
-- [ ] Vortigaunts (états, capacités)
-- [ ] OTA (slots selon l'alerte)
-- [ ] Administration civile + Breencasts
-- [ ] Animations RP
-- [ ] Tickets staff, panneau admin complet
+## 🎯 MVP jouable complet = M0 → M5 + M5.5
 
-## M7 — Bêta publique
-- [ ] `HttpProvider` + backend + sauvegardes automatiques
-- [ ] Équilibrage de l'économie (télémétrie : jetons par heure et par faction)
-- [ ] Localisation anglaise
-- [ ] Map dédiée (voir `10-risques-questions.md`, contenu)
-- [ ] Tests de charge (objectif : 32 joueurs ou plus)
-- [ ] Documentation pour les opérateurs de serveur
+---
 
-## M8 — Plus tard (P2)
-Outlands et récupération, caméras et scanners, blessures localisées, faim et soif (optionnel), notes écrites, éditeur d'events avancé, multi-serveur.
+## M5.5 — Finalisation MVP & Validation serveur dédié
+**Objectif :** combler les manques identifiés dans M0 → M5 et valider le MVP en conditions réelles avant d'empiler les systèmes P1 (objectif : session de 2 h à 20 joueurs sans intervention technique, `01-vision.md` §6).
+
+### Bloquants MVP
+- [ ] **Cycle de mort, réapparition (NLR) et `/pk`** *(M1 / M3 / M4)* : état mort à `0 PV`, écran/timer de respawn avec rappel NLR, log `combat.death`, perte configurable d'items à la mort (Q5), commande `/pk` (archivage du personnage)
+- [ ] **Commandes staff MVP** *(M0 / M1 / M4)* : `/kick`, `/ban` (avec parsing de durée), `/unban`, `/charname`, `/chardesc`, `/event`, `/logs` (minimal), `/config set`, panneau admin P0 minimal (`F4`)
+- [ ] **Équipement de départ et spawns par faction** *(M1 / M3 / M5)* : `StartingItems` / `ExtraItems` et tags `SpawnPoint` sur `FactionDefinition` (ex. matraque/menottes pour la PC, spawn gare pour citoyens / Nexus pour PC)
+- [ ] **Validation multijoueur sur serveur dédié & tests** *(M0 → M5)* : vérifier tous les points 🔍 (`[Rpc.Host]` statiques à 2+ clients, unicité de `Network.OwnerId` entre clients, `FileSystem.Data` sur dédié), documenter le lancement d'un serveur dédié local, créer la checklist de non-régression `docs/tests/` (`11-conventions.md` §5) et un projet `UnitTests/` pour la logique de domaine C# pure
+
+### Raccords fonctionnels et dette M0 → M5
+- [ ] *(M0)* Contrôles de cohérence de mouvement côté hôte (vitesse max / téléportation suspecte journalisés, ADR 0001 §4)
+- [ ] *(M0)* Sauvegarde résiliente dans `JsonFileProvider` (copie `.bak` avant écrasement pour limiter le risque de troncature sur crash) + nettoyage ou clarification du rôle de `menu.scene`
+- [ ] *(M1)* Commandes de promotion en RP (`/promote`, `/demote`) exploitant `RankDefinition.CanPromoteUpToOrder` (déjà configuré sur `dvl` et `sec`)
+- [ ] *(M1)* Se présenter à toutes les personnes à portée de voix (`/introduce` de zone) + menu personnage `F1` (infos, modification de la description, reconnaissances)
+- [ ] *(M1)* Règles du serveur configurables depuis `FileSystem.Data` avec acceptation obligatoire au premier lancement + récapitulatif CID dans la création de personnage
+- [ ] *(M2)* Indicateur 3D au-dessus de la tête (« en train d'écrire / de parler »), son discret à la mention de son nom en chat, commandes de modération chat (mute OOC, toggle OOC global)
+- [ ] *(M3)* Items persistants au sol dans `WorldStateRecord` (rechargement au redémarrage + commande staff pour épingler/désépingler un item)
+- [ ] *(M3)* Soins applicables sur un autre joueur (interaction `E` / item médical) afin de rendre jouables `HELIX` et UTC Médical
+- [ ] *(M3)* Retour visuel et sonore des armes : rechargement rapide (touche `R`), effets/sons de tir et d'impact, attachement du worldmodel en main (en lien avec la piste Assets)
+- [ ] *(M4)* Lien automatique **Logement ↔ Datafile** (`/doorassign` / `/doorunassign` met à jour `DatafileRecord.Housing` et journalise l'entrée) + amendes PC (puits de jetons)
+- [ ] *(M5)* Suppression des chaînes FR codées en dur dans le Schema (`CombineHudSystem`, `DatafileService` → clés `.lang`)
+- [ ] *(M5)* Procédure RP de déclaration de perte / réémission de CID, bascule mode non létal / létal de la matraque électrique, ragdoll lors de l'inconscience, annonces ambiantes automatiques d'Overwatch
+
+**Critères :** sur un serveur dédié avec au moins 3 clients, un joueur tué réapparaît proprement après délai avec log `combat.death` ; un admin `/kick` et `/ban` un joueur ; une recrue PC spawne au Nexus avec son équipement de départ ; un appartement attribué apparaît dans le datafile ; tous les points 🔍 réseau de M0 → M5 sont vérifiés et passés en ✅.
+
+---
+
+## M6A — Vie civile, Travail & Économie vivante (P1)
+**Objectif :** donner aux citoyens une boucle quotidienne riche, légale et créatrice d'interactions RP.
+
+- [ ] **Travail sur map** : points d'activité (usine, nettoyage, tri de colis) avec mini-interaction minutée, rémunération en jetons / PL, cooldowns et plafonds horaires anti-farm
+- [ ] **UTC complète** : faction `hl2.cwu`, classes **Commerce**, **Médical**, **Maintenance**, **Administration**, rangs (Employé → Superviseur → Directeur) et promotions déléguées en RP
+- [ ] **Commerce joueur & licences** : licences (`Card`) délivrées par l'UTC Administration, boutiques gérées par des joueurs (prix libres, commande de stock avec livraison différée)
+- [ ] **Logements & loyers** : baux récurrents avec loyer en jetons, relance / expulsion automatique ou signalement PC en cas d'impayé, copie de clés par un serrurier UTC
+- [ ] **Base d'item `Outfit`** : changement de modèle / bodygroups à l'équipement (uniformes UTC, tenues civiles variées, équipements spécialisés)
+- [ ] **Animations RP (`F3`)** : mains en l'air, mains derrière la tête, s'agenouiller, s'asseoir, salut, poses d'attente (essentiel pour les contrôles PC)
+
+**Critères :** un citoyen travaille à l'usine jusqu'au plafond horaire, paie son loyer, obtient une licence UTC et ouvre une boutique approvisionnée par commandes de stock ; lors d'un contrôle PC, il met les mains en l'air via `F3`.
+
+---
+
+## M6B — Clandestinité, Contrebande & Survie (P1)
+**Objectif :** activer le contre-pouvoir citoyen sans casser l'anti-métagaming (ADR 0004).
+
+- [ ] **Groupes (organisations joueurs)** : création sous conditions, rôles internes (Chef, Membre, Recrue), invitations, panneau de groupe dans `F1`, réplication strictement réservée aux membres (jamais de fuite aux non-membres)
+- [ ] **Infrastructures clandestines** : coffres / planques partagés persistants de groupe, fréquences radio privées réservées ou partagées
+- [ ] **Contrebande** : exploitation complète du flag `illegal` (signalement lors d'une fouille, visibilité d'arme équipée, conséquences automatiques ou assistées dans le datafile), **faux CID** (numéro falsifié détectable au terminal Combine)
+- [ ] **Craft** : établis (`WorldWorkbench`) + ressources de recettes `.recipe` dans `Assets/data/recipes/` (entrées, sorties, outil requis, durée, restriction faction/groupe, UI dédiée avec ingrédients manquants surlignés)
+- [ ] **Système médical P1** (`04-mecaniques.md` §8) : saignement stoppé par bandage, inconscience automatique sous un seuil de PV avant la mort (permettant secours ou arrestation), efficacité de soin accrue pour `HELIX` et UTC Médical
+
+**Critères :** deux citoyens forment un groupe secret avec coffre et fréquence radio privés invisibles pour la PC ; un citoyen fabrique un crochet sur un établi, porte un faux CID et de la contrebande détectée à la fouille ; un joueur gravement blessé tombe inconscient avant de mourir et peut être stabilisé par un médecin.
+
+---
+
+## M6C — Factions avancées & Appareil Combine (P1)
+**Objectif :** compléter l'écosystème des factions HL2 et l'oppression bureaucratique/militaire de la Cité.
+
+- [ ] **Administration Civile & Breencasts** : faction `hl2.admin` (1 à 3 slots), commande `/broadcast`, écrans Breencast 3D dans la map (texte/visuel piloté par `/broadcast` ou planning automatique), leviers politiques (rations doublées/réduites, budget UTC)
+- [ ] **OTA (Unité transhumaine)** : faction `hl2.ota`, classes (Soldat, Garde Nova Prospekt, Élite), slots dynamiques pilotés par le niveau d'alerte urbaine (`MaxSlots` par alerte sur `FactionDefinition`), filtre vocal et répliques Overwatch
+- [ ] **Vortigaunts** : faction `hl2.vortigaunt`, états `Asservi` / `Libre` dans `Character.Data` (bio-entraves désactivant les capacités), capacités vortales (soin, décharge) à cooldown, langue vortigese transformée pour les non-initiés avec drapeau d'apprentissage (Q9)
+- [ ] **Détention & cellules du Nexus** : mise en cellule avec timer d'incarcération, suivi dans le datafile, libération automatique ou anticipée par la PC
+
+**Critères :** l'Administrateur diffuse un Breencast visible sur les écrans de la place centrale ; le passage en Jugement autonome débloque les slots OTA ; un Vortigaunt asservi ne peut pas utiliser ses capacités et parle en vortigese incompréhensible aux non-initiés.
+
+---
+
+## M6D — Administration, Mapping en jeu & Outils d'Événements (P1)
+**Objectif :** livrer des outils staff et d'événement de premier ordre (`01-vision.md` pilier #6) et permettre d'aménager n'importe quelle map sans recompiler.
+
+- [ ] **Panneau Admin complet (`F4`)** : joueurs connectés, actions rapides (TP, heal, observateur, kick/ban, édition perso/inventaire), gestion des whitelists, vue staff des groupes privés (ADR 0004)
+- [ ] **Tickets staff (`/report`)** : création avec position, horodatage et joueurs proches ; file de tickets dans le panneau staff (réclamer, TP, fermer avec note) + notification sonore
+- [ ] **Lecteur de logs en jeu** : consultation filtrable par type, joueur, personnage, période et texte
+- [ ] **Outils d'aménagement de map en jeu** : poser, configurer et persister vendeurs, portes, verrous Combine, champs de force, distributeurs, terminaux, conteneurs, points de travail et spawns depuis le jeu (sans toucher à la `.scene`)
+- [ ] **Outils d'événements** : spawn contrôlé de props et PNJ d'event, déclenchement manuel d'effets sonores/visuels d'alerte, narration globale `/event`
+
+**Critères :** un joueur ouvre un ticket `/report`, un modérateur le réclame, consulte les logs récents filtrés sur un litige et résout la situation ; un admin aménage un nouveau point vendeur et un casier persistant en jeu puis lance un mini-event sans redémarrer.
+
+---
+
+## Piste parallèle — Direction Artistique, Assets & Map (Q1 / R2)
+**Objectif :** lever le risque contenu (`10-risques-questions.md` R1/R2/Q1) en parallèle de M6 pour ne pas bloquer M7.
+
+- [ ] **Trancher Q1 / R2** : vérifier le support de montage HL2 (`Facepunch/sbox-mounts`) ou acter un pipeline d'assets originaux/communautaires sous licence compatible (ADR dédié)
+- [ ] **Modèles de personnages & équipements** : modèles distincts pour Citoyens, UTC, PC, OTA et Vortigaunts ; worldmodels d'armes visibles en main
+- [ ] **Identité sonore diégétique** : sons dédiés pour portes, verrous Combine, champs de force, menottes, distributeur de rations, tirs/rechargement, voix PC/Overwatch
+- [ ] **Map dédiée (Cité 45)** : intégration des lieux types (`02-lore-setting.md` §2) — gare d'arrivée, place centrale + écran Breencast, blocs d'appartements, distribution de rations, locaux UTC, usine, Nexus PC (cellules/armurerie), canaux/égouts
+
+**Critères :** chaque faction est reconnaissable visuellement au premier coup d'œil sans étiquette ; la map dédiée supporte toute la boucle M0 → M6 sans zones vides ni erreurs de collision.
+
+---
+
+## M7 — Production, Backend & Bêta publique
+**Objectif :** fiabiliser le gamemode pour une exploitation continue à 32+ joueurs.
+
+- [ ] **`HttpProvider` + backend externe** (Q11 : ASP.NET + PostgreSQL / PocketBase / Supabase) + sauvegardes automatiques horodatées et procédure de restauration testée
+- [ ] **Équilibrage de l'économie** : télémétrie (jetons générés/dépensés par heure et par faction), ajustement des rations, salaires, loyers et prix vendeurs
+- [ ] **Audit sécurité & anti-métagaming** : revue systématique de tous les `[Rpc.Host]` et `[Sync]`, masquage réseau des observateurs (`Network Visibility`), validation anti-duplication sous charge
+- [ ] **Audit i18n (FR / EN)** : vérification de l'absence de chaînes en dur et relecture complète des fichiers `.lang` anglais (parité déjà posée en M0–M5)
+- [ ] **Outils opérateurs & intégration communauté** : webhooks Discord (logs critiques, tickets sans staff en ligne, alertes duplication/économie), import/export de configuration de map (`WorldState`), documentation complète pour les opérateurs de serveur
+- [ ] **Onboarding joueur** : expérience de premier spawn à la gare d'arrivée (guide discret / premier contrôle)
+- [ ] **Tests de charge** : objectif 32 joueurs ou plus sur serveur dédié Linux/Windows, profilage réseau et serveur
+
+**Critères :** un serveur dédié tourne 48 h en bêta publique à 32 joueurs sans perte de données, sans fuite d'information privée vérifiée au réseau et avec une économie stable mesurée par télémétrie.
+
+---
+
+## M8 — Post-v1 / Écosystème (P2)
+Idées et extensions après la v1.0, à prioriser selon les retours communautaires :
+
+- **Outlands & récupération** : points de fouille aléatoires hors des murs, danger contrôlé (PNJ headcrabs / zombies)
+- **Surveillance & guerre électronique** : caméras et scanners Combine (détection anticitoyens / armes visibles → alerte HUD PC), scanner de fréquences PC, brouilleurs radio de résistance, piratage de terminaux
+- **Simulation avancée** : blessures localisées (jambe/bras), faim et soif (module optionnel désactivé par défaut, Q3), notes écrites / affiches murales (`Readable`)
+- **Aménagement de logement encadré** : mobilier persistant achetable dans son appartement attribué (strictement borné, sans dérive prop-building DarkRP)
+- **Architecture & écosystème** : extraction de `Code/Framework/` en **Library** S&Box dédiée (`05-architecture.md` §4), système de plugins communautaires, panel web d'administration adossé au backend `HttpProvider`
+- **Exploitation avancée** : éditeur d'events avancé, instantanés narratifs de Cité, multi-serveur partagé
