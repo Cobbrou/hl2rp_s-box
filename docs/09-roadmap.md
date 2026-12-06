@@ -82,7 +82,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] Nom d'unité généré pour la PC, voix et masque (filtre audio)
 - [x] Menottes, fouille (P0), escorte, assommer (P1)
 - [x] Datafile simple (P0 : notes et infractions) puis complet (P1 : PL, BOL, statut)
-- [ ] Terminal Combine (UI)
+- [x] Terminal Combine (UI)
 - [ ] HUD PC (visière), biosignal
 - [x] Niveau d'alerte urbaine
 - [ ] `/dispatch`, `/request`, `/r` (radio), `/v` (répliques)

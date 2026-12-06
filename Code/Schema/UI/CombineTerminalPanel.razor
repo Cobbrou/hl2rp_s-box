@@ -1,0 +1,243 @@
+@using System
+@using Sandbox.UI
+@using Nexus.HL2.Combine
+@using Nexus.HL2.Identity
+@namespace Nexus.HL2.UI
+@inherits PanelComponent
+
+<root class="@(IsOpen ? "open" : "closed")" onclick="@Close">
+	@if ( IsOpen && Session != null )
+	{
+		<div class="terminal-window" onclick="@StopPropagation">
+			<div class="terminal-header">
+				<div class="header-left">
+					<div class="header-badge">OVERWATCH // DATA-LINK</div>
+					<div class="header-title">#hl2.terminal.ui.title</div>
+				</div>
+				<div class="header-right">
+					<div class="header-meta">@Session.OperatorUnit</div>
+					<div class="alert-pill" style="border-color: @CurrentAlertColor; color: @CurrentAlertColor;">@CurrentAlertLabel</div>
+					<div class="close-btn" onclick="@Close">[X]</div>
+				</div>
+			</div>
+
+			<div class="terminal-tabs">
+				<div class="tab @(ActiveTab == 0 ? "active" : "")" onclick="@(() => SetTab( 0 ))">#hl2.terminal.tab.datafiles</div>
+				<div class="tab @(ActiveTab == 1 ? "active" : "")" onclick="@(() => SetTab( 1 ))">#hl2.terminal.tab.bol (@BolList.Count)</div>
+				<div class="tab @(ActiveTab == 2 ? "active" : "")" onclick="@(() => SetTab( 2 ))">#hl2.terminal.tab.alert_units (@Session.Units.Count)</div>
+			</div>
+
+			@if ( ActiveTab == 0 )
+			{
+				<div class="datafiles-body">
+					<div class="search-column">
+						<div class="search-bar">
+							<TextEntry @ref="SearchEntry" Placeholder="@SearchPlaceholder" onsubmit="@SubmitSearch" />
+							<div class="action-btn" onclick="@SubmitSearch">#hl2.terminal.search</div>
+						</div>
+
+						<div class="result-list">
+							@if ( SearchResults.Count == 0 )
+							{
+								<div class="empty-msg">#hl2.terminal.no_results</div>
+							}
+							else
+							{
+								@foreach ( var item in SearchResults )
+								{
+									var selected = ActiveDatafile != null && ActiveDatafile.Cid == item.Cid;
+									<div class="result-row @(selected ? "selected" : "") @(item.IsAnticitizen ? "anticitizen" : item.IsBol ? "bol" : "")"
+										 onclick="@(() => OpenDatafile( item.Cid ))">
+										<div class="row-top">
+											<span class="cid-tag">#@item.Cid</span>
+											<span class="citizen-name">@item.CharacterName</span>
+										</div>
+										<div class="row-bottom">
+											<span class="status-tag status-@item.CivilStatusId">@TranslateToken( item.CivilStatusKey )</span>
+											<span class="lp-tag">@item.LoyaltyPoints PL</span>
+											@if ( item.IsAnticitizen )
+											{
+												<span class="flag-pill flag-ac">AC</span>
+											}
+											else if ( item.IsBol )
+											{
+												<span class="flag-pill flag-bol">BOL</span>
+											}
+										</div>
+									</div>
+								}
+							}
+						</div>
+					</div>
+
+					<div class="detail-column">
+						@if ( ActiveDatafile == null )
+						{
+							<div class="empty-detail">#hl2.terminal.select_citizen</div>
+						}
+						else
+						{
+							<div class="dossier-header">
+								<div class="dossier-id">
+									<div class="dossier-name">@ActiveDatafile.CharacterName</div>
+									<div class="dossier-cid">CID #@ActiveDatafile.Cid @if ( !string.IsNullOrEmpty( ActiveDatafile.Housing ) ) { <span>| @ActiveDatafile.Housing</span> }</div>
+								</div>
+								<div class="dossier-metrics">
+									<div class="status-badge status-@ActiveDatafile.CivilStatusId">@TranslateToken( ActiveDatafile.CivilStatusKey )</div>
+									<div class="lp-box">@ActiveDatafile.LoyaltyPoints PL</div>
+								</div>
+							</div>
+
+							<div class="flags-strip">
+								@if ( ActiveDatafile.Flags.Count == 0 )
+								{
+									<div class="flag-none">#hl2.terminal.no_flags</div>
+								}
+								else
+								{
+									@foreach ( var f in ActiveDatafile.Flags )
+									{
+										<div class="flag-pill @(f == "anticitizen" ? "flag-ac" : "flag-bol")">@f.ToUpperInvariant()</div>
+									}
+								}
+							</div>
+
+							@if ( ActiveDatafile.CanEdit || ActiveDatafile.CanModifyLoyalty || ActiveDatafile.CanManageBol )
+							{
+								<div class="controls-box">
+									<div class="input-row">
+										<TextEntry @ref="NoteEntry" Placeholder="@NotePlaceholder" />
+									</div>
+									<div class="buttons-row">
+										@if ( ActiveDatafile.CanEdit )
+										{
+											<div class="action-btn" onclick="@(() => SubmitEntry( "note" ))">#hl2.terminal.add_note</div>
+											<div class="action-btn warn" onclick="@(() => SubmitEntry( "infraction" ))">#hl2.terminal.add_infraction</div>
+										}
+										@if ( ActiveDatafile.CanModifyLoyalty )
+										{
+											<div class="action-btn danger" onclick="@(() => SubmitLoyalty( -10 ))">-10 PL</div>
+											<div class="action-btn danger" onclick="@(() => SubmitLoyalty( -5 ))">-5 PL</div>
+											<div class="action-btn ok" onclick="@(() => SubmitLoyalty( 5 ))">+5 PL</div>
+											<div class="action-btn ok" onclick="@(() => SubmitLoyalty( 10 ))">+10 PL</div>
+										}
+										@if ( ActiveDatafile.CanManageBol )
+										{
+											<div class="action-btn warn" onclick="@(() => SubmitFlag( "bol" ))">#hl2.terminal.toggle_bol</div>
+											<div class="action-btn danger" onclick="@(() => SubmitFlag( "anticitizen" ))">#hl2.terminal.toggle_ac</div>
+										}
+									</div>
+								</div>
+							}
+
+							<div class="entries-list">
+								@for ( var i = ActiveDatafile.Entries.Count - 1; i >= 0; i-- )
+								{
+									var entry = ActiveDatafile.Entries[i];
+									var num = (i + 1).ToString( "D4" );
+									<div class="entry-card entry-@entry.Type">
+										<div class="entry-meta">
+											<span class="entry-num">ENTRÉE @num</span>
+											<span class="entry-type">@entry.Type.ToUpperInvariant()</span>
+											<span class="entry-author">@entry.Author</span>
+											<span class="entry-time">@entry.At.ToString( "yyyy-MM-dd HH:mm" ) UTC</span>
+											@if ( ActiveDatafile.CanDeleteEntry )
+											{
+												<span class="entry-delete" onclick="@(() => DeleteEntry( entry.Id ))">[SUPPR]</span>
+											}
+										</div>
+										<div class="entry-text">@entry.Text</div>
+									</div>
+								}
+							</div>
+						}
+					</div>
+				</div>
+			}
+			else if ( ActiveTab == 1 )
+			{
+				<div class="bol-body">
+					@if ( BolList.Count == 0 )
+					{
+						<div class="empty-detail">#hl2.datafile.bol_none</div>
+					}
+					else
+					{
+						@foreach ( var bol in BolList )
+						{
+							<div class="bol-row @(bol.IsAnticitizen ? "anticitizen" : "bol")" onclick="@(() => JumpToDatafile( bol.Cid ))">
+								<div class="bol-left">
+									<span class="cid-tag">#@bol.Cid</span>
+									<span class="citizen-name">@bol.CharacterName</span>
+									@if ( bol.IsAnticitizen )
+									{
+										<span class="flag-pill flag-ac">ANTICITOYEN</span>
+									}
+									@if ( bol.IsBol )
+									{
+										<span class="flag-pill flag-bol">BOL</span>
+									}
+								</div>
+								<div class="bol-right">
+									<span class="status-tag status-@bol.CivilStatusId">@TranslateToken( bol.CivilStatusKey )</span>
+									<span class="lp-tag">@bol.LoyaltyPoints PL</span>
+									<span class="open-hint">#hl2.terminal.open_dossier</span>
+								</div>
+							</div>
+						}
+					}
+				</div>
+			}
+			else
+			{
+				<div class="alert-units-body">
+					<div class="section-box">
+						<div class="section-title">#hl2.terminal.alert_section</div>
+						<div class="alert-desc" style="color: @CurrentAlertColor;">@CurrentAlertLabel — @CurrentAlertDesc</div>
+						<div class="alert-buttons">
+							@foreach ( var level in AlertLevelInfo.All )
+							{
+								var isCurrent = level == CurrentAlert;
+								var col = AlertLevelInfo.ColorHex( level );
+								<div class="alert-btn @(isCurrent ? "current" : "") @(Session.CanChangeAlert ? "" : "disabled")"
+									 style="@(isCurrent ? $"border-color: {col}; color: {col};" : "")"
+									 onclick="@(() => SelectAlert( level ))">
+									@TranslateKey( AlertLevelInfo.LabelKey( level ) )
+								</div>
+							}
+						</div>
+					</div>
+
+					<div class="section-box units-box">
+						<div class="section-header-row">
+							<div class="section-title">#hl2.terminal.units_section (@Session.Units.Count)</div>
+							<div class="action-btn" onclick="@RefreshUnits">#hl2.terminal.refresh</div>
+						</div>
+						<div class="units-list">
+							@if ( Session.Units.Count == 0 )
+							{
+								<div class="empty-msg">#hl2.terminal.no_units</div>
+							}
+							else
+							{
+								@foreach ( var u in Session.Units )
+								{
+									<div class="unit-row bio-@u.Biosignal">
+										<span class="unit-name">@u.UnitName</span>
+										<span class="unit-meta">@u.Rank / @u.Division</span>
+										<span class="unit-bio bio-@u.Biosignal">@BiosignalLabel( u.Biosignal )</span>
+									</div>
+								}
+							}
+						</div>
+					</div>
+				</div>
+			}
+
+			<div class="terminal-footer">
+				<span>TERMINAL: @Session.TerminalId</span>
+				<span>#hl2.terminal.hint</span>
+			</div>
+		</div>
+	}
+</root>

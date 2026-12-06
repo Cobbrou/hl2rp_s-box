@@ -463,5 +463,9 @@
   "hl2.datafile.entry_not_found": {
     "fr": "Entrée de dossier introuvable.",
     "en": "Datafile entry not found."
+  },
+  "hl2.terminal.denied": {
+    "fr": "Accès refusé : accréditation Combine requise.",
+    "en": "Access denied: Combine clearance required."
   }
 }
