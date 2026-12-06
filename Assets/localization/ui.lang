@@ -217,5 +217,7 @@
   "character.permakilled": {
     "fr": "Votre personnage {Name} a été définitivement tué (PK) par le staff. Motif : {Reason}",
     "en": "Your character {Name} was permanently killed (PK) by staff. Reason: {Reason}"
-  }
+  },
+  "admin.kicked": { "fr": "[Staff] {Staff} a expulsé {Name}. Motif : {Reason}", "en": "[Staff] {Staff} kicked {Name}. Reason: {Reason}" },
+  "admin.banned": { "fr": "[Staff] {Staff} a banni {Name} ({Duration}). Motif : {Reason}", "en": "[Staff] {Staff} banned {Name} ({Duration}). Reason: {Reason}" }
 }

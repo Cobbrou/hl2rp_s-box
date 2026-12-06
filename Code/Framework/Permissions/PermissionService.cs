@@ -17,6 +17,7 @@ public sealed class PermissionService
 	readonly bool localHostIsOwner;
 	readonly Dictionary<string, List<string>> nodesByRole = new( StringComparer.OrdinalIgnoreCase );
 	readonly FactionRegistry factions;
+	readonly Dictionary<string, RoleDefinition> roles;
 
 	/// <param name="config">Owners and role definitions.</param>
 	/// <param name="factions">Faction content, for character nodes.</param>
@@ -27,7 +28,7 @@ public sealed class PermissionService
 		owners = config.Owners.ToHashSet();
 		this.localHostIsOwner = localHostIsOwner;
 
-		var roles = config.Roles
+		roles = config.Roles
 			.Where( r => !string.IsNullOrWhiteSpace( r.Name ) )
 			.GroupBy( r => r.Name, StringComparer.OrdinalIgnoreCase )
 			.ToDictionary( g => g.Key, g => g.Last(), StringComparer.OrdinalIgnoreCase );
@@ -100,4 +101,51 @@ public sealed class PermissionService
 	}
 
 	public bool RoleExists( string role ) => nodesByRole.ContainsKey( role );
+
+	/// <summary>
+	/// The role of an account that may be offline: same rules as <see cref="GetRole"/>, without the local host case.
+	/// </summary>
+	public string GetStoredRole( AccountRecord account )
+	{
+		if ( owners.Contains( account.SteamId ) )
+			return RoleDefinition.Owner;
+
+		var stored = account.Role;
+		if ( string.Equals( stored, RoleDefinition.Owner, StringComparison.OrdinalIgnoreCase ) || !nodesByRole.ContainsKey( stored ) )
+			return RoleDefinition.User;
+
+		return stored;
+	}
+
+	/// <summary>
+	/// Depth of a role in its inheritance chain: <c>user</c> 0, <c>moderator</c> 1… Owner is always the highest.
+	/// Used so staff can only sanction roles below their own.
+	/// </summary>
+	public int RoleLevel( string role )
+	{
+		if ( string.Equals( role, RoleDefinition.Owner, StringComparison.OrdinalIgnoreCase ) )
+			return int.MaxValue;
+
+		var level = 0;
+		var visited = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
+		for ( var current = roles.GetValueOrDefault( role ); current?.Inherits is not null && visited.Add( current.Name ); )
+		{
+			level++;
+			current = roles.GetValueOrDefault( current.Inherits );
+		}
+
+		return level;
+	}
+
+	/// <summary>
+	/// True if a player with <paramref name="callerRole"/> may kick or ban one with <paramref name="targetRole"/>:
+	/// strictly higher role, or owner.
+	/// </summary>
+	public bool Outranks( string callerRole, string targetRole )
+	{
+		if ( string.Equals( targetRole, RoleDefinition.Owner, StringComparison.OrdinalIgnoreCase ) )
+			return false;
+
+		return RoleLevel( callerRole ) > RoleLevel( targetRole );
+	}
 }

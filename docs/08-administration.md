@@ -55,7 +55,7 @@
 | `/report <message>` | user | Ticket au staff (voir §5) |
 
 - Chaque commande est déclarée avec : nom, alias, nœud de permission, signature d'arguments typée (joueur, entier, durée, texte restant), aide.
-- **Implémenté en M0** : `CommandRegistry` (`Code/Framework/Commands/`). Types d'arguments : `Word`, `Integer`, `Player`, `Text` (le type durée viendra avec `/ban`). Le schema enregistre ses propres commandes dans le même registre.
+- **Implémenté en M0** : `CommandRegistry` (`Code/Framework/Commands/`). Types d'arguments : `Word`, `Integer`, `Player`, `Duration` (M5.5, `DurationParser`), `Text`. Le schema enregistre ses propres commandes dans le même registre.
 - Les commandes se tapent **dans le chat** (M2) : une ligne qui commence par `/` et n'est pas une classe de chat part dans `CommandRegistry`. La commande console `nx` (`nx goto Bob`) reste disponible ; elle s'exécute sur l'hôte (`ConVarFlags.Server`).
 - Commandes disponibles : `/goto`, `/bring` (`nexus.admin.teleport`), `/observer` ou `/obs` (`nexus.admin.observer`). Joueurs (sans permission) : `/charmenu` ou `/menu` (quitter le personnage joué, retour au menu des personnages), `/introduce [nom]` ou `/intro` (se présenter à la personne regardée, à 3 m au plus ; faux nom permis).
 - **Implémenté en M1** (`CharacterAdminCommands`) :
@@ -67,6 +67,12 @@
 - **Implémenté en M4** (`EconomyCommands`, `DoorCommands`) : `/givemoney <joueur> <montant>` (`nexus.admin.money.give`, delta positif ou négatif, borné à ≥ 0, journalisé en `money.admin_give`), `/pay <montant>` (donner à la personne regardée, `money.transfer`) et `/withdraw <montant>` (sortir une liasse physique `Currency`, `money.withdraw`). Alerte horaire `money.gain_alert` vers les staffs (`nexus.admin.logs`) si un compte dépasse `economy.hourlyGainAlertThreshold`. Portes : `/doorassign <joueur>`, `/doorunassign`, `/doorgivekey <joueur>`, `/doorlock` (`nexus.doors.assign`, accordé aussi à `hl2.cp`), `/doorfaction <faction|none>` (`nexus.admin.doors`).
 - **Implémenté en M5** (Schema Combine) : `/alert [niveau]` (`hl2.cp.alert.set` / `nexus.admin.event`), `/datafile <cid|nom>` et `/bol` (`hl2.cp.datafile.view`), `/freq [fréquence|combine]` (radio), `/acceptsearch` (accord de fouille volontaire), `/uncuff <joueur>` et `/wakeup <joueur>` (`nexus.admin.character.edit`), ainsi que les classes de chat `/r`, `/dispatch` (`hl2.cp.dispatch`), `/request` et `/v` (`hl2.cp.voicelines`). Suppression d'entrée de datafile réservée à `nexus.admin.datafile.delete` (`superadmin` via `nexus.admin.*`).
 - **Implémenté en M5.5** (mort) : `/pk <joueur> <raison>` ou `/permakill` (`nexus.admin.character.pk`) archive le personnage joué par la cible et la renvoie au menu (log `admin.character.pk`) ; `/slay <joueur>` (tuer, pour tester ou sanctionner) et `/revive <joueur>` (ramener à la vie sur place) avec `nexus.admin.character.edit`.
+- **Implémenté en M5.5** (modération, `ModerationCommands`) :
+  - `/kick <joueur> <raison>` (`nexus.admin.kick`, log `admin.kick`).
+  - `/ban <joueur|steamid> <durée> <raison>` (`nexus.admin.ban`) : bannit un joueur en ligne ou un SteamID hors ligne (même jamais vu), puis expulse toutes ses connexions. `/unban <steamid>` lève ses bannissements actifs ; l'historique est conservé (`ExpiresAt` passe à l'heure de levée).
+  - Durée (`DurationParser`) : nombre seul = minutes ; sinon nombre + unité, chaînables (`s`, `m`, `h`, `d`/`j`, `w`/`sem`, `mo`, `y`/`a`, ex. `1d12h`) ; `0` ou `perm` = permanent ; 10 ans au plus.
+  - **Hiérarchie** : on ne sanctionne qu'un rôle strictement inférieur au sien (profondeur dans la chaîne `inherits` ; `owner` toujours au-dessus et jamais sanctionnable). Un compte hors ligne est jugé sur son rôle enregistré.
+  - Les staffs connectés ayant `nexus.admin.logs` sont prévenus de chaque expulsion et bannissement.
 - Résolution de `<joueur>` : SteamID, nom Steam partiel ou nom RP partiel. En cas d'ambiguïté, on affiche la liste au lieu d'agir.
 - **Toute commande staff est journalisée** (`admin.*`).
 

@@ -93,6 +93,14 @@ public sealed class AccountService
 	}
 
 	/// <summary>
+	/// The account of a SteamID, online or not, or null if it never joined. Throws if the stored document can't be read.
+	/// </summary>
+	public async Task<AccountRecord?> FindOrLoad( ulong steamId )
+	{
+		return FindOnline( steamId ) ?? await persistence.LoadAccount( steamId );
+	}
+
+	/// <summary>
 	/// Grant or revoke a faction whitelist. Works for offline accounts (loaded, changed and saved).
 	/// Logs <c>admin.whitelist.grant</c> / <c>admin.whitelist.revoke</c>.
 	/// </summary>

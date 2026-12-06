@@ -371,6 +371,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		Commands = new CommandRegistry( Accounts, Logger );
 		AdminCommands.Register( Commands, Pawns );
+		ModerationCommands.Register( Commands, Accounts, Bans, PermissionService, Characters );
 		Commands.CharacterName = session =>
 		{
 			var ch = Characters.GetActive( session.Connection );
@@ -576,6 +577,22 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		using ( Rpc.FilterInclude( connection ) )
 		{
 			ReceiveNotification( key, json );
+		}
+	}
+
+	/// <summary>
+	/// Send a localized message to every online player holding <paramref name="node"/> (staff alerts), except <paramref name="except"/>.
+	/// </summary>
+	public void NotifyStaff( string node, string key, Dictionary<string, string>? args = null, Connection? except = null )
+	{
+		if ( Accounts is null )
+			return;
+
+		foreach ( var session in Accounts.Sessions.ToList() )
+		{
+			var ctx = session.Connection.IsActive ? Resolve( session.Connection ) : null;
+			if ( ctx is not null && ctx.Connection != except && ctx.Has( node ) )
+				ctx.Notify( key, args );
 		}
 	}
 

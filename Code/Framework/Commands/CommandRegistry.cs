@@ -140,6 +140,13 @@ public sealed class CommandRegistry
 					values[argument.Name] = number;
 					break;
 
+				case CommandArgumentType.Duration:
+					if ( !DurationParser.TryParse( token, out var duration ) )
+						return CommandResult.Fail( "err.command.bad_duration", new() { ["Value"] = token } );
+					// Zero stands for permanent: the values dictionary can't hold a null.
+					values[argument.Name] = duration ?? TimeSpan.Zero;
+					break;
+
 				case CommandArgumentType.Player:
 					var matches = PlayerResolver.Find( token, accounts.Sessions, CharacterName );
 					if ( matches.Count == 0 )

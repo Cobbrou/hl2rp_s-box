@@ -172,5 +172,12 @@
     "fr": "Permakill : archiver définitivement le personnage joué par un joueur (/pk <joueur> <raison>).",
     "en": "Permakill: permanently archive the character a player is playing (/pk <player> <reason>)."
   },
-  "pk.done": { "fr": "{Name} a été définitivement tué (PK). Motif : {Reason}", "en": "{Name} was permanently killed (PK). Reason: {Reason}" }
+  "pk.done": { "fr": "{Name} a été définitivement tué (PK). Motif : {Reason}", "en": "{Name} was permanently killed (PK). Reason: {Reason}" },
+  "kick.help": { "fr": "Expulser un joueur du serveur (/kick <joueur> <raison>).", "en": "Kick a player from the server (/kick <player> <reason>)." },
+  "kick.done": { "fr": "{Name} a été expulsé. Motif : {Reason}", "en": "{Name} was kicked. Reason: {Reason}" },
+  "ban.help": { "fr": "Bannir un joueur ou un SteamID (/ban <joueur|steamid> <durée> <raison>). Durée : 30m, 12h, 7d, 2w, 1y, 1d12h ; 0 = permanent.", "en": "Ban a player or a SteamID (/ban <player|steamid> <duration> <reason>). Duration: 30m, 12h, 7d, 2w, 1y, 1d12h; 0 = permanent." },
+  "ban.done": { "fr": "{Name} est banni ({Duration}). Motif : {Reason}", "en": "{Name} is banned ({Duration}). Reason: {Reason}" },
+  "ban.permanent": { "fr": "permanent", "en": "permanent" },
+  "unban.help": { "fr": "Lever les bannissements actifs d'un SteamID (/unban <steamid>).", "en": "Lift the active bans of a SteamID (/unban <steamid>)." },
+  "unban.done": { "fr": "Le SteamID {Name} n'est plus banni.", "en": "SteamID {Name} is no longer banned." }
 }

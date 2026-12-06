@@ -31,6 +31,15 @@ public sealed class CommandContext
 	public int GetInt( string name ) => Get<int>( name );
 	public string GetText( string name ) => Get<string>( name );
 
+	/// <summary>
+	/// A <see cref="CommandArgumentType.Duration"/> argument: null means permanent.
+	/// </summary>
+	public TimeSpan? GetDuration( string name )
+	{
+		var value = Get<TimeSpan>( name );
+		return value == TimeSpan.Zero ? null : value;
+	}
+
 	T Get<T>( string name )
 	{
 		if ( values.TryGetValue( name, out var value ) && value is T typed )

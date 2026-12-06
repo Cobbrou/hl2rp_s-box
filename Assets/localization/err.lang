@@ -509,5 +509,10 @@
   "death.no_speech": {
     "fr": "Les morts ne parlent pas. Utilisez le OOC ou le LOOC.",
     "en": "The dead do not speak. Use OOC or LOOC."
-  }
+  },
+  "command.bad_duration": { "fr": "Durée invalide : « {Value} ». Exemples : 30m, 12h, 7d, 2w, 1y, 1d12h ; 0 = permanent.", "en": "Invalid duration: \"{Value}\". Examples: 30m, 12h, 7d, 2w, 1y, 1d12h; 0 = permanent." },
+  "command.bad_steamid": { "fr": "SteamID invalide : « {Value} ».", "en": "Invalid SteamID: \"{Value}\"." },
+  "command.target_immune": { "fr": "Vous ne pouvez pas sanctionner {Name} : son rôle est égal ou supérieur au vôtre.", "en": "You cannot sanction {Name}: their role is equal to or higher than yours." },
+  "ban.not_banned": { "fr": "Le SteamID {Name} n'a aucun bannissement actif.", "en": "SteamID {Name} has no active ban." },
+  "connection.kicked": { "fr": "Vous avez été expulsé du serveur. Motif : {Reason}", "en": "You were kicked from the server. Reason: {Reason}" }
 }
