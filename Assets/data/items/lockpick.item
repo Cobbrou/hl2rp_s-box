@@ -1,0 +1,20 @@
+{
+    "BasePrice": 90,
+    "Id": "hl2.lockpick",
+    "Model": "models/dev/box.vmdl",
+    "Width": 1,
+    "BehaviorParams": {
+        "toolType": "lockpick"
+    },
+    "WorldScale": 0.13,
+    "DisplayName": "#item.hl2.lockpick.name",
+    "Tint": "0.72,0.34,0.26,1",
+    "Description": "#item.hl2.lockpick.desc",
+    "Behavior": "Tool",
+    "Height": 1,
+    "Category": "tool",
+    "Flags": [
+        "illegal"
+    ],
+    "MaxStack": 1
+}

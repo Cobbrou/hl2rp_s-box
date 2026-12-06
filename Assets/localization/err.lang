@@ -487,5 +487,13 @@
   "hl2.voiceline_unknown": {
     "fr": "Réplique inconnue « {Code} ». Codes disponibles : {Codes}",
     "en": "Unknown voiceline \"{Code}\". Available codes: {Codes}"
+  },
+  "hl2.need_lockpick": {
+    "fr": "Vous devez porter un décodeur de verrou Combine dans votre inventaire.",
+    "en": "You must carry a Combine lock breacher in your inventory."
+  },
+  "hl2.forcefield.pass_denied": {
+    "fr": "Passage refusé : ce champ de force bloque votre accès.",
+    "en": "Passage denied: this forcefield blocks your clearance."
   }
 }

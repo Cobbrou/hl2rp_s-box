@@ -86,7 +86,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [x] HUD PC (visière), biosignal
 - [x] Niveau d'alerte urbaine
 - [x] `/dispatch`, `/request`, `/r` (radio), `/v` (répliques)
-- [ ] Verrous Combine, champs de force
+- [x] Verrous Combine, champs de force
 
 **Critères MVP :** une unité PC menotte un citoyen, le fouille, confisque une arme, ajoute une note à son datafile ; la note est visible par une autre unité via le terminal et invisible pour les citoyens.
 

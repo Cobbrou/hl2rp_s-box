@@ -31,5 +31,7 @@
   "hl2.stunstick.name": { "fr": "Matraque électrique", "en": "Stun Baton" },
   "hl2.stunstick.desc": { "fr": "Matraque de maintien de l'ordre à décharge non létale capable d'assommer un suspect.", "en": "Non-lethal riot stun baton capable of knocking a suspect unconscious." },
   "hl2.radio.name": { "fr": "Émetteur-récepteur radio", "en": "Handheld Radio" },
-  "hl2.radio.desc": { "fr": "Radio portable réglable sur une fréquence (/freq) pour communiquer à distance (/r).", "en": "Portable radio tunable to a frequency (/freq) for long-range communication (/r)." }
+  "hl2.radio.desc": { "fr": "Radio portable réglable sur une fréquence (/freq) pour communiquer à distance (/r).", "en": "Portable radio tunable to a frequency (/freq) for long-range communication (/r)." },
+  "hl2.lockpick.name": { "fr": "Décodeur de verrou Combine", "en": "Combine Lock Breacher" },
+  "hl2.lockpick.desc": { "fr": "Outil de contrebande bricolé permettant de forcer un verrou Combine (déclenche une alarme).", "en": "Improvised contraband tool used to breach a Combine lock (triggers an alarm)." }
 }
