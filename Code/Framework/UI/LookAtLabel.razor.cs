@@ -45,7 +45,7 @@ public sealed partial class LookAtLabel
 		HasTarget = false;
 		CanInteract = false;
 
-		if ( CharacterClient.Current is not { InMenu: false } || InventoryPanel.IsAnyOpen || InteractionMenu.IsAnyOpen )
+		if ( CharacterClient.Current is not { InMenu: false } || InventoryPanel.IsAnyOpen || InteractionMenu.IsAnyOpen || VendorPanel.IsAnyOpen )
 			return;
 
 		var local = Connection.Local;

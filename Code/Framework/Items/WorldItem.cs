@@ -72,9 +72,25 @@ public sealed class WorldItem : Component, IInteractable
 			renderer.Model = model;
 		renderer.Tint = Tint;
 
-		var collider = GameObject.GetOrAddComponent<ModelCollider>();
-		if ( model is not null )
+		var hasModelPhysics = model?.Physics?.Parts is { Count: > 0 };
+		if ( hasModelPhysics )
+		{
+			if ( GameObject.GetComponent<BoxCollider>() is { } oldBox )
+				oldBox.Destroy();
+
+			var collider = GameObject.GetOrAddComponent<ModelCollider>();
 			collider.Model = model;
+		}
+		else
+		{
+			if ( GameObject.GetComponent<ModelCollider>() is { } oldModelCollider )
+				oldModelCollider.Destroy();
+
+			var box = GameObject.GetOrAddComponent<BoxCollider>();
+			var bounds = model?.Bounds ?? BBox.FromPositionAndSize( Vector3.Zero, new Vector3( 50f, 50f, 50f ) );
+			box.Center = bounds.Center;
+			box.Scale = bounds.Size;
+		}
 
 		// Only the host simulates physics; clients receive the networked transform.
 		if ( !IsProxy )
