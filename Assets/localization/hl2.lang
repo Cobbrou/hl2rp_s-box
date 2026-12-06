@@ -74,5 +74,12 @@
   "alert.autonomous_judgment": { "fr": "Jugement autonome", "en": "Autonomous Judgment" },
   "alert.autonomous_judgment.desc": { "fr": "Situation de crise majeure ; déploiement Overwatch.", "en": "Critical crisis; Overwatch deployment active." },
   "alert.announced": { "fr": "[ALERTE URBAINE] Niveau socio-stable modifié : {Level}.", "en": "[URBAN ALERT] Socio-stability level changed: {Level}." },
-  "alert.current": { "fr": "Niveau d'alerte urbaine actuel : {Level}.", "en": "Current urban alert level: {Level}." }
+  "alert.current": { "fr": "Niveau d'alerte urbaine actuel : {Level}.", "en": "Current urban alert level: {Level}." },
+  "datafile.entry_added": { "fr": "Entrée ajoutée au dossier Combine.", "en": "Entry recorded in Combine datafile." },
+  "datafile.loyalty_updated": { "fr": "Points de loyauté mis à jour.", "en": "Loyalty points updated." },
+  "datafile.flag_updated": { "fr": "Statut BOL / Anticitoyen mis à jour.", "en": "BOL / Anticitizen status updated." },
+  "datafile.entry_deleted": { "fr": "Entrée supprimée du dossier (action journalisée).", "en": "Datafile entry deleted (action logged)." },
+  "datafile.summary_line": { "fr": "[DOSSIER #{Cid}] {Name} — Statut : {Status} | PL : {Lp} | Entrées : {Entries}", "en": "[DATAFILE #{Cid}] {Name} — Status: {Status} | LP: {Lp} | Entries: {Entries}" },
+  "datafile.bol_none": { "fr": "Aucun avis de recherche (BOL) actif.", "en": "No active BOL notices." },
+  "datafile.bol_list": { "fr": "Avis de recherche actifs ({Count}) : {List}", "en": "Active BOL notices ({Count}): {List}" }
 }

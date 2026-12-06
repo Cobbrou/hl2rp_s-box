@@ -120,6 +120,13 @@ public sealed class RationService
 		if ( ctx.Server.Persistence is not null )
 			await ctx.Server.Persistence.SaveCharacter( character );
 
+		if ( DatafileSystem.Current is { } dfSys )
+		{
+			var statusName = Language.GetPhrase( grant.Value.StatusLabelKey[1..] );
+			await dfSys.Service.AppendSystemEntry( ctx.Server, character, "ration",
+				$"Ration délivrée (statut : {(string.IsNullOrEmpty( statusName ) ? status.ToString() : statusName)})" );
+		}
+
 		ctx.Server.Logger?.Write( "hl2.ration.dispensed", $"Dispensed {grant.Value.ItemId} ({grant.Value.Tokens} tokens, status {status}) to {character.Name} (CID #{cidNumber})",
 			ctx.Actor,
 			payload: new Dictionary<string, object?>

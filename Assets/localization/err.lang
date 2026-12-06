@@ -443,5 +443,25 @@
   "hl2.alert_unknown": {
     "fr": "Niveau d'alerte inconnu : {Value}. Valeurs : {Values}.",
     "en": "Unknown alert level: {Value}. Values: {Values}."
+  },
+  "hl2.datafile.not_found": {
+    "fr": "Aucun dossier Combine trouvé pour ce CID ou ce nom.",
+    "en": "No Combine datafile found for that CID or name."
+  },
+  "hl2.datafile.empty_text": {
+    "fr": "Le texte ou le motif est trop court.",
+    "en": "The text or reason is too short."
+  },
+  "hl2.datafile.bad_loyalty": {
+    "fr": "L'ajustement de PL doit être compris entre -100 et +100 (non nul).",
+    "en": "Loyalty adjustment must be between -100 and +100 (non-zero)."
+  },
+  "hl2.datafile.bad_flag": {
+    "fr": "Drapeau inconnu (bol ou anticitizen attendu).",
+    "en": "Unknown flag (expected bol or anticitizen)."
+  },
+  "hl2.datafile.entry_not_found": {
+    "fr": "Entrée de dossier introuvable.",
+    "en": "Datafile entry not found."
   }
 }

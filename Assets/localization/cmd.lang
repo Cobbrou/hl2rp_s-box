@@ -151,5 +151,13 @@
   "alert.help": {
     "fr": "Afficher ou modifier le niveau d'alerte urbaine (/alert [niveau]).",
     "en": "Show or change the urban alert level (/alert [level])."
+  },
+  "datafile.help": {
+    "fr": "Consulter rapidement un dossier Combine par CID ou nom (/datafile <cid|nom>).",
+    "en": "Quickly look up a Combine datafile by CID or name (/datafile <cid|name>)."
+  },
+  "bol.help": {
+    "fr": "Lister les avis de recherche (BOL) et anticitoyens actifs.",
+    "en": "List active BOL notices and anticitizens."
   }
 }
