@@ -21,6 +21,7 @@ public static class NexusUi
 
 		go.AddComponent<ScreenPanel>();
 		go.AddComponent<UiPreferences>();
+		go.AddComponent<MenuCameraController>();
 		go.AddComponent<NotificationFeed>();
 		go.AddComponent<CharacterMenu>();
 		go.AddComponent<CitizenHud>();
