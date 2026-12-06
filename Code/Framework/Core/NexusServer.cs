@@ -7,6 +7,7 @@ using Nexus.Accounts;
 using Nexus.Characters;
 using Nexus.Chat;
 using Nexus.Commands;
+using Nexus.Economy;
 using Nexus.Factions;
 using Nexus.Interaction;
 using Nexus.Inventory;
@@ -81,6 +82,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public WorldItemService? WorldItems { get; private set; }
 	public WorldContainerService? WorldContainers { get; private set; }
 	public InteractionService? Interaction { get; private set; }
+	public WalletService? Wallet { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
@@ -94,6 +96,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		GameObject.GetOrAddComponent<ChatClient>();
 		GameObject.GetOrAddComponent<InventoryClient>();
 		GameObject.GetOrAddComponent<InteractionClient>();
+		GameObject.GetOrAddComponent<WalletClient>();
 		NexusUi.EnsureCreated( Scene );
 	}
 
@@ -357,15 +360,26 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			Logger.Write( "world.load_failed", $"Could not load world containers: {e.Message}" );
 		}
 
+		Characters.OnCreatedInitialize = c => c.Wallet = Math.Max( 0, Config.Economy.StartingTokens );
+
+		Wallet = new WalletService(
+			Persistence, Logger, Config.Economy, Accounts, Characters, Items!, Inventory, Pawns,
+			( session, node ) => permissions.Has( session, characters.GetActive( session.Connection ), node ),
+			Notify, WalletNet.SendBalance, () => RealTime.Now );
+
 		Characters.OnLoadedAsync = async ( session, character ) =>
 		{
 			var ctx = Resolve( session.Connection );
 			if ( ctx is not null )
+			{
 				await Inventory.AttachPlayer( ctx );
+				Wallet.AttachPlayer( session.Connection, character );
+			}
 		};
 		Characters.OnUnloadedAsync = async ( session, character ) =>
 		{
 			Interaction?.Forget( session.Connection );
+			Wallet.DetachPlayer( session.Connection );
 			await Inventory.DetachPlayer( session.Connection, character );
 		};
 
@@ -374,6 +388,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			InteractionNet.SendMenu, InteractionNet.SendCloseMenu, InteractionNet.SendProgress, InteractionNet.SendInspect );
 
 		InventoryAdminCommands.Register( Commands, Characters, Items!, Inventory );
+		EconomyCommands.Register( Commands, Characters, Wallet );
 
 		IsReady = true;
 		Logger.Write( "server.start", $"Nexus started in {Mode} mode (persistent: {Persistence.IsDurable})",

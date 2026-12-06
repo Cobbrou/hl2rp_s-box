@@ -15,5 +15,7 @@
   "hl2.cid.name": { "fr": "Carte d'identification (CID)", "en": "Citizen Identification Card (CID)" },
   "hl2.cid.desc": { "fr": "Carte magnétique obligatoire délivrée par le Combine à tout citoyen.", "en": "Mandatory magnetic card issued by the Combine to every citizen." },
   "hl2.scrap_metal.name": { "fr": "Ferraille", "en": "Scrap Metal" },
-  "hl2.scrap_metal.desc": { "fr": "Pièces métalliques tordues récupérées dans les décombres.", "en": "Bent metal parts salvaged from rubble." }
+  "hl2.scrap_metal.desc": { "fr": "Pièces métalliques tordues récupérées dans les décombres.", "en": "Bent metal parts salvaged from rubble." },
+  "hl2.tokens.name": { "fr": "Liasse de jetons", "en": "Token Stack" },
+  "hl2.tokens.desc": { "fr": "Jetons de rationnement officiels du Combine, échangeables ou déposables dans le porte-monnaie.", "en": "Official Combine ration tokens, tradable or depositable into your wallet." }
 }

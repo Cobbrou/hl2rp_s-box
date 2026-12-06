@@ -83,5 +83,21 @@
   "giveitem.done": {
     "fr": "Donné {Qty} × {Item} à {Name}.",
     "en": "Gave {Qty} × {Item} to {Name}."
+  },
+  "givemoney.help": {
+    "fr": "Ajouter ou retirer des jetons au personnage joué (/givemoney <joueur> <montant>).",
+    "en": "Add or remove tokens from a player's active character (/givemoney <player> <amount>)."
+  },
+  "givemoney.done": {
+    "fr": "Porte-monnaie de {Name} ajusté ({Amount} jetons, solde : {Balance}).",
+    "en": "Adjusted {Name}'s wallet ({Amount} tokens, balance: {Balance})."
+  },
+  "pay.help": {
+    "fr": "Donner des jetons à la personne regardée (/pay <montant>).",
+    "en": "Give tokens to the person you are looking at (/pay <amount>)."
+  },
+  "withdraw.help": {
+    "fr": "Sortir des jetons en objet physique dans votre inventaire (/withdraw <montant>).",
+    "en": "Withdraw tokens as a physical item in your inventory (/withdraw <amount>)."
   }
 }

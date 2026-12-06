@@ -2,6 +2,7 @@
 
 using Nexus.Characters;
 using Nexus.Chat;
+using Nexus.Economy;
 using Nexus.Inventory;
 
 namespace Nexus;
@@ -40,4 +41,9 @@ public sealed class ServerConfig
 	/// Inventory dimensions, interaction distances and ground-item cleanup timing.
 	/// </summary>
 	public InventorySettings Inventory { get; set; } = new();
+
+	/// <summary>
+	/// Starting tokens, gain alerts and currency item configuration.
+	/// </summary>
+	public EconomySettings Economy { get; set; } = new();
 }

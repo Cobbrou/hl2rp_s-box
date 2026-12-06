@@ -79,6 +79,15 @@ InventoryPanel {
 				color: $muted;
 			}
 
+			.wallet-pill {
+				font-size: 13px;
+				font-weight: 700;
+				color: $accent;
+				background-color: rgba( 200, 185, 138, 0.14 );
+				border: 1px solid rgba( 200, 185, 138, 0.35 );
+				padding: 2px 8px;
+			}
+
 			.close-btn {
 				width: 24px;
 				height: 24px;

@@ -93,6 +93,10 @@
 			<div class="inv-header">
 				<label class="inv-title">@TranslateToken( inv.TitleKey )</label>
 				<div class="inv-meta">
+					@if ( !closable )
+					{
+						<label class="wallet-pill">@WalletBalanceLabel</label>
+					}
 					<label class="inv-dims">@($"{inv.Width} × {inv.Height}")</label>
 					@if ( closable )
 					{

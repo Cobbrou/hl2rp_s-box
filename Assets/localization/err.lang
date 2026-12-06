@@ -307,5 +307,25 @@
   "interaction.cancelled": {
     "fr": "Action interrompue.",
     "en": "Action cancelled."
+  },
+  "economy.bad_amount": {
+    "fr": "Le montant doit être strictement positif.",
+    "en": "The amount must be greater than zero."
+  },
+  "economy.insufficient_funds": {
+    "fr": "Fonds insuffisants ({Balance} jetons disponibles, {Needed} requis).",
+    "en": "Insufficient funds ({Balance} tokens available, {Needed} required)."
+  },
+  "economy.overflow": {
+    "fr": "Le porte-monnaie a atteint sa capacité maximale.",
+    "en": "The wallet has reached its maximum capacity."
+  },
+  "economy.no_pay_target": {
+    "fr": "Regardez la personne à qui vous voulez donner des jetons (à moins de 3 m).",
+    "en": "Look at the person you want to give tokens to (within 3 m)."
+  },
+  "economy.no_currency_item": {
+    "fr": "Aucun objet de monnaie n'est configuré sur ce serveur.",
+    "en": "No currency item is configured on this server."
   }
 }

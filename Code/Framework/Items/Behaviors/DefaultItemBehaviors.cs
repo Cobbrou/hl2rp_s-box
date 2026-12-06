@@ -15,6 +15,7 @@ public static class DefaultItemBehaviors
 		registry.Register( new AmmoBehavior() );
 		registry.Register( new ContainerBehavior() );
 		registry.Register( new CardBehavior() );
+		registry.Register( new CurrencyBehavior() );
 		registry.Register( new JunkBehavior() );
 	}
 }

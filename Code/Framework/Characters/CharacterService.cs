@@ -55,6 +55,11 @@ public sealed class CharacterService
 	TimeSpan Grace => TimeSpan.FromDays( rules.DeleteGraceDays );
 
 	/// <summary>
+	/// Optional host callback invoked when a brand-new character record is constructed, before hooks and save.
+	/// </summary>
+	public Action<CharacterRecord>? OnCreatedInitialize { get; set; }
+
+	/// <summary>
 	/// Read every character once to know which names are taken. Unreadable documents are logged and skipped.
 	/// </summary>
 	public async Task LoadNameIndex()
@@ -309,6 +314,8 @@ public sealed class CharacterService
 			Rank = faction.GetLowestRank()?.Id,
 			CreatedAt = now
 		};
+
+		OnCreatedInitialize?.Invoke( character );
 
 		foreach ( var hook in hooks() )
 		{

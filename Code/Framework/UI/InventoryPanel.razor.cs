@@ -2,6 +2,7 @@
 
 using System;
 using Nexus.Characters;
+using Nexus.Economy;
 using Nexus.Inventory;
 using Nexus.Items;
 using Nexus.Items.Behaviors;
@@ -26,10 +27,16 @@ public sealed partial class InventoryPanel
 	public static bool IsAnyOpen => Game.ActiveScene?.Get<InventoryPanel>()?.IsOpen ?? false;
 
 	InventoryClient? Client => InventoryClient.Current;
+	WalletClient? Wallet => WalletClient.Current;
 	InventorySnapshot? Primary => Client?.Primary;
 	InventorySnapshot? Secondary => Client?.Secondary;
 	ItemRegistry? Items => NexusServer.Current?.Items;
 	ItemBehaviorRegistry? Behaviors => NexusServer.Current?.ItemBehaviors;
+
+	string WalletBalanceLabel => Language.GetPhrase( "ui.economy.balance", new Dictionary<string, object>
+	{
+		["Amount"] = (Wallet?.Balance ?? 0).ToString()
+	} );
 
 	bool Visible => CharacterClient.Current is { InMenu: false };
 
@@ -116,6 +123,7 @@ public sealed partial class InventoryPanel
 		ContextItem = null;
 		CancelDrag();
 		InventoryNet.RequestRefresh();
+		WalletNet.RequestRefresh();
 	}
 
 	public void Close()
@@ -402,7 +410,7 @@ public sealed partial class InventoryPanel
 			ContextItem?.Id,
 			DragItem?.Id,
 			HoverInvId,
-			HashCode.Combine( HoverX, HoverY, (int)DragCursorX, (int)DragCursorY, (int)TooltipX, (int)TooltipY )
+			HashCode.Combine( Wallet?.Version ?? -1, HoverX, HoverY, (int)DragCursorX, (int)DragCursorY, (int)TooltipX, (int)TooltipY )
 		);
 	}
 }

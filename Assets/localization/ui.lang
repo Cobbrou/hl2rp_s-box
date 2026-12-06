@@ -100,5 +100,14 @@
   "interact.introduce": { "fr": "Se présenter", "en": "Introduce yourself" },
   "progress.opening_container": { "fr": "Ouverture…", "en": "Opening…" },
   "progress.cancel_hint": { "fr": "[Échap] Annuler", "en": "[Esc] Cancel" },
-  "admin.duplicate_alert": { "fr": "[Alerte staff] Duplication d'item détectée (instance {Instance}…). Consultez les logs.", "en": "[Staff alert] Duplicate item detected (instance {Instance}…). Check the logs." }
+  "admin.duplicate_alert": { "fr": "[Alerte staff] Duplication d'item détectée (instance {Instance}…). Consultez les logs.", "en": "[Staff alert] Duplicate item detected (instance {Instance}…). Check the logs." },
+  "admin.money_alert": { "fr": "[Alerte staff] {Name} a gagné {Amount} jetons en moins d'une heure. Consultez les logs.", "en": "[Staff alert] {Name} gained {Amount} tokens within an hour. Check the logs." },
+  "item.action.deposit": { "fr": "Ranger dans le porte-monnaie", "en": "Store in wallet" },
+  "item.tip.amount": { "fr": "Montant", "en": "Amount" },
+  "economy.balance": { "fr": "{Amount} jetons", "en": "{Amount} tokens" },
+  "economy.paid": { "fr": "Vous donnez {Amount} jetons.", "en": "You hand over {Amount} tokens." },
+  "economy.received": { "fr": "Vous recevez {Amount} jetons.", "en": "You receive {Amount} tokens." },
+  "economy.withdrew": { "fr": "Vous sortez {Amount} jetons de votre porte-monnaie.", "en": "You withdraw {Amount} tokens from your wallet." },
+  "economy.deposited": { "fr": "Vous rangez {Amount} jetons dans votre porte-monnaie.", "en": "You put {Amount} tokens into your wallet." },
+  "economy.balance_updated": { "fr": "Votre solde est désormais de {Balance} jetons.", "en": "Your balance is now {Balance} tokens." }
 }
