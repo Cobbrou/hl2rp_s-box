@@ -3,12 +3,13 @@
 using System;
 using System.Threading.Tasks;
 using Nexus.Accounts;
+using Nexus.Admin;
 using Nexus.Characters;
 
 namespace Nexus.Commands;
 
 /// <summary>
-/// Staff sanctions (docs/08-administration.md §3): <c>/kick</c>, <c>/ban</c>, <c>/unban</c>.
+/// Staff sanctions and log access (docs/08-administration.md §3): <c>/kick</c>, <c>/ban</c>, <c>/unban</c>, <c>/logs</c>.
 /// Staff may only sanction players of a strictly lower role (<see cref="PermissionService.Outranks"/>).
 /// Registered by <see cref="NexusServer"/>.
 /// </summary>
@@ -17,10 +18,24 @@ public static class ModerationCommands
 	/// <summary>
 	/// Staff who see sanctions as they happen.
 	/// </summary>
-	const string AlertNode = "nexus.admin.logs";
+	const string AlertNode = AdminNet.LogsNode;
 
 	public static void Register( CommandRegistry registry, AccountService accounts, BanService bans, PermissionService permissions, CharacterService characters )
 	{
+		// Opens the admin panel on its log tab; the panel then asks the host for the matching entries.
+		registry.Register( new CommandDefinition
+		{
+			Name = "logs",
+			Permission = AdminNet.LogsNode,
+			Arguments = new[] { new CommandArgument( "filter", CommandArgumentType.Text, IsOptional: true ) },
+			HelpKey = "cmd.logs.help",
+			Handler = ctx =>
+			{
+				AdminNet.SendOpen( ctx.Caller, "logs", ctx.Has( "filter" ) ? ctx.GetText( "filter" ) : "" );
+				return CommandResult.Success();
+			}
+		} );
+
 		registry.Register( new CommandDefinition
 		{
 			Name = "kick",

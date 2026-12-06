@@ -18,12 +18,12 @@
 | Rôle | Hérite de | Nœuds par défaut |
 |---|---|---|
 | `user` | — | aucun |
-| `moderator` | `user` | `nexus.admin.teleport`, `nexus.admin.observer`, `nexus.admin.kick`, `nexus.admin.logs`, `nexus.chat.staff` (canal `/a`), `nexus.chat.bypass` (ignore cooldowns et classes de chat fermées) |
+| `moderator` | `user` | `nexus.admin.panel` (panneau `F4`, M5.5), `nexus.admin.teleport`, `nexus.admin.observer`, `nexus.admin.kick`, `nexus.admin.logs`, `nexus.chat.staff` (canal `/a`), `nexus.chat.bypass` (ignore cooldowns et classes de chat fermées) |
 | `admin` | `moderator` | `nexus.admin.ban`, `nexus.admin.whitelist`, `nexus.admin.character.*`, `nexus.admin.item.*`, `nexus.admin.money.*`, `nexus.admin.event` |
 | `superadmin` | `admin` | `nexus.admin.*`, `nexus.config.*` |
 | `owner` | `superadmin` | `*` |
 
-> Ces valeurs par défaut ne sont écrites que dans un `config.json` neuf. Un serveur créé avant M2 doit ajouter lui-même `nexus.chat.staff` et `nexus.chat.bypass` au rôle `moderator`.
+> Ces valeurs par défaut ne sont écrites que dans un `config.json` neuf. Un serveur créé avant M2 doit ajouter lui-même `nexus.chat.staff` et `nexus.chat.bypass` au rôle `moderator`. Un serveur créé avant M5.5 doit ajouter `nexus.admin.panel` au rôle `moderator` pour que ses modérateurs ouvrent le panneau `F4`.
 
 ## 2. Permissions par nœuds
 
@@ -81,12 +81,17 @@
   - **Protégés** : `owners`, `roles` et `schemaVersion` ne se modifient que dans le fichier (ils décident de qui est staff).
   - Les services gardent une référence vers leur section : le changement s'applique immédiatement. Les rares valeurs recopiées au démarrage sont recalculées (`death.respawnHealth`). Les rôles et permissions restent chargés au démarrage.
   - Journalisé en `admin.config` (clé, avant → après) ; `config.save_failed` si l'écriture échoue (le changement reste actif jusqu'au redémarrage).
-- Résolution de `<joueur>` : SteamID, nom Steam partiel ou nom RP partiel. En cas d'ambiguïté, on affiche la liste au lieu d'agir.
+- **Implémenté en M5.5** (logs et panneau admin, `Code/Framework/Admin/`) :
+  - `/logs [filtre]` (`nexus.admin.logs`) ouvre le panneau `F4` sur l'onglet Logs avec ce filtre.
+  - Panneau `F4` (`AdminPanel`, voir `07-ui-ux.md` §1) : il demande un instantané à l'hôte (`AdminNet.RequestSnapshot`), qui ne répond qu'aux porteurs de `nexus.admin.panel`, par RPC ciblé. L'instantané contient les joueurs en ligne (avec le **vrai** nom du personnage : réservé au staff) et les actions permises par les nœuds de l'appelant (affichage seulement).
+  - Les actions du panneau **ne sont pas des RPC dédiés** : il tape la commande (`/kick #<connexion> motif`) via le chat, qui repasse par `CommandRegistry` (permission, hiérarchie, log). La cible `#<id de connexion>` désigne une connexion précise, même quand plusieurs instances locales partagent un SteamID.
+- Résolution de `<joueur>` : `#<id de connexion>`, SteamID, nom Steam partiel ou nom RP partiel. En cas d'ambiguïté, on affiche la liste au lieu d'agir.
 - **Toute commande staff est journalisée** (`admin.*`).
 
 ## 4. Logs
 
 - Consultables en jeu (panneau admin), avec filtres : type, joueur, personnage, période, texte.
+- **Implémenté en M5.5 (minimal)** : `NexusLogger` garde les 4 000 dernières entrées depuis le démarrage en mémoire (`Search`). Filtre : mots qui doivent tous apparaître dans le type, le message, le nom, le SteamID ou l'ID de personnage (acteur ou cible), plus `type:<préfixe>` (ex. `type:admin. Bob`). Le panneau reçoit les 150 plus récentes. L'historique complet reste dans `logs/*.jsonl` ; la recherche par période et la lecture des anciens fichiers viendront avec le lecteur de logs de M6D.
 - Rétention configurable (ex. 30 jours en JSONL ; plus long avec le `HttpProvider`).
 - Indispensables pour : les litiges de RP, la duplication d'items, les abus de pouvoir de la PC ou du staff.
 

@@ -11,7 +11,7 @@ namespace Nexus.Commands;
 public static class PlayerResolver
 {
 	/// <summary>
-	/// Matches, best first: exact SteamID, then exact Steam or character name, then Steam or character names
+	/// Matches, best first: <c>#connectionId</c>, exact SteamID, then exact Steam or character name, then Steam or character names
 	/// containing the query. More than one result means the query is ambiguous and nothing should happen.
 	/// <paramref name="characterName"/> gives the name of the character a session plays, or null.
 	/// </summary>
@@ -22,6 +22,14 @@ public static class PlayerResolver
 
 		if ( query.Length == 0 )
 			return new List<AccountSession>();
+
+		// "#<connection id>": exactly one connection, even when local instances share a SteamID (admin panel).
+		if ( query.StartsWith( '#' ) )
+		{
+			return Guid.TryParse( query[1..], out var connectionId )
+				? online.Where( s => s.Connection.Id == connectionId ).ToList()
+				: new List<AccountSession>();
+		}
 
 		if ( ulong.TryParse( query, out var steamId ) )
 		{

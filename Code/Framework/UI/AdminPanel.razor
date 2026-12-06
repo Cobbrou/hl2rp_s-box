@@ -1,0 +1,159 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Nexus.Admin;
+@namespace Nexus.UI
+@inherits PanelComponent
+
+<root class="@(IsOpen ? "open" : "closed") @(HighContrast ? "high-contrast" : "")" onclick=@Close>
+	@if ( IsOpen && Snapshot != null )
+	{
+		<div class="admin-card" onclick=@StopPropagation>
+			<div class="header">
+				<div class="title-block">
+					<label class="title">#ui.admin.title</label>
+					<label class="subtitle">@OnlineLabel</label>
+				</div>
+
+				<div class="header-right">
+					@if ( Snapshot.CanObserve )
+					{
+						<div class="action-btn ghost" onclick=@(() => Run( "/observer" ))>
+							<label>#ui.admin.observer</label>
+						</div>
+					}
+					<div class="close-btn" onclick=@Close>
+						<label>×</label>
+					</div>
+				</div>
+			</div>
+
+			<div class="tabs">
+				<div class="tab @(Tab == PlayersTab ? "active" : "")" onclick=@(() => SwitchTab( PlayersTab ))>
+					<label>#ui.admin.tab_players</label>
+				</div>
+				@if ( Snapshot.CanReadLogs )
+				{
+					<div class="tab @(Tab == LogsTab ? "active" : "")" onclick=@(() => SwitchTab( LogsTab ))>
+						<label>#ui.admin.tab_logs</label>
+					</div>
+				}
+			</div>
+
+			@if ( Tab == PlayersTab )
+			{
+				<div class="players">
+					<div class="list">
+						@foreach ( var row in Snapshot.Players )
+						{
+							var captured = row;
+							<div class="row @(captured.ConnectionId == SelectedId ? "selected" : "")" onclick=@(() => Select( captured.ConnectionId ))>
+								<div class="row-info">
+									<label class="row-name">@captured.SteamName@(IsSelf( captured ) ? " ★" : "")</label>
+									<label class="row-desc">@CharacterLabel( captured )</label>
+								</div>
+								<div class="row-meta">
+									@if ( captured.IsDead )
+									{
+										<label class="flag dead">#ui.admin.flag_dead</label>
+									}
+									@if ( captured.IsObserver )
+									{
+										<label class="flag">#ui.admin.flag_observer</label>
+									}
+									<label class="role">@captured.Role</label>
+									<label class="ping">@($"{captured.PingMs} ms")</label>
+								</div>
+							</div>
+						}
+					</div>
+
+					@if ( Selected != null )
+					{
+						<div class="detail">
+							<label class="detail-title">@Selected.SteamName</label>
+							<label class="detail-line">@($"SteamID {Selected.SteamId}")</label>
+							<label class="detail-line">@CharacterLabel( Selected )</label>
+
+							<div class="buttons">
+								@if ( Snapshot.CanTeleport && !IsSelf( Selected ) )
+								{
+									<div class="action-btn" onclick=@(() => RunOnSelected( "goto" ))><label>#ui.admin.goto</label></div>
+									<div class="action-btn" onclick=@(() => RunOnSelected( "bring" ))><label>#ui.admin.bring</label></div>
+								}
+								@if ( Snapshot.CanEditCharacters && Selected.CharacterName.Length > 0 )
+								{
+									<div class="action-btn" onclick=@(() => RunOnSelected( "revive" ))><label>#ui.admin.revive</label></div>
+									<div class="action-btn danger @(Confirming == "slay" ? "confirm" : "")" onclick=@(() => Confirm( "slay", () => RunOnSelected( "slay" ) ))>
+										<label>@ConfirmLabel( "slay" )</label>
+									</div>
+								}
+							</div>
+
+							@if ( (Snapshot.CanKick || Snapshot.CanBan) && !IsSelf( Selected ) )
+							{
+								<div class="sanction">
+									<label class="field-label">#ui.admin.reason</label>
+									<TextEntry class="field" Value:bind=@Reason MaxLength=@(200) Placeholder="#ui.admin.reason_placeholder" />
+
+									@if ( Snapshot.CanBan )
+									{
+										<label class="field-label">#ui.admin.duration</label>
+										<TextEntry class="field short" Value:bind=@Duration MaxLength=@(16) Placeholder="1d" />
+										<label class="hint">#ui.admin.duration_hint</label>
+									}
+
+									<div class="buttons">
+										@if ( Snapshot.CanKick )
+										{
+											<div class="action-btn danger @(HasReason ? "" : "off") @(Confirming == "kick" ? "confirm" : "")" onclick=@(() => Confirm( "kick", Kick ))>
+												<label>@ConfirmLabel( "kick" )</label>
+											</div>
+										}
+										@if ( Snapshot.CanBan )
+										{
+											<div class="action-btn danger @(HasReason ? "" : "off") @(Confirming == "ban" ? "confirm" : "")" onclick=@(() => Confirm( "ban", Ban ))>
+												<label>@ConfirmLabel( "ban" )</label>
+											</div>
+										}
+									</div>
+								</div>
+							}
+						</div>
+					}
+					else
+					{
+						<div class="detail empty-detail">
+							<label class="empty">#ui.admin.select_player</label>
+						</div>
+					}
+				</div>
+			}
+			else
+			{
+				<div class="logs">
+					<div class="search">
+						<TextEntry class="field" Value:bind=@LogFilter MaxLength=@(128) Placeholder="#ui.admin.logs_placeholder" onsubmit=@RefreshLogs />
+						<div class="action-btn" onclick=@RefreshLogs><label>#ui.admin.search</label></div>
+					</div>
+
+					<div class="log-list">
+						@if ( Logs.Count == 0 )
+						{
+							<label class="empty">#ui.admin.logs_empty</label>
+						}
+						@foreach ( var line in Logs )
+						{
+							<div class="log-line">
+								<label class="log-time">@line.At.ToLocalTime().ToString( "HH:mm:ss" )</label>
+								<label class="log-type">@line.Type</label>
+								<label class="log-message">@line.Message</label>
+							</div>
+						}
+					</div>
+					<label class="hint">#ui.admin.logs_hint</label>
+				</div>
+			}
+		</div>
+	}
+</root>

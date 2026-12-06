@@ -28,7 +28,7 @@ Toute l'UI est en **Razor** (`PanelComponent`). Principes :
 | Terminal citoyen | P1 | Consultation de son propre statut, `/request`. **Implémenté en M5** (`CitizenTerminal`) : inspection de son propre CID, statut civique, PL et niveau d'alerte ; point relais pour `/request` |
 | Écran Breencast | P1 | Rendu sur des écrans de la map (panneau 3D dans le monde) |
 | Menu personnage (F1) | P1 | Infos sur son personnage, description modifiable, groupes, reconnaissances |
-| Panneau admin | P0 minimal, P1 complet | Joueurs connectés, actions rapides, whitelists, logs filtrables, éditeur de vendeurs, outils d'event |
+| Panneau admin | P0 minimal, P1 complet | Joueurs connectés, actions rapides, whitelists, logs filtrables, éditeur de vendeurs, outils d'event. **P0 implémenté en M5.5** (`AdminPanel`, touche `F4` = action `AdminPanel`) : onglet Joueurs (nom Steam, personnage réel et nom affiché, faction, rôle, ping, mort / observateur ; aller à, amener, ranimer, tuer, expulser et bannir avec motif obligatoire, durée et double clic de confirmation), onglet Logs (150 dernières entrées correspondant au filtre, `type:` pour filtrer par type), bouton Observateur. Ne s'ouvre qu'après réponse de l'hôte (`nexus.admin.panel`). Reste P1 : whitelists, inventaires, tickets, éditeurs |
 | Panneau de groupe | P1 | Membres, rôles, invitations |
 | Éditeur de notes / papiers | P2 | Écrire et lire des notes |
 | Craft | P1 | Liste des recettes disponibles à l'établi, ingrédients manquants surlignés |

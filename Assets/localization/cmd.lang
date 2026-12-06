@@ -186,5 +186,6 @@
   "chardesc.done": { "fr": "La description de {Name} a été modifiée.", "en": "{Name}'s description was changed." },
   "config.help": { "fr": "Lire ou modifier la configuration à chaud (/config get [clé], /config set <clé> <valeur>). Ex. : /config set death.respawnSeconds 20", "en": "Read or change the configuration live (/config get [key], /config set <key> <value>). E.g. /config set death.respawnSeconds 20" },
   "config.value": { "fr": "{Key} : {Value}", "en": "{Key}: {Value}" },
-  "config.set": { "fr": "{Key} : {Previous} → {Value} (enregistré).", "en": "{Key}: {Previous} → {Value} (saved)." }
+  "config.set": { "fr": "{Key} : {Previous} → {Value} (enregistré).", "en": "{Key}: {Previous} → {Value} (saved)." },
+  "logs.help": { "fr": "Ouvrir la recherche de logs du panneau admin (/logs [filtre], ex. /logs type:admin. Bob).", "en": "Open the admin panel log search (/logs [filter], e.g. /logs type:admin. Bob)." }
 }

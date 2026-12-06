@@ -4,6 +4,7 @@ using System;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Nexus.Accounts;
+using Nexus.Admin;
 using Nexus.Characters;
 using Nexus.Chat;
 using Nexus.Commands;
@@ -108,6 +109,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		GameObject.GetOrAddComponent<WalletClient>();
 		GameObject.GetOrAddComponent<VendorClient>();
 		GameObject.GetOrAddComponent<DeathClient>();
+		GameObject.GetOrAddComponent<AdminClient>();
 		NexusUi.EnsureCreated( Scene );
 	}
 
