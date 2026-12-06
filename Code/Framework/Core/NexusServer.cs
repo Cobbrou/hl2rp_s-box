@@ -86,10 +86,12 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public InteractionService? Interaction { get; private set; }
 	public WalletService? Wallet { get; private set; }
 	public VendorService? VendorService { get; private set; }
+	public SalaryService? Salaries { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
 	TimeSince sinceWorldCleanup;
+	TimeSince sinceSalaryTick;
 
 	protected override void OnAwake()
 	{
@@ -181,6 +183,13 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		{
 			sinceWorldCleanup = 0;
 			WorldItems?.CleanupExpired();
+		}
+
+		if ( sinceSalaryTick > 5f )
+		{
+			var elapsed = (float)sinceSalaryTick;
+			sinceSalaryTick = 0;
+			Salaries?.Tick( elapsed );
 		}
 
 		Inventory?.ValidateOpenContainers( Resolve );
@@ -388,6 +397,8 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			( session, node ) => permissions.Has( session, characters.GetActive( session.Connection ), node ),
 			Notify, WalletNet.SendBalance, () => RealTime.Now );
 
+		Salaries = new SalaryService( Accounts, Characters, Factions, Pawns, Wallet, Notify );
+
 		VendorService = new VendorService(
 			Scene, WorldState, Logger, Vendors!, Items!, Accounts, Characters, Inventory, Wallet, Pawns,
 			VendorHooks, () => RealTime.Now, VendorNet.SendSnapshot, VendorNet.SendClose );
@@ -413,6 +424,8 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		{
 			Interaction?.Forget( session.Connection );
 			VendorService?.Close( session.Connection, sendRpc: session.Connection.IsActive );
+			if ( character is not null )
+				Salaries?.Forget( character.Id );
 			Wallet.DetachPlayer( session.Connection );
 			await Inventory.DetachPlayer( session.Connection, character );
 		};

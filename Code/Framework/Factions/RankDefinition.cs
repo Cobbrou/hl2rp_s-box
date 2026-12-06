@@ -33,4 +33,9 @@ public sealed class RankDefinition
 	/// Members of this rank may promote others up to this order (inclusive). -1 = may not promote.
 	/// </summary>
 	[Property] public int CanPromoteUpToOrder { get; set; } = -1;
+
+	/// <summary>
+	/// Optional salary amount overriding the faction's base salary (-1 = inherit faction salary).
+	/// </summary>
+	[Property] public int SalaryOverride { get; set; } = -1;
 }

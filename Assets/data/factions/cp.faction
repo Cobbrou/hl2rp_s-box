@@ -10,6 +10,7 @@
   "Models": [ "models/citizen_human/human.vmdl" ],
   "Permissions": [],
   "Tags": [],
+  "Salary": { "Amount": 25, "IntervalMinutes": 30 },
   "Classes": [
     { "Id": "union", "DisplayName": "#faction.hl2.cp.class.union", "Models": [], "Permissions": [] },
     { "Id": "helix", "DisplayName": "#faction.hl2.cp.class.helix", "Models": [], "Permissions": [] },
@@ -17,15 +18,15 @@
     { "Id": "jury", "DisplayName": "#faction.hl2.cp.class.jury", "Models": [], "Permissions": [] }
   ],
   "Ranks": [
-    { "Id": "rct", "DisplayName": "#faction.hl2.cp.rank.rct", "Order": 0, "Permissions": [], "CanPromoteUpToOrder": -1 },
-    { "Id": "i5", "DisplayName": "#faction.hl2.cp.rank.i5", "Order": 1, "Permissions": [], "CanPromoteUpToOrder": -1 },
-    { "Id": "i4", "DisplayName": "#faction.hl2.cp.rank.i4", "Order": 2, "Permissions": [], "CanPromoteUpToOrder": -1 },
-    { "Id": "i3", "DisplayName": "#faction.hl2.cp.rank.i3", "Order": 3, "Permissions": [], "CanPromoteUpToOrder": -1 },
-    { "Id": "i2", "DisplayName": "#faction.hl2.cp.rank.i2", "Order": 4, "Permissions": [], "CanPromoteUpToOrder": -1 },
-    { "Id": "i1", "DisplayName": "#faction.hl2.cp.rank.i1", "Order": 5, "Permissions": [], "CanPromoteUpToOrder": -1 },
-    { "Id": "ofc", "DisplayName": "#faction.hl2.cp.rank.ofc", "Order": 6, "Permissions": [], "CanPromoteUpToOrder": -1 },
-    { "Id": "epu", "DisplayName": "#faction.hl2.cp.rank.epu", "Order": 7, "Permissions": [], "CanPromoteUpToOrder": -1 },
-    { "Id": "dvl", "DisplayName": "#faction.hl2.cp.rank.dvl", "Order": 8, "Permissions": [], "CanPromoteUpToOrder": 5 },
-    { "Id": "sec", "DisplayName": "#faction.hl2.cp.rank.sec", "Order": 9, "Permissions": [], "CanPromoteUpToOrder": 8 }
+    { "Id": "rct", "DisplayName": "#faction.hl2.cp.rank.rct", "Order": 0, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 15 },
+    { "Id": "i5", "DisplayName": "#faction.hl2.cp.rank.i5", "Order": 1, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 20 },
+    { "Id": "i4", "DisplayName": "#faction.hl2.cp.rank.i4", "Order": 2, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 25 },
+    { "Id": "i3", "DisplayName": "#faction.hl2.cp.rank.i3", "Order": 3, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 30 },
+    { "Id": "i2", "DisplayName": "#faction.hl2.cp.rank.i2", "Order": 4, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 32 },
+    { "Id": "i1", "DisplayName": "#faction.hl2.cp.rank.i1", "Order": 5, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 35 },
+    { "Id": "ofc", "DisplayName": "#faction.hl2.cp.rank.ofc", "Order": 6, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 40 },
+    { "Id": "epu", "DisplayName": "#faction.hl2.cp.rank.epu", "Order": 7, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 45 },
+    { "Id": "dvl", "DisplayName": "#faction.hl2.cp.rank.dvl", "Order": 8, "Permissions": [], "CanPromoteUpToOrder": 5, "SalaryOverride": 50 },
+    { "Id": "sec", "DisplayName": "#faction.hl2.cp.rank.sec", "Order": 9, "Permissions": [], "CanPromoteUpToOrder": 8, "SalaryOverride": 60 }
   ]
 }

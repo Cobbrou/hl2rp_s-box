@@ -111,6 +111,7 @@
   "economy.withdrew": { "fr": "Vous sortez {Amount} jetons de votre porte-monnaie.", "en": "You withdraw {Amount} tokens from your wallet." },
   "economy.deposited": { "fr": "Vous rangez {Amount} jetons dans votre porte-monnaie.", "en": "You put {Amount} tokens into your wallet." },
   "economy.balance_updated": { "fr": "Votre solde est désormais de {Balance} jetons.", "en": "Your balance is now {Balance} tokens." },
+  "economy.salary_paid": { "fr": "Solde de faction ({Faction}) versée : +{Amount} jetons.", "en": "Faction salary ({Faction}) paid: +{Amount} tokens." },
   "interact.trade": { "fr": "Commercer", "en": "Trade" },
   "vendor.default_title": { "fr": "Vendeur", "en": "Vendor" },
   "vendor.tab_buy": { "fr": "Acheter", "en": "Buy" },

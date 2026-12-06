@@ -67,6 +67,11 @@ public sealed class FactionDefinition : GameResource
 
 	public bool HasTag( string tag ) => Tags.Any( t => string.Equals( t, tag, StringComparison.OrdinalIgnoreCase ) );
 
+	/// <summary>
+	/// Periodic salary paid to active members of this faction (Amount = 0 disables salaries).
+	/// </summary>
+	[Property] public SalaryDefinition Salary { get; set; } = new();
+
 	[Property] public List<ClassDefinition> Classes { get; set; } = new();
 
 	/// <summary>
@@ -82,6 +87,18 @@ public sealed class FactionDefinition : GameResource
 	public RankDefinition? FindRank( string? id )
 	{
 		return string.IsNullOrEmpty( id ) ? null : Ranks.FirstOrDefault( r => string.Equals( r.Id, id, StringComparison.OrdinalIgnoreCase ) );
+	}
+
+	/// <summary>
+	/// Effective salary amount and interval in minutes for a member holding <paramref name="rankId"/>.
+	/// </summary>
+	public (int Amount, int IntervalMinutes) GetSalary( string? rankId )
+	{
+		var interval = Salary?.IntervalMinutes ?? 0;
+		var baseAmount = Salary?.Amount ?? 0;
+		var rank = FindRank( rankId );
+		var amount = rank is not null && rank.SalaryOverride >= 0 ? rank.SalaryOverride : baseAmount;
+		return (Math.Max( 0, amount ), Math.Max( 0, interval ));
 	}
 
 	/// <summary>
