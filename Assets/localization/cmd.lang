@@ -183,5 +183,8 @@
   "charname.help": { "fr": "Corriger le nom du personnage joué par un joueur (/charname <joueur> <nom>).", "en": "Fix the name of the character a player is playing (/charname <player> <name>)." },
   "charname.done": { "fr": "{Old} s'appelle désormais {Name}.", "en": "{Old} is now named {Name}." },
   "chardesc.help": { "fr": "Corriger la description du personnage joué par un joueur (/chardesc <joueur> <description>).", "en": "Fix the description of the character a player is playing (/chardesc <player> <description>)." },
-  "chardesc.done": { "fr": "La description de {Name} a été modifiée.", "en": "{Name}'s description was changed." }
+  "chardesc.done": { "fr": "La description de {Name} a été modifiée.", "en": "{Name}'s description was changed." },
+  "config.help": { "fr": "Lire ou modifier la configuration à chaud (/config get [clé], /config set <clé> <valeur>). Ex. : /config set death.respawnSeconds 20", "en": "Read or change the configuration live (/config get [key], /config set <key> <value>). E.g. /config set death.respawnSeconds 20" },
+  "config.value": { "fr": "{Key} : {Value}", "en": "{Key}: {Value}" },
+  "config.set": { "fr": "{Key} : {Previous} → {Value} (enregistré).", "en": "{Key}: {Previous} → {Value} (saved)." }
 }

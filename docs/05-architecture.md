@@ -8,7 +8,7 @@
 - **Scene System** : une scène contient des `GameObject`, auxquels on attache des `Component` (modèle proche d'Unity). Il n'y a plus d'« entités » à la Source 1 / GMod.
 - Cycle de vie des composants : `OnAwake`, `OnStart`, `OnEnabled`, `OnUpdate`, `OnFixedUpdate`, `OnDisabled`, `OnDestroy`.
 - UI en **Razor** (`.razor` + `.razor.scss`) via des `PanelComponent`.
-- API .NET **sandboxée** : `System.IO.File` et d'autres API sont interdites (liste blanche). Pour les fichiers, il faut passer par `FileSystem.Data` ✅.
+- API .NET **sandboxée** : `System.IO.File` et d'autres API sont interdites (liste blanche). Pour les fichiers, il faut passer par `FileSystem.Data` ✅. Réflexion : `System.Type.GetGenericArguments()` est interdit (SB500) ; passer par `TypeLibrary` ✅ (`TypeLibrary.GetType( type ).Properties`, `PropertyDescription.GetValue/SetValue`, `TypeLibrary.GetGenericArguments( type )`), qui indexe aussi les classes simples du jeu (utilisé par `ConfigEditor`).
 
 ### Réseau (point critique pour un RP)
 - Un `GameObject` devient réseau via `NetworkSpawn()` ✅. Ses propriétés `[Sync]` se répliquent ✅.

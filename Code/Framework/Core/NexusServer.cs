@@ -501,6 +501,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		EconomyCommands.Register( Commands, Characters, Wallet );
 		DoorCommands.Register( Commands, Characters, Factions, Pawns, Doors );
 		DeathCommands.Register( Commands, Characters, Deaths );
+		ConfigCommands.Register( Commands, Config, ApplyConfigChange );
 
 		foreach ( var hook in CommandHooks() )
 		{
@@ -517,6 +518,16 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		IsReady = true;
 		Logger.Write( "server.start", $"Nexus started in {Mode} mode (persistent: {Persistence.IsDurable})",
 			payload: new Dictionary<string, object?> { ["mode"] = Mode.ToString(), ["persistent"] = Persistence.IsDurable } );
+	}
+
+	/// <summary>
+	/// After <c>/config set</c>: recompute the few values copied out of the config at boot.
+	/// Services hold the config sections themselves, so everything else is already live.
+	/// </summary>
+	void ApplyConfigChange( string path )
+	{
+		if ( Config is not null && Characters is not null && path.StartsWith( "death.", StringComparison.OrdinalIgnoreCase ) )
+			Characters.ReviveHealth = Math.Clamp( Config.Death.RespawnHealth, 1f, 100f );
 	}
 
 	ServerMode DetectMode()

@@ -75,6 +75,12 @@
   - Les staffs connectés ayant `nexus.admin.logs` sont prévenus de chaque expulsion et bannissement.
 - **Implémenté en M5.5** (corrections, `CharacterAdminCommands`) : `/charname <joueur> <nom>` (`nexus.admin.character.name`) et `/chardesc <joueur> <description>` (`nexus.admin.character.description`) corrigent le **personnage joué** par la cible, avec les règles de la création (caractères, longueurs, unicité du nom). Le nom corrigé remplace l'ancien chez les personnages joués qui connaissaient le **vrai** nom (un faux nom donné en se présentant reste tel quel ; les personnages hors ligne gardent l'ancien). Logs `admin.character.name` / `admin.character.description` (avant → après) ; la cible est prévenue.
 - **Implémenté en M5.5** (événements) : `/event <texte>` est une classe de chat globale (`DefaultChatClasses`, `nexus.admin.event`) : tout le monde la reçoit, y compris au menu des personnages, sans nom d'auteur, dans un cadre doré distinct de la parole (classe CSS `class-event` de la chatbox). Journalisée en `chat.event` (texte, auteur, destinataires).
+- **Implémenté en M5.5** (configuration, `ConfigCommands` + `ConfigEditor`) : `/config get [clé]` (`nexus.config.view`) affiche une valeur ou toutes celles d'une section (`/config get death`, `/config get` seul liste les sections) ; `/config set <clé> <valeur>` (`nexus.config.edit`, les deux via `nexus.config.*` du `superadmin`) modifie l'objet de configuration **vivant** puis enregistre `config.json`.
+  - Clés en chemin pointé, insensible à la casse : `death.respawnSeconds`, `economy.startingTokens`, `chat.maxLength`.
+  - Valeurs : nombres positifs (culture invariante), `true`/`false` (`on`/`off`, `oui`/`non`), texte, énumérations. Entrée de dictionnaire numérique : `chat.cooldowns.ooc 5` (`-` la retire). Liste de textes : `chat.disabled looc,ooc` (`-` la vide).
+  - **Protégés** : `owners`, `roles` et `schemaVersion` ne se modifient que dans le fichier (ils décident de qui est staff).
+  - Les services gardent une référence vers leur section : le changement s'applique immédiatement. Les rares valeurs recopiées au démarrage sont recalculées (`death.respawnHealth`). Les rôles et permissions restent chargés au démarrage.
+  - Journalisé en `admin.config` (clé, avant → après) ; `config.save_failed` si l'écriture échoue (le changement reste actif jusqu'au redémarrage).
 - Résolution de `<joueur>` : SteamID, nom Steam partiel ou nom RP partiel. En cas d'ambiguïté, on affiche la liste au lieu d'agir.
 - **Toute commande staff est journalisée** (`admin.*`).
 

@@ -514,5 +514,10 @@
   "command.bad_steamid": { "fr": "SteamID invalide : « {Value} ».", "en": "Invalid SteamID: \"{Value}\"." },
   "command.target_immune": { "fr": "Vous ne pouvez pas sanctionner {Name} : son rôle est égal ou supérieur au vôtre.", "en": "You cannot sanction {Name}: their role is equal to or higher than yours." },
   "ban.not_banned": { "fr": "Le SteamID {Name} n'a aucun bannissement actif.", "en": "SteamID {Name} has no active ban." },
-  "connection.kicked": { "fr": "Vous avez été expulsé du serveur. Motif : {Reason}", "en": "You were kicked from the server. Reason: {Reason}" }
+  "connection.kicked": { "fr": "Vous avez été expulsé du serveur. Motif : {Reason}", "en": "You were kicked from the server. Reason: {Reason}" },
+  "config.unknown_key": { "fr": "Clé de configuration inconnue : « {Key} ». Essayez /config get pour voir les sections.", "en": "Unknown configuration key: \"{Key}\". Try /config get to list the sections." },
+  "config.protected": { "fr": "« {Key} » ne se modifie que dans config.json (owners, rôles).", "en": "\"{Key}\" can only be changed in config.json (owners, roles)." },
+  "config.not_editable": { "fr": "« {Key} » n'est pas une valeur modifiable en jeu.", "en": "\"{Key}\" is not a value that can be changed in game." },
+  "config.bad_value": { "fr": "Valeur invalide pour {Key} : « {Value} » (nombre positif, true/false ou texte selon la clé).", "en": "Invalid value for {Key}: \"{Value}\" (positive number, true/false or text depending on the key)." },
+  "config.save_failed": { "fr": "Le changement est appliqué mais config.json n'a pas pu être enregistré : il sera perdu au redémarrage.", "en": "The change is applied but config.json could not be saved: it will be lost on restart." }
 }
