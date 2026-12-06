@@ -67,8 +67,8 @@
           "FogMode": "Enabled",
           "FogStrength": 1,
           "IncludeStaticShadowCasters": false,
-          "Intensity": 1,
-          "LightColor": "0.94419,0.97767,1,1",
+          "Intensity": 0.78,
+          "LightColor": "0.78,0.85,0.92,1",
           "MixedShadows": false,
           "OnComponentDestroy": null,
           "OnComponentDisabled": null,
@@ -81,7 +81,7 @@
           "ShadowCascadeSplitRatio": 0.91,
           "ShadowHardness": 0,
           "Shadows": true,
-          "SkyColor": "0.2532,0.32006,0.35349,1",
+          "SkyColor": "0.18,0.23,0.27,1",
           "Temperature": 6500,
           "Visualizer": {}
         }
@@ -120,7 +120,7 @@
             "Id": "e05fd285-6edd-4c7b-9b31-8a41a0265c3e",
             "Path": "materials/skybox/skybox_day_01.vmat"
           },
-          "Tint": "1,1,1,1"
+          "Tint": "0.56,0.63,0.7,1"
         },
         {
           "__type": "Sandbox.EnvmapProbe",
@@ -976,7 +976,7 @@
       "__version": 2,
       "Flags": 0,
       "Name": "CombineTerminal",
-      "Position": "-160,120,35",
+      "Position": "-160,180.591278,35",
       "Rotation": "0,0,0,1",
       "Scale": "0.5,0.800000012,1.39999998",
       "Tags": "",
@@ -1067,7 +1067,7 @@
       "__version": 2,
       "Flags": 0,
       "Name": "CitizenTerminal",
-      "Position": "160,0,35",
+      "Position": "160,187.784744,35",
       "Rotation": "0,0,0,1",
       "Scale": "0.449999988,0.699999988,1.29999995",
       "Tags": "",

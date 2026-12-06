@@ -22,9 +22,9 @@
 			</div>
 
 			<div class="terminal-tabs">
-				<div class="tab @(ActiveTab == 0 ? "active" : "")" onclick="@(() => SetTab( 0 ))">#hl2.terminal.tab.datafiles</div>
-				<div class="tab @(ActiveTab == 1 ? "active" : "")" onclick="@(() => SetTab( 1 ))">#hl2.terminal.tab.bol (@BolList.Count)</div>
-				<div class="tab @(ActiveTab == 2 ? "active" : "")" onclick="@(() => SetTab( 2 ))">#hl2.terminal.tab.alert_units (@Session.Units.Count)</div>
+				<div class="tab @(ActiveTab == 0 ? "active" : "")" onclick="@(() => SetTab( 0 ))">@TranslateKey( "hl2.terminal.tab.datafiles" )</div>
+				<div class="tab @(ActiveTab == 1 ? "active" : "")" onclick="@(() => SetTab( 1 ))">@TranslateKey( "hl2.terminal.tab.bol" ) (@BolList.Count)</div>
+				<div class="tab @(ActiveTab == 2 ? "active" : "")" onclick="@(() => SetTab( 2 ))">@TranslateKey( "hl2.terminal.tab.alert_units" ) (@Session.Units.Count)</div>
 			</div>
 
 			@if ( ActiveTab == 0 )
@@ -210,7 +210,7 @@
 
 					<div class="section-box units-box">
 						<div class="section-header-row">
-							<div class="section-title">#hl2.terminal.units_section (@Session.Units.Count)</div>
+							<div class="section-title">@TranslateKey( "hl2.terminal.units_section" ) (@Session.Units.Count)</div>
 							<div class="action-btn" onclick="@RefreshUnits">#hl2.terminal.refresh</div>
 						</div>
 						<div class="units-list">

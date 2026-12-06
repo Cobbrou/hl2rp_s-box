@@ -39,7 +39,10 @@ CombineTerminalPanel {
 
 	.terminal-header {
 		padding: 12px 18px;
-		background: repeating-linear-gradient( to bottom, rgba( 12, 28, 42, 0.96 ) 0px, rgba( 12, 28, 42, 0.96 ) 2px, rgba( 8, 20, 31, 0.96 ) 2px, rgba( 8, 20, 31, 0.96 ) 4px );
+		background-color: rgba(10, 24, 36, 0.96);
+		background-image: linear-gradient( to bottom, rgba( 95, 208, 232, 0.07 ) 0%, rgba( 95, 208, 232, 0.07 ) 50%, transparent 50%, transparent 100% );
+		background-size: 100% 4px;
+		background-repeat: repeat;
 		border-bottom: 1px solid rgba(95, 208, 232, 0.45);
 		justify-content: space-between;
 		align-items: center;

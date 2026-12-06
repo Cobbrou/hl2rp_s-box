@@ -28,7 +28,9 @@ CombineVisorHud {
 		top: 0;
 		right: 0;
 		bottom: 0;
-		background: repeating-linear-gradient( to bottom, rgba( 95, 208, 232, 0.035 ) 0px, rgba( 95, 208, 232, 0.035 ) 1px, transparent 1px, transparent 4px );
+		background-image: linear-gradient( to bottom, rgba( 95, 208, 232, 0.045 ) 0%, rgba( 95, 208, 232, 0.045 ) 50%, transparent 50%, transparent 100% );
+		background-size: 100% 4px;
+		background-repeat: repeat;
 	}
 
 	.corner {

@@ -19,7 +19,7 @@ public sealed class CharacterPreviewPanel : ScenePanel
 	SkinnedModelRenderer? modelRenderer;
 	string? loadedModelPath;
 
-	float yaw = 162f;
+	float yaw = -18f;
 	bool dragging;
 	Vector2 lastPointer;
 

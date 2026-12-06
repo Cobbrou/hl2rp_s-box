@@ -35,19 +35,19 @@
 					<div class="boot-header">:: OVERWATCH VISOR OS // v4.2 ::</div>
 					@if ( BootLinesVisible >= 1 )
 					{
-						<div class="boot-line">&gt; #hl2.visor.boot.link ... OK</div>
+						<div class="boot-line">&gt; @Translate( "hl2.visor.boot.link" ) ... OK</div>
 					}
 					@if ( BootLinesVisible >= 2 )
 					{
-						<div class="boot-line">&gt; #hl2.visor.boot.biosignal [@Snapshot.UnitName] ... OK</div>
+						<div class="boot-line">&gt; @Translate( "hl2.visor.boot.biosignal" ) [@Snapshot.UnitName] ... OK</div>
 					}
 					@if ( BootLinesVisible >= 3 )
 					{
-						<div class="boot-line">&gt; #hl2.visor.boot.alert [@AlertLabel]</div>
+						<div class="boot-line">&gt; @Translate( "hl2.visor.boot.alert" ) [@AlertLabel]</div>
 					}
 					@if ( BootLinesVisible >= 4 )
 					{
-						<div class="boot-line ok">&gt; #hl2.visor.boot.ready</div>
+						<div class="boot-line ok">&gt; @Translate( "hl2.visor.boot.ready" )</div>
 					}
 				</div>
 			</div>
@@ -74,7 +74,7 @@
 		</div>
 
 		<div class="hud-top-right">
-			<div class="panel-heading">#hl2.visor.units (@Snapshot.Units.Count)</div>
+			<div class="panel-heading">@Translate( "hl2.visor.units" ) (@Snapshot.Units.Count)</div>
 			<div class="units-stack">
 				@foreach ( var u in Snapshot.Units )
 				{
@@ -89,7 +89,7 @@
 		@if ( Snapshot.Feed.Count > 0 )
 		{
 			<div class="hud-feed">
-				<div class="panel-heading">#hl2.visor.feed</div>
+				<div class="panel-heading">@Translate( "hl2.visor.feed" )</div>
 				@for ( var i = Snapshot.Feed.Count - 1; i >= Math.Max( 0, Snapshot.Feed.Count - 5 ); i-- )
 				{
 					var entry = Snapshot.Feed[i];
