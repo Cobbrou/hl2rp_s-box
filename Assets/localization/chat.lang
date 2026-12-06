@@ -36,5 +36,7 @@
   "help.hl2.dispatch": { "fr": "Annonce globale Overwatch à toute la Cité (/dispatch <message>)", "en": "City-wide Overwatch announcement (/dispatch <message>)" },
   "help.hl2.request": { "fr": "Envoyer une requête à la Protection Civile près d'un terminal (/request <message>)", "en": "Send a request to Civil Protection near a terminal (/request <message>)" },
   "help.hl2.voiceline": { "fr": "Jouer une réplique vocale PC (/v <code|list>)", "en": "Play a Civil Protection voiceline (/v <code|list>)" },
-  "placeholder": { "fr": "Parler… (/ pour les commandes, // hors RP)", "en": "Say something… (/ for commands, // out of character)" }
+  "placeholder": { "fr": "Parler… (/ pour les commandes, // hors RP)", "en": "Say something… (/ for commands, // out of character)" },
+  "format.event": { "fr": "[Événement] {Text}", "en": "[Event] {Text}" },
+  "help.event": { "fr": "Narration d'événement globale (staff)", "en": "Global event narration (staff)" }
 }

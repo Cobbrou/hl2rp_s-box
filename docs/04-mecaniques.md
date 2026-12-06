@@ -60,6 +60,7 @@ Chaque section précise si le système appartient au **Framework** (générique)
 | `.//` ou `/looc` | 10 m | Hors RP local |
 | `/pm <joueur>` | Privé | Message privé OOC |
 | `/a` | Staff | Canal staff |
+| `/event <texte>` | Global | Narration d'événement du staff, non signée (M5.5, `nexus.admin.event`) |
 
 - Les portées sont des **valeurs de config**. Chaque classe de chat est un objet enregistré dans un registre, et le schema peut en ajouter.
 - Le nom affiché dans le chat dépend de la reconnaissance (§1.4).

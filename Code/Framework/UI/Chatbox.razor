@@ -20,7 +20,7 @@
 	<div class="messages" @ref="MessageList">
 		@foreach ( var entry in Shown )
 		{
-			<div class="line @(IsOpen || entry.Age < FadeSeconds ? "" : "faded")">
+			<div class="line class-@(entry.ClassId.Replace( '.', '-' )) @(IsOpen || entry.Age < FadeSeconds ? "" : "faded")">
 				<label style="color: @entry.Color">@entry.Text</label>
 			</div>
 		}

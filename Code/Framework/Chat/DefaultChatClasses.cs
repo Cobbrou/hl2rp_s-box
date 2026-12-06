@@ -11,6 +11,7 @@ namespace Nexus.Chat;
 public static class DefaultChatClasses
 {
 	public const string StaffNode = "nexus.chat.staff";
+	public const string EventNode = "nexus.admin.event";
 	public const int DefaultDiceSides = 100;
 	public const int MaxDiceSides = 1000;
 
@@ -143,6 +144,19 @@ public static class DefaultChatClasses
 			FormatKey = "chat.format.staff",
 			HelpKey = "chat.help.staff",
 			Color = "#e6876f"
+		} );
+
+		// Staff narration (docs/08-administration.md §3): heard by everyone, signed by nobody. Logged as chat.event.
+		registry.Register( new ChatClass
+		{
+			Id = "event",
+			Commands = new[] { "event" },
+			Scope = ChatScope.Global,
+			Permission = EventNode,
+			Channel = ChatChannels.InCharacter,
+			FormatKey = "chat.format.event",
+			HelpKey = "chat.help.event",
+			Color = "#f2c66d"
 		} );
 	}
 

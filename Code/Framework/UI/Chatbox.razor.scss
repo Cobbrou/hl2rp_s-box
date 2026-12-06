@@ -100,6 +100,20 @@ Chatbox {
 			opacity: 0;
 		}
 
+		// Staff narration: framed so it never reads as somebody's speech.
+		&.class-event {
+			margin: 3px 0;
+			padding: 4px 8px;
+			border-left: 3px solid #f2c66d;
+			background-color: rgba( 40, 30, 10, 0.55 );
+
+			label {
+				font-weight: 700;
+				font-style: italic;
+				letter-spacing: 0.3px;
+			}
+		}
+
 		&:intro {
 			opacity: 0;
 			transform: translateX( -6px );
