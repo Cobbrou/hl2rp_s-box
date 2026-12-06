@@ -62,5 +62,17 @@
   "hud.unconscious_sub": { "fr": "Vous êtes hors d'état d'agir jusqu'au réveil.", "en": "You are incapacitated until you wake up." },
   "hud.restrained_title": { "fr": "MENOTTÉ", "en": "RESTRAINED" },
   "hud.restrained_sub": { "fr": "Course, saut et utilisation d'objets désactivés.", "en": "Sprinting, jumping and items disabled." },
-  "hud.escorted_sub": { "fr": "Escorte en cours — vous suivez l'agent.", "en": "Being escorted — following the officer." }
+  "hud.escorted_sub": { "fr": "Escorte en cours — vous suivez l'agent.", "en": "Being escorted — following the officer." },
+  "alert.civil_stability": { "fr": "Stabilité civile", "en": "Civil Stability" },
+  "alert.civil_stability.desc": { "fr": "Procédures standards et contrôles aléatoires.", "en": "Standard civil procedures and random checks." },
+  "alert.unrest": { "fr": "Agitation", "en": "Civil Unrest" },
+  "alert.unrest.desc": { "fr": "Contrôles renforcés ; attroupements interdits.", "en": "Enhanced checks; gatherings prohibited." },
+  "alert.curfew": { "fr": "Couvre-feu", "en": "Curfew" },
+  "alert.curfew.desc": { "fr": "Citoyens confinés dans les blocs résidentiels.", "en": "Citizens confined to residential blocks." },
+  "alert.judgment_waiver": { "fr": "Dérogation judiciaire", "en": "Judgment Waiver" },
+  "alert.judgment_waiver.desc": { "fr": "Force létale autorisée pour la Protection Civile.", "en": "Lethal force authorized for Civil Protection." },
+  "alert.autonomous_judgment": { "fr": "Jugement autonome", "en": "Autonomous Judgment" },
+  "alert.autonomous_judgment.desc": { "fr": "Situation de crise majeure ; déploiement Overwatch.", "en": "Critical crisis; Overwatch deployment active." },
+  "alert.announced": { "fr": "[ALERTE URBAINE] Niveau socio-stable modifié : {Level}.", "en": "[URBAN ALERT] Socio-stability level changed: {Level}." },
+  "alert.current": { "fr": "Niveau d'alerte urbaine actuel : {Level}.", "en": "Current urban alert level: {Level}." }
 }

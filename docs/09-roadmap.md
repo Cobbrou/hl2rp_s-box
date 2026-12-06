@@ -84,7 +84,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [ ] Datafile simple (P0 : notes et infractions) puis complet (P1 : PL, BOL, statut)
 - [ ] Terminal Combine (UI)
 - [ ] HUD PC (visière), biosignal
-- [ ] Niveau d'alerte urbaine
+- [x] Niveau d'alerte urbaine
 - [ ] `/dispatch`, `/request`, `/r` (radio), `/v` (répliques)
 - [ ] Verrous Combine, champs de force
 

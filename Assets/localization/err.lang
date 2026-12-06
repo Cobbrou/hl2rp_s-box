@@ -435,5 +435,13 @@
   "hl2.unconscious_no_speech": {
     "fr": "Vous ne pouvez pas parler en RP tant que vous êtes inconscient.",
     "en": "You cannot speak IC while unconscious."
+  },
+  "hl2.alert_same": {
+    "fr": "La Cité est déjà à ce niveau d'alerte.",
+    "en": "The City is already at that alert level."
+  },
+  "hl2.alert_unknown": {
+    "fr": "Niveau d'alerte inconnu : {Value}. Valeurs : {Values}.",
+    "en": "Unknown alert level: {Value}. Values: {Values}."
   }
 }

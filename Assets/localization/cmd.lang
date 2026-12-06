@@ -147,5 +147,9 @@
   "wakeup.help": {
     "fr": "Réveiller un joueur inconscient (/wakeup <joueur>).",
     "en": "Wake an unconscious player (/wakeup <player>)."
+  },
+  "alert.help": {
+    "fr": "Afficher ou modifier le niveau d'alerte urbaine (/alert [niveau]).",
+    "en": "Show or change the urban alert level (/alert [level])."
   }
 }
