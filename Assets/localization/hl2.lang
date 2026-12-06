@@ -22,5 +22,7 @@
   "ration.tip_tier": { "fr": "Statut", "en": "Status" },
   "ration.tip_tokens": { "fr": "Jetons inclus", "en": "Tokens included" },
   "vendor.city.name": { "fr": "Distributeur civil de l'Union", "en": "Union Civil Vending Terminal" },
-  "vendor.city.desc": { "fr": "Fournitures de base autorisées pour les citoyens de la Cité.", "en": "Authorized basic supplies for City citizens." }
+  "vendor.city.desc": { "fr": "Fournitures de base autorisées pour les citoyens de la Cité.", "en": "Authorized basic supplies for City citizens." },
+  "door.cp_post": { "fr": "Poste de la Protection Civile", "en": "Civil Protection Post" },
+  "door.apt_b01": { "fr": "Appartement B-01", "en": "Apartment B-01" }
 }
