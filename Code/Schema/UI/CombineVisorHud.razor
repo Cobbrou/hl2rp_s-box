@@ -1,0 +1,62 @@
+@using System
+@using Sandbox.UI
+@using Nexus.HL2.Combine
+@namespace Nexus.HL2.UI
+@inherits PanelComponent
+
+<root class="@(Visible ? "visible" : "hidden")">
+	@if ( Visible && Snapshot != null )
+	{
+		<div class="visor-frame">
+			<div class="corner tl"></div>
+			<div class="corner tr"></div>
+			<div class="corner bl"></div>
+			<div class="corner br"></div>
+		</div>
+
+		<div class="hud-top-left">
+			<div class="visor-tag">OVERWATCH // VISOR LINK</div>
+			<div class="unit-title">@Snapshot.UnitName</div>
+			<div class="status-row">
+				<span class="alert-badge" style="border-color: @AlertColor; color: @AlertColor;">@AlertLabel</span>
+				<span class="meta-chip">RADIO: @Snapshot.RadioFrequency</span>
+				@if ( Snapshot.ActiveBolCount > 0 )
+				{
+					<span class="meta-chip bol">BOL: @Snapshot.ActiveBolCount</span>
+				}
+			</div>
+		</div>
+
+		<div class="hud-top-right">
+			<div class="panel-heading">#hl2.visor.units (@Snapshot.Units.Count)</div>
+			<div class="units-stack">
+				@foreach ( var u in Snapshot.Units )
+				{
+					<div class="unit-line bio-@u.Biosignal">
+						<span class="u-name">@u.UnitName</span>
+						<span class="u-bio bio-@u.Biosignal">@ShortBiosignal( u.Biosignal )</span>
+					</div>
+				}
+			</div>
+		</div>
+
+		@if ( Snapshot.Feed.Count > 0 )
+		{
+			<div class="hud-feed">
+				<div class="panel-heading">#hl2.visor.feed</div>
+				@for ( var i = Snapshot.Feed.Count - 1; i >= Math.Max( 0, Snapshot.Feed.Count - 5 ); i-- )
+				{
+					var entry = Snapshot.Feed[i];
+					var dist = FormatDistance( entry );
+					<div class="feed-card kind-@entry.Kind">
+						<div class="feed-top">
+							<span class="feed-title">@entry.Title</span>
+							<span class="feed-time">@entry.TimeUtc</span>
+						</div>
+						<div class="feed-detail">@entry.Detail @if ( !string.IsNullOrEmpty( dist ) ) { <span class="feed-dist">[@dist]</span> }</div>
+					</div>
+				}
+			</div>
+		}
+	}
+</root>

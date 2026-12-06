@@ -35,6 +35,7 @@ public sealed class CombineUiSystem : GameObjectSystem<CombineUiSystem>
 		go.NetworkMode = NetworkMode.Never;
 
 		go.AddComponent<ScreenPanel>();
+		go.AddComponent<CombineVisorHud>();
 		go.AddComponent<IncapacitatedOverlay>();
 		go.AddComponent<CombineTerminalPanel>();
 	}

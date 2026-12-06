@@ -121,5 +121,9 @@
   "radio.turned_off": { "fr": "Radio éteinte.", "en": "Radio powered off." },
   "radio.tuned": { "fr": "Fréquence radio réglée sur {Freq}.", "en": "Radio tuned to {Freq}." },
   "radio.current_freq": { "fr": "Fréquence radio active : {Freq}.", "en": "Active radio frequency: {Freq}." },
-  "voiceline.list": { "fr": "Codes de répliques PC : {Codes}", "en": "CP voiceline codes: {Codes}" }
+  "voiceline.list": { "fr": "Codes de répliques PC : {Codes}", "en": "CP voiceline codes: {Codes}" },
+  "visor.units": { "fr": "UNITÉS EN SERVICE", "en": "ACTIVE UNITS" },
+  "visor.feed": { "fr": "FLUX TACTIQUE OVERWATCH", "en": "OVERWATCH TACTICAL FEED" },
+  "biosignal.alert_lost": { "fr": "[BIOSIGNAL PERDU] L'unité {Unit} ne répond plus ! Position transmise sur votre visière.", "en": "[BIOSIGNAL LOST] Unit {Unit} flatlined! Position relayed to your visor." },
+  "biosignal.alert_weak": { "fr": "[BIOSIGNAL FAIBLE] L'unité {Unit} est inconsciente ! Position transmise sur votre visière.", "en": "[WEAK BIOSIGNAL] Unit {Unit} is unconscious! Position relayed to your visor." }
 }
