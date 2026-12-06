@@ -57,4 +57,9 @@ public sealed class ServerConfig
 	/// Host-side movement consistency checks (speed, teleport), logged and never blocking.
 	/// </summary>
 	public MovementSettings Movement { get; set; } = new();
+
+	/// <summary>
+	/// Fall damage computed on the host.
+	/// </summary>
+	public FallDamageSettings FallDamage { get; set; } = new();
 }

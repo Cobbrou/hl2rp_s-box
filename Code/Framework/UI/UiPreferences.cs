@@ -18,12 +18,18 @@ public sealed class UiPreferences : Component
 	const string KeyAmbientVolume = "nexus.ui.ambient_volume";
 	const string KeyPostProcess = "nexus.ui.post_process";
 	const string KeyCrosshair = "nexus.ui.show_crosshair";
+	const string KeyViewBob = "nexus.ui.view_bob";
 
 	public int ChatFontSize { get; private set; } = 15;
 	public bool HighContrast { get; private set; }
 	public float AmbientVolume { get; private set; } = 0.45f;
 	public bool PostProcessingEnabled { get; private set; } = true;
 	public bool ShowCrosshair { get; private set; } = true;
+
+	/// <summary>
+	/// Head bob while walking in first person (some players get motion sick).
+	/// </summary>
+	public bool ViewBob { get; private set; } = true;
 
 	/// <summary>
 	/// Incremented whenever any preference changes, for Razor <c>BuildHash</c>.
@@ -47,6 +53,7 @@ public sealed class UiPreferences : Component
 			AmbientVolume = Math.Clamp( Game.Cookies.Get( KeyAmbientVolume, 0.45f ), 0f, 1f );
 			PostProcessingEnabled = Game.Cookies.Get( KeyPostProcess, true );
 			ShowCrosshair = Game.Cookies.Get( KeyCrosshair, true );
+			ViewBob = Game.Cookies.Get( KeyViewBob, true );
 			Version++;
 		}
 		catch ( Exception )
@@ -100,6 +107,15 @@ public sealed class UiPreferences : Component
 
 		ShowCrosshair = enabled;
 		Save( KeyCrosshair, enabled );
+	}
+
+	public void SetViewBob( bool enabled )
+	{
+		if ( ViewBob == enabled )
+			return;
+
+		ViewBob = enabled;
+		Save( KeyViewBob, enabled );
 	}
 
 	void Save<T>( string key, T value )

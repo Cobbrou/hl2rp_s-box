@@ -96,6 +96,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public WeaponService? Weapons { get; private set; }
 	public StartingKitService? StartingKits { get; private set; }
 	public MovementMonitor? Movement { get; private set; }
+	public FallDamageTracker? Falls { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
@@ -103,6 +104,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	TimeSince sinceSalaryTick;
 	TimeSince sinceDeathTick;
 	TimeSince sinceMovementSample;
+	TimeSince sinceFallSample;
 
 	protected override void OnAwake()
 	{
@@ -220,6 +222,12 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		{
 			sinceMovementSample = 0;
 			SampleMovement();
+		}
+
+		if ( sinceFallSample > FallSampleSeconds )
+		{
+			sinceFallSample = 0;
+			SampleFalls();
 		}
 
 		Inventory?.ValidateOpenContainers( Resolve );
@@ -382,6 +390,8 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		Pawns = new PawnService( Scene, Logger );
 		Movement = new MovementMonitor( () => Config?.Movement ?? new MovementSettings(), () => RealTime.Now );
 		Pawns.HostMoved += Movement.Exempt;
+		Falls = new FallDamageTracker( () => Config?.FallDamage ?? new FallDamageSettings(), () => RealTime.Now );
+		Pawns.HostMoved += Falls.Exempt;
 		Characters = new CharacterService( Persistence, Logger, Factions, Config.Characters, Pawns,
 			CharacterHooks, () => Scene.Source?.ResourcePath ?? Scene.Name );
 
@@ -632,6 +642,39 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	}
 
 	/// <summary>
+	/// Seconds between two fall samples: often enough to catch a landing, coarse enough to smooth network jitter.
+	/// </summary>
+	const float FallSampleSeconds = 0.05f;
+
+	/// <summary>
+	/// Feed every pawn's replicated position to <see cref="Falls"/> and hurt players who just landed too hard.
+	/// Movement is client-owned (ADR 0001 §4): the host judges falls from what it sees, never from what a client says.
+	/// </summary>
+	void SampleFalls()
+	{
+		if ( Falls is null || Pawns is null || Damage is null || Config is null )
+			return;
+
+		foreach ( var pawn in Pawns.All )
+		{
+			var owner = pawn.Network.Owner;
+			if ( owner is null )
+				continue;
+
+			// Observers fly and the dead are respawned by the host.
+			var exempt = pawn.IsObserver || pawn.IsDead;
+			if ( Falls.Sample( owner.Id, pawn.WorldPosition, exempt ) is not { } impact )
+				continue;
+
+			var damage = FallDamageTracker.DamageFor( impact, Config.FallDamage );
+			if ( damage <= 0f || Resolve( owner ) is not { HasCharacter: true } victim )
+				continue;
+
+			Damage.Apply( victim, damage, null, "fall", new Dictionary<string, object?> { ["impactSpeed"] = MathF.Round( impact ) } );
+		}
+	}
+
+	/// <summary>
 	/// Feed every pawn's replicated position to <see cref="Movement"/> and report what looks like a speed or
 	/// teleport cheat: log <c>anticheat.movement</c> and alert staff. Never corrects the movement (ADR 0001 §4).
 	/// </summary>
@@ -750,6 +793,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		Logger?.Write( "connection.disconnected", $"{channel.Name} ({channel.SteamId}) disconnected", LogActor.FromConnection( channel ) );
 		RateLimiter?.Forget( channel.Id );
 		Movement?.Forget( channel.Id );
+		Falls?.Forget( channel.Id );
 		Weapons?.Forget( channel.Id );
 		Chat?.Forget( channel.Id );
 		Interaction?.Forget( channel );

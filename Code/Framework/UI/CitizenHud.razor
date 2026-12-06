@@ -42,6 +42,22 @@
 				</div>
 			}
 
+			@if ( ShowStamina )
+			{
+				<div class="vital-card stamina @(IsWinded ? "winded" : "")">
+					<div class="vital-top">
+						<label class="vital-tag">#ui.hud.stamina</label>
+						@if ( IsWinded )
+						{
+							<label class="vital-state">#ui.hud.stamina_winded</label>
+						}
+					</div>
+					<div class="vital-track">
+						<div class="vital-fill" style="width: @(StaminaPercent)%;"></div>
+					</div>
+				</div>
+			}
+
 			@if ( ShowWallet )
 			{
 				<div class="wallet-card">

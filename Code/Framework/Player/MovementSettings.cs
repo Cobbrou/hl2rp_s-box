@@ -15,7 +15,7 @@ public sealed class MovementSettings
 	public float SampleSeconds { get; set; } = 0.5f;
 
 	/// <summary>
-	/// Horizontal speed above which a sample is suspicious. Running is 320; the margin absorbs network jitter.
+	/// Horizontal speed above which a sample is suspicious. Sprinting is 210 (PawnMovement); the margin absorbs network jitter and shoves.
 	/// </summary>
 	public float MaxHorizontalSpeed { get; set; } = 640f;
 

@@ -84,12 +84,6 @@ public sealed class NexusPawn : Component, IInteractable
 	/// </summary>
 	public bool IsIncapacitated => IsRestrained || IsUnconscious || IsDead;
 
-	const float EscortFollowDistance = 68f;
-	const float EscortFollowSpeed = 135f;
-	float defaultWalkSpeed = 110f;
-	float defaultRunSpeed = 240f;
-	float defaultJumpSpeed = 300f;
-	bool speedsCaptured;
 	GameObject? ragdoll;
 
 	/// <summary>
@@ -109,14 +103,6 @@ public sealed class NexusPawn : Component, IInteractable
 
 	protected override void OnStart()
 	{
-		if ( GetComponent<PlayerController>() is { } controller )
-		{
-			defaultWalkSpeed = controller.WalkSpeed;
-			defaultRunSpeed = controller.RunSpeed;
-			defaultJumpSpeed = controller.JumpSpeed;
-			speedsCaptured = true;
-		}
-
 		ApplyObserver();
 		ApplyModel();
 		ApplyVoiceFilter();
@@ -130,12 +116,8 @@ public sealed class NexusPawn : Component, IInteractable
 
 	protected override void OnUpdate()
 	{
+		// Movement limits (restrained, escorted, unconscious) live in PawnMovement.
 		ApplyBodyPose();
-
-		if ( IsProxy )
-			return;
-
-		ApplyMovementConstraints();
 	}
 
 	void ApplyBodyPose()
@@ -153,63 +135,6 @@ public sealed class NexusPawn : Component, IInteractable
 		parameters.TrySet( "b_weapon_lower", lowered );
 		parameters.TrySet( "sit", IsUnconscious ? 1 : 0 );
 		parameters.TrySet( "b_ducked", IsUnconscious );
-	}
-
-	void ApplyMovementConstraints()
-	{
-		var controller = GetComponent<PlayerController>();
-		if ( controller is null || !speedsCaptured )
-			return;
-
-		if ( IsObserver )
-		{
-			controller.UseInputControls = true;
-			controller.WalkSpeed = defaultWalkSpeed;
-			controller.RunSpeed = defaultRunSpeed;
-			controller.JumpSpeed = defaultJumpSpeed;
-			return;
-		}
-
-		if ( IsUnconscious || IsDead )
-		{
-			controller.UseInputControls = false;
-			controller.WishVelocity = Vector3.Zero;
-			controller.RunSpeed = 0f;
-			controller.WalkSpeed = 0f;
-			controller.JumpSpeed = 0f;
-			return;
-		}
-
-		if ( IsRestrained )
-		{
-			controller.WalkSpeed = defaultWalkSpeed;
-			controller.RunSpeed = defaultWalkSpeed;
-			controller.JumpSpeed = 0f;
-
-			if ( EscortedBy != Guid.Empty )
-			{
-				var escorter = Scene.GetAll<NexusPawn>().FirstOrDefault( p => p.Network.OwnerId == EscortedBy );
-				if ( escorter is not null && escorter.IsValid() )
-				{
-					var desired = escorter.WorldPosition - escorter.EyeRotation.Forward.WithZ( 0f ).Normal * EscortFollowDistance;
-					var delta = (desired - WorldPosition).WithZ( 0f );
-					var dist = delta.Length;
-					controller.UseInputControls = false;
-					controller.WishVelocity = dist > 16f
-						? delta.Normal * MathF.Min( EscortFollowSpeed, dist * 3f )
-						: Vector3.Zero;
-					return;
-				}
-			}
-
-			controller.UseInputControls = true;
-			return;
-		}
-
-		controller.UseInputControls = true;
-		controller.WalkSpeed = defaultWalkSpeed;
-		controller.RunSpeed = defaultRunSpeed;
-		controller.JumpSpeed = defaultJumpSpeed;
 	}
 
 	void OnVoiceFilterChanged( string oldValue, string newValue )

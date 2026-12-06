@@ -172,6 +172,18 @@ CitizenHud {
 		}
 	}
 
+	.vital-card.stamina {
+		border-left-color: $muted;
+
+		.vital-fill { background-color: rgba( 200, 185, 138, 0.85 ); transition: width 0.08s linear; }
+
+		&.winded {
+			border-left-color: $warn;
+			.vital-fill { background-color: $warn; }
+			.vital-state { color: $warn; }
+		}
+	}
+
 	.wallet-card {
 		flex-direction: column;
 		gap: 1px;

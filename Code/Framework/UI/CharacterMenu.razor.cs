@@ -49,6 +49,7 @@ public sealed partial class CharacterMenu
 	int ChatSize => Prefs?.ChatFontSize ?? 15;
 	bool HighContrast => Prefs?.HighContrast ?? false;
 	bool ShowCrosshair => Prefs?.ShowCrosshair ?? true;
+	bool ViewBob => Prefs?.ViewBob ?? true;
 	bool PostProcessOn => Prefs?.PostProcessingEnabled ?? true;
 	int AmbientStep => (int)MathF.Round( (Prefs?.AmbientVolume ?? 0.45f) * 4f ) * 25;
 
@@ -216,6 +217,7 @@ public sealed partial class CharacterMenu
 	void SetChatSize( int size ) => Prefs?.SetChatFontSize( size );
 	void ToggleHighContrast() => Prefs?.SetHighContrast( !HighContrast );
 	void ToggleCrosshair() => Prefs?.SetShowCrosshair( !ShowCrosshair );
+	void ToggleViewBob() => Prefs?.SetViewBob( !ViewBob );
 	void TogglePostProcess() => Prefs?.SetPostProcessingEnabled( !PostProcessOn );
 	void SetAmbientVolume( float volume ) => Prefs?.SetAmbientVolume( volume );
 

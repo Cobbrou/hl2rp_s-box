@@ -41,6 +41,9 @@ Reporter le résultat (date, version, ✅ / ❌ + remarque) dans le tableau en b
 - [ ] Arme équipée : A voit le pistolet dans la main de B (3ᵉ personne), B voit son viewmodel avec les bras, sans le modèle du monde
 - [ ] B tire à l'USP : A entend le tir et voit l'impact ; munitions décomptées dans le HUD de B ; un tir sur A retire des PV (log `combat.damage`)
 - [ ] B appuie sur `R` : un chargeur disparaît de l'inventaire (log `item.consume`), le HUD repasse à 18, le tir est bloqué pendant le rechargement ; sans chargeur, message « aucun chargeur compatible »
+- [ ] Déplacements : marche lente par défaut, `Maj` sprinte et vide la jauge d'endurance (bas gauche) ; vidé, B ne sprinte plus et ne saute plus jusqu'à la recharge ; `Alt` en marchant ralentit sans afficher les jetons, `Alt` immobile les affiche ; sauter en boucle ne fait pas prendre de vitesse
+- [ ] Chute : B saute d'environ 4 m sans dégât, d'environ 10 m perd des PV (log `combat.damage`, cause `fall`) ; `/goto` ou réapparition en hauteur ne blesse pas ; A voit B tomber et la perte de PV est identique côté hôte
+- [ ] Options → Balancement de la vue : désactivé, la caméra ne balance plus en marchant
 - [ ] C (PC) frappe B à la matraque : B tombe inconscient après le nombre de coups configuré, sans mourir ; clic droit : B est repoussé (log `combat.shove`)
 - [ ] Barre de progression annulée par `Échap` ou en s'éloignant
 

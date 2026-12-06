@@ -284,6 +284,31 @@
         "OnComponentFixedUpdate": null,
         "OnComponentStart": null,
         "OnComponentUpdate": null
+      },
+      {
+        "__type": "Nexus.Player.PawnMovement",
+        "__guid": "0071df1d-bf4d-4f31-b5a2-9d2eed1b5833",
+        "__enabled": true,
+        "Flags": 0,
+        "AllowAirStrafing": false,
+        "AllowBunnyHopping": false,
+        "BobScale": 1,
+        "JumpCost": 15,
+        "JumpSpeed": 280,
+        "OnComponentDestroy": null,
+        "OnComponentDisabled": null,
+        "OnComponentEnabled": null,
+        "OnComponentFixedUpdate": null,
+        "OnComponentStart": null,
+        "OnComponentUpdate": null,
+        "RegenDelay": 1.2,
+        "RegenPerSecond": 14,
+        "RestrainedSpeed": 90,
+        "RunSpeed": 210,
+        "SlowWalkSpeed": 60,
+        "SprintDrainPerSecond": 12,
+        "StaminaMax": 100,
+        "WalkSpeed": 100
       }
     ],
     "Children": [

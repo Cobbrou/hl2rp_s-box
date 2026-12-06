@@ -47,7 +47,17 @@ public sealed partial class CitizenHud
 		_ => "ui.hud.health_bruised"
 	};
 
-	bool ShowWallet => !IsObserver && (sinceWalletChange < WalletRevealSeconds || (ModalsClosed && Input.Down( "Walk" )));
+	/// <summary>
+	/// Local stamina in percent; the bar only shows while it is not full.
+	/// </summary>
+	int StaminaPercent { get; set; } = 100;
+	bool IsWinded { get; set; }
+	bool ShowStamina => StaminaPercent < 99 && !IsObserver && !IsUnconscious;
+	PawnMovement? localMovement;
+
+	// Alt also slows the walk (PawnMovement): only reveal the balance while standing still.
+	bool ShowWallet => !IsObserver && (sinceWalletChange < WalletRevealSeconds || (ModalsClosed && Input.Down( PawnMovement.WalkAction ) && !IsMoving));
+	bool IsMoving { get; set; }
 	string WalletLabel
 	{
 		get
@@ -82,11 +92,31 @@ public sealed partial class CitizenHud
 			lastWalletVersion = walletVersion;
 		}
 
+		UpdateMovementState();
+
 		if ( !Visible || sinceRefresh < RefreshInterval )
 			return;
 
 		sinceRefresh = 0;
 		RefreshState();
+	}
+
+	/// <summary>
+	/// Every frame: stamina drains fast enough that the slower <see cref="RefreshState"/> poll would look jerky.
+	/// </summary>
+	void UpdateMovementState()
+	{
+		if ( localMovement is null || !localMovement.IsValid() )
+		{
+			StaminaPercent = 100;
+			IsWinded = false;
+			IsMoving = false;
+			return;
+		}
+
+		StaminaPercent = Math.Clamp( (int)MathF.Round( localMovement.StaminaFraction * 100f ), 0, 100 );
+		IsWinded = localMovement.IsWinded;
+		IsMoving = localMovement.GetComponent<PlayerController>() is { } controller && controller.WishVelocity.WithZ( 0f ).Length > 10f;
 	}
 
 	void RefreshState()
@@ -100,6 +130,8 @@ public sealed partial class CitizenHud
 		IsUnconscious = mine is not null && (mine.IsUnconscious || mine.IsDead);
 		WeaponRaised = mine is not null && !string.IsNullOrEmpty( mine.EquippedWeaponId ) && mine.IsWeaponRaised;
 		LookingAtInteractable = LookAtLabel.Current?.IsLookingAtInteractable ?? false;
+
+		localMovement = mine?.GetComponent<PawnMovement>();
 
 		var myVoice = mine?.GetComponent<ProximityVoice>();
 		IsLocalSpeaking = myVoice is not null && myVoice.IsRecording && !IsUnconscious && !IsObserver;
@@ -140,6 +172,7 @@ public sealed partial class CitizenHud
 			HighContrast,
 			ShowCrosshair,
 			ShowWallet,
+			HashCode.Combine( StaminaPercent, IsWinded ),
 			CharacterClient.Current?.HealthVersion ?? 0,
 			WalletClient.Current?.Version ?? 0,
 			pollTick );
