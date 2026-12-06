@@ -180,6 +180,10 @@
     "fr": "Regardez la personne à qui vous voulez vous présenter (à moins de 3 m).",
     "en": "Look at the person you want to introduce yourself to (within 3 m)."
   },
+  "introduce.nobody": {
+    "fr": "Personne à portée de voix n'a appris votre nom (personne autour, ou tous le connaissaient déjà).",
+    "en": "Nobody within speaking range learned your name (no one around, or they all knew it already)."
+  },
   "chat.too_long": {
     "fr": "Message trop long ({Max} caractères au plus).",
     "en": "Message too long ({Max} characters at most)."

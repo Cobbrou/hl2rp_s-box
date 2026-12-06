@@ -76,6 +76,14 @@
     "fr": "Vous vous êtes présenté sous le nom de {Name} à : {Target}",
     "en": "You introduced yourself as {Name} to: {Target}"
   },
+  "introduceall.help": {
+    "fr": "Se présenter à toutes les personnes à portée de voix. Sans nom, vous donnez le vôtre ; un faux nom est permis.",
+    "en": "Introduce yourself to everyone within speaking range. Without a name you give yours; a false name is allowed."
+  },
+  "introduceall.done": {
+    "fr": "Vous vous êtes présenté sous le nom de {Name} à {Count} personne(s).",
+    "en": "You introduced yourself as {Name} to {Count} people."
+  },
   "giveitem.help": {
     "fr": "Donner un objet au personnage joué par un joueur (/giveitem <joueur> <itemId> [qté]).",
     "en": "Give an item to a player's active character (/giveitem <player> <itemId> [qty])."

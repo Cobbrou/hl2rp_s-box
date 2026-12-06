@@ -42,7 +42,7 @@ Chaque section précise si le système appartient au **Framework** (générique)
   - L'étiquette sous le réticule affiche le nom connu, sinon un extrait de la description.
   - Option de faction `MembersRecognizeEachOther` (activée pour `hl2.cp`).
   - Les noms d'unités viendront en M5. En attendant, les collègues voient le nom du personnage.
-  - Plus tard : se présenter à tous à portée de voix (avec le chat, M2).
+  - **M5.5** : `/introduceall [nom]` (`/introall`) présente le personnage à tous ceux à portée de voix (`Characters.IntroduceAllRange`, 400 u comme le chat IC, positions lues sur l'hôte ; les observateurs staff sont ignorés). Ceux qui connaissent déjà ce nom ne reçoivent rien.
 
 ---
 

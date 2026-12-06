@@ -77,6 +77,62 @@ public static class CharacterCommands
 			}
 		} );
 
+		registry.Register( new CommandDefinition
+		{
+			Name = "introduceall",
+			Aliases = new[] { "introall" },
+			Arguments = new[] { new CommandArgument( "name", CommandArgumentType.Text, IsOptional: true ) },
+			HelpKey = "cmd.introduceall.help",
+			Handler = ctx =>
+			{
+				var me = ctx.Caller.Character;
+				if ( me is null )
+					return CommandResult.Fail( "err.command.no_character" );
+
+				var mine = pawns.Get( ctx.Caller.Connection );
+				if ( mine is null )
+					return CommandResult.Fail( "err.command.no_pawn" );
+
+				var name = ctx.Has( "name" ) ? CharacterValidator.NormalizeName( ctx.GetText( "name" ) ) : characters.DisplayName( me );
+				if ( ctx.Has( "name" ) )
+				{
+					var error = CharacterValidator.CheckName( name, characters.Rules );
+					if ( error is not null )
+						return CommandResult.Fail( error, CharacterValidator.LimitArgs( characters.Rules ) );
+				}
+
+				// Everyone within speaking range, from host-side positions. Staff observers are not in the world.
+				var from = mine.WorldPosition;
+				var range = characters.Rules.IntroduceAllRange;
+				var count = 0;
+				foreach ( var (connectionId, target) in characters.Active.ToList() )
+				{
+					if ( connectionId == ctx.Caller.Connection.Id || target.Id == me.Id )
+						continue;
+
+					var pawn = pawns.Get( connectionId );
+					if ( pawn is null || pawn.IsObserver || pawn.WorldPosition.Distance( from ) > range )
+						continue;
+
+					// Already known under this name: nothing to learn, no log line, no notification.
+					if ( target.Recognized.TryGetValue( me.Id, out var known ) && known == name )
+						continue;
+
+					var targetConnection = pawn.Network.Owner;
+					if ( targetConnection is null )
+						continue;
+
+					recognition.Introduce( me, target, connectionId, name );
+					ctx.Caller.Server.Notify( targetConnection, "ui.recognition.introduced", new() { ["Name"] = name } );
+					count++;
+				}
+
+				return count == 0
+					? CommandResult.Fail( "err.introduce.nobody" )
+					: CommandResult.Success( "cmd.introduceall.done", new() { ["Count"] = count.ToString(), ["Name"] = name } );
+			}
+		} );
+
 		RegisterRankChange( registry, characters, recognition, pawns, "promote", promote: true );
 		RegisterRankChange( registry, characters, recognition, pawns, "demote", promote: false );
 	}

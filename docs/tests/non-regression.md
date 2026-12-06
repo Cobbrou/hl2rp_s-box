@@ -21,6 +21,7 @@ Reporter le résultat (date, version, ✅ / ❌ + remarque) dans le tableau en b
 - [ ] B (non whitelisté) ne peut pas choisir la PC (faction grisée avec le motif)
 - [ ] A fait `/whitelist add B hl2.cp` ; B peut alors créer un PC
 - [ ] B et C se voient par la description ; après `/introduce`, chacun voit le nom de l'autre au bon pawn
+- [ ] D, à portée de voix de B et C, fait `/introall` : B et C voient le nom de D ; un joueur plus loin que 400 u ou en observateur ne l'apprend pas
 - [ ] Un citoyen reçoit un CID à la création (visible via « Montrer son CID »)
 - [ ] Suppression d'un personnage puis restauration dans le délai de grâce
 

@@ -30,4 +30,9 @@ public sealed class CharacterSettings
 	/// How close (in world units, about 40 per metre) a player must be to introduce themselves to someone.
 	/// </summary>
 	public float IntroduceRange { get; set; } = 120f;
+
+	/// <summary>
+	/// Range of <c>/introduceall</c>: everyone within normal speaking distance (the IC chat range by default).
+	/// </summary>
+	public float IntroduceAllRange { get; set; } = 400f;
 }
