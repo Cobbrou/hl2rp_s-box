@@ -6,15 +6,17 @@ using Sandbox.UI;
 namespace Nexus.UI;
 
 /// <summary>
-/// Interactive 3D character preview built on <see cref="ScenePanel"/> and an isolated <see cref="SceneWorld"/>
-/// (docs/07-ui-ux.md §1). Supports gentle turntable rotation and horizontal mouse-drag inspection.
+/// Interactive 3D character preview built on <see cref="ScenePanel.RenderScene"/> using a dedicated lightweight
+/// local <see cref="Scene"/> (verified on Engine 26.12.01 — avoids obsolete <c>ScenePanel.World</c> APIs).
+/// Supports gentle turntable rotation and horizontal mouse-drag inspection.
 /// </summary>
 public sealed class CharacterPreviewPanel : ScenePanel
 {
 	public string? ModelPath { get; set; }
 
-	SceneWorld? previewWorld;
-	SceneModel? previewModel;
+	Scene? previewScene;
+	GameObject? modelObject;
+	SkinnedModelRenderer? modelRenderer;
 	string? loadedModelPath;
 
 	float yaw = 162f;
@@ -24,50 +26,77 @@ public sealed class CharacterPreviewPanel : ScenePanel
 	public CharacterPreviewPanel()
 	{
 		AddClass( "char-preview-scene" );
-		EnsureWorld();
+		EnsureScene();
 	}
 
-	void EnsureWorld()
+	void EnsureScene()
 	{
-		if ( previewWorld is not null )
+		if ( previewScene is not null )
 			return;
 
-		previewWorld = new SceneWorld();
-		World = previewWorld;
-
-		// Cold Eastern-European key light + subtle warm rim light to sculpt the silhouette.
-		_ = new SceneDirectionalLight( previewWorld, new Angles( 32f, 145f, 0f ).ToRotation(), new Color( 0.72f, 0.80f, 0.88f ) * 1.6f )
+		previewScene = new Scene();
+		using ( previewScene.Push() )
 		{
-			SkyColor = new Color( 0.14f, 0.18f, 0.22f )
-		};
-		_ = new SceneLight( previewWorld, new Vector3( 65f, -55f, 75f ), 240f, new Color( 0.86f, 0.78f, 0.62f ) * 1.4f );
-		_ = new SceneLight( previewWorld, new Vector3( -70f, 45f, 65f ), 220f, new Color( 0.36f, 0.68f, 0.82f ) * 1.15f );
+			var camObj = previewScene.CreateObject();
+			camObj.Name = "PreviewCamera";
+			camObj.WorldPosition = new Vector3( 104f, 0f, 44f );
+			camObj.WorldRotation = Rotation.LookAt( new Vector3( 0f, 0f, 38f ) - camObj.WorldPosition, Vector3.Up );
+			var cam = camObj.AddComponent<CameraComponent>();
+			cam.IsMainCamera = true;
+			cam.FieldOfView = 34f;
+			cam.ZNear = 4f;
+			cam.ZFar = 600f;
+			cam.BackgroundColor = Color.Transparent;
 
-		Camera.World = previewWorld;
-		Camera.FieldOfView = 34f;
-		Camera.ZNear = 4f;
-		Camera.ZFar = 600f;
-		Camera.BackgroundColor = Color.Transparent;
-		Camera.AmbientLightColor = new Color( 0.18f, 0.21f, 0.25f );
-		Camera.Position = new Vector3( 104f, 0f, 44f );
-		Camera.Rotation = Rotation.LookAt( new Vector3( 0f, 0f, 38f ) - Camera.Position, Vector3.Up );
+			var keyObj = previewScene.CreateObject();
+			keyObj.Name = "KeyLight";
+			keyObj.WorldRotation = new Angles( 32f, 145f, 0f ).ToRotation();
+			var key = keyObj.AddComponent<DirectionalLight>();
+			key.LightColor = new Color( 0.72f, 0.80f, 0.88f ) * 1.4f;
+			key.SkyColor = new Color( 0.22f, 0.26f, 0.30f );
+			key.Shadows = false;
+
+			var warmObj = previewScene.CreateObject();
+			warmObj.Name = "WarmRim";
+			warmObj.WorldPosition = new Vector3( 65f, -55f, 75f );
+			var warm = warmObj.AddComponent<PointLight>();
+			warm.LightColor = new Color( 0.88f, 0.78f, 0.62f ) * 1.35f;
+			warm.Radius = 260f;
+			warm.Shadows = false;
+
+			var coolObj = previewScene.CreateObject();
+			coolObj.Name = "CoolFill";
+			coolObj.WorldPosition = new Vector3( -70f, 45f, 65f );
+			var cool = coolObj.AddComponent<PointLight>();
+			cool.LightColor = new Color( 0.36f, 0.68f, 0.82f ) * 1.1f;
+			cool.Radius = 240f;
+			cool.Shadows = false;
+
+			modelObject = previewScene.CreateObject();
+			modelObject.Name = "PreviewCharacter";
+			modelObject.WorldPosition = Vector3.Zero;
+			modelObject.WorldRotation = Rotation.FromYaw( yaw );
+			modelRenderer = modelObject.AddComponent<SkinnedModelRenderer>();
+		}
+
+		RenderScene = previewScene;
 	}
 
 	public override void Tick()
 	{
 		base.Tick();
 
-		EnsureWorld();
+		EnsureScene();
 		SyncModel();
 
-		if ( previewModel is null )
+		if ( previewScene is null || modelObject is null || !modelObject.IsValid() )
 			return;
 
 		if ( !dragging )
 			yaw = (yaw + Time.Delta * 12f) % 360f;
 
-		previewModel.Transform = new Transform( Vector3.Zero, Rotation.FromYaw( yaw ) );
-		previewModel.Update( Time.Delta );
+		modelObject.WorldRotation = Rotation.FromYaw( yaw );
+		previewScene.GameTick( Time.Delta );
 	}
 
 	void SyncModel()
@@ -76,18 +105,17 @@ public sealed class CharacterPreviewPanel : ScenePanel
 			return;
 
 		loadedModelPath = ModelPath;
-		previewModel?.Delete();
-		previewModel = null;
-
-		if ( previewWorld is null || string.IsNullOrWhiteSpace( ModelPath ) )
+		if ( modelRenderer is null || !modelRenderer.IsValid() )
 			return;
+
+		if ( string.IsNullOrWhiteSpace( ModelPath ) )
+		{
+			modelRenderer.Model = null;
+			return;
+		}
 
 		var model = Model.Load( ModelPath );
-		if ( model is null || model.IsError )
-			return;
-
-		previewModel = new SceneModel( previewWorld, model, new Transform( Vector3.Zero, Rotation.FromYaw( yaw ) ) );
-		previewModel.UseAnimGraph = true;
+		modelRenderer.Model = model is not null && !model.IsError ? model : null;
 	}
 
 	protected override void OnMouseDown( MousePanelEvent e )
@@ -120,10 +148,11 @@ public sealed class CharacterPreviewPanel : ScenePanel
 
 	public override void OnDeleted()
 	{
-		previewModel?.Delete();
-		previewModel = null;
-		previewWorld?.Delete();
-		previewWorld = null;
+		RenderScene = null;
+		previewScene?.Destroy();
+		previewScene = null;
+		modelObject = null;
+		modelRenderer = null;
 		base.OnDeleted();
 	}
 }
