@@ -331,5 +331,17 @@
   "hl2.no_cid_card": {
     "fr": "Vous n'avez aucune carte CID sur vous.",
     "en": "You are not carrying a CID card."
+  },
+  "hl2.ration.no_cid": {
+    "fr": "Insertion refusée : vous devez porter une carte CID valide.",
+    "en": "Insertion refused: you must carry a valid CID card."
+  },
+  "hl2.ration.anticitizen": {
+    "fr": "Accès refusé : statut Anticitoyen. Aucune ration autorisée.",
+    "en": "Access denied: Anticitizen status. No ration authorized."
+  },
+  "hl2.ration.cooldown": {
+    "fr": "Ration déjà distribuée. Prochaine ration disponible dans {Remaining}.",
+    "en": "Ration already claimed. Next ration available in {Remaining}."
   }
 }

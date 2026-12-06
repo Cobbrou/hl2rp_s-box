@@ -1,0 +1,20 @@
+{
+    "BasePrice": 0,
+    "Id": "hl2.ration_standard",
+    "Model": "models/dev/box.vmdl",
+    "Width": 2,
+    "BehaviorParams": {
+        "items": "hl2.water:1,hl2.ration_bar:1",
+        "tokens": "15",
+        "tier": "#hl2.status.citizen"
+    },
+    "WorldScale": 0.22,
+    "DisplayName": "#item.hl2.ration_standard.name",
+    "Tint": "0.64,0.66,0.58,1",
+    "Description": "#item.hl2.ration_standard.desc",
+    "Behavior": "RationPackage",
+    "Height": 1,
+    "Category": "ration",
+    "Flags": [],
+    "MaxStack": 1
+}

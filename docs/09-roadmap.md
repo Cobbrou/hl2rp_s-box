@@ -68,7 +68,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 ## M4 — Ville et économie
 - [x] Porte-monnaie (jetons) + logs `money.*`
 - [x] Item CID (P0) + action « Montrer son CID »
-- [ ] Distributeur de rations (CID, cooldown, contenu selon le statut)
+- [x] Distributeur de rations (CID, cooldown, contenu selon le statut)
 - [ ] Vendeurs (PNJ ou terminal) avec stock et restrictions
 - [ ] Salaires de faction
 - [ ] Portes : publiques, de faction, attribuées ; clés

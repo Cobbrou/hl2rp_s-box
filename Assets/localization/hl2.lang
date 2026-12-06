@@ -7,5 +7,18 @@
   "interact.show_cid": {
     "fr": "Montrer son CID",
     "en": "Show CID card"
-  }
+  },
+  "status.anticitizen": { "fr": "Anticitoyen", "en": "Anticitizen" },
+  "status.suspect": { "fr": "Suspect", "en": "Suspect" },
+  "status.citizen": { "fr": "Citoyen", "en": "Citizen" },
+  "status.loyalist": { "fr": "Loyaliste", "en": "Loyalist" },
+  "status.collaborator": { "fr": "Collaborateur reconnu", "en": "Recognized Collaborator" },
+  "ration.dispenser": { "fr": "Distributeur de rations", "en": "Ration Dispenser" },
+  "ration.insert_cid": { "fr": "Insérer son CID", "en": "Insert CID card" },
+  "ration.dispensing": { "fr": "Vérification du CID et distribution…", "en": "Verifying CID and dispensing…" },
+  "ration.dispensed": { "fr": "Ration délivrée (statut : {Status}).", "en": "Ration dispensed (status: {Status})." },
+  "ration.open": { "fr": "Ouvrir la ration", "en": "Open ration" },
+  "ration.opened": { "fr": "Vous ouvrez votre paquet de ration.", "en": "You open your ration package." },
+  "ration.tip_tier": { "fr": "Statut", "en": "Status" },
+  "ration.tip_tokens": { "fr": "Jetons inclus", "en": "Tokens included" }
 }

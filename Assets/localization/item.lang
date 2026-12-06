@@ -17,5 +17,11 @@
   "hl2.scrap_metal.name": { "fr": "Ferraille", "en": "Scrap Metal" },
   "hl2.scrap_metal.desc": { "fr": "Pièces métalliques tordues récupérées dans les décombres.", "en": "Bent metal parts salvaged from rubble." },
   "hl2.tokens.name": { "fr": "Liasse de jetons", "en": "Token Stack" },
-  "hl2.tokens.desc": { "fr": "Jetons de rationnement officiels du Combine, échangeables ou déposables dans le porte-monnaie.", "en": "Official Combine ration tokens, tradable or depositable into your wallet." }
+  "hl2.tokens.desc": { "fr": "Jetons de rationnement officiels du Combine, échangeables ou déposables dans le porte-monnaie.", "en": "Official Combine ration tokens, tradable or depositable into your wallet." },
+  "hl2.ration_reduced.name": { "fr": "Ration réduite", "en": "Reduced Ration" },
+  "hl2.ration_reduced.desc": { "fr": "Paquet minimal réservé aux citoyens placés sous surveillance.", "en": "Minimal package issued to citizens under scrutiny." },
+  "hl2.ration_standard.name": { "fr": "Ration standard", "en": "Standard Ration" },
+  "hl2.ration_standard.desc": { "fr": "Paquet scellé de l'Union contenant eau, barre nutritive et allocation en jetons.", "en": "Sealed Union package containing water, nutrient bar and token stipend." },
+  "hl2.ration_loyalist.name": { "fr": "Ration loyaliste", "en": "Loyalist Ration" },
+  "hl2.ration_loyalist.desc": { "fr": "Ration améliorée destinée aux citoyens loyaux envers l'Union.", "en": "Enhanced ration issued to citizens loyal to the Union." }
 }

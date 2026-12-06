@@ -1,0 +1,20 @@
+{
+    "BasePrice": 0,
+    "Id": "hl2.ration_loyalist",
+    "Model": "models/dev/box.vmdl",
+    "Width": 2,
+    "BehaviorParams": {
+        "items": "hl2.water:2,hl2.ration_bar:2",
+        "tokens": "30",
+        "tier": "#hl2.status.loyalist"
+    },
+    "WorldScale": 0.22,
+    "DisplayName": "#item.hl2.ration_loyalist.name",
+    "Tint": "0.78,0.72,0.48,1",
+    "Description": "#item.hl2.ration_loyalist.desc",
+    "Behavior": "RationPackage",
+    "Height": 1,
+    "Category": "ration",
+    "Flags": [],
+    "MaxStack": 1
+}
