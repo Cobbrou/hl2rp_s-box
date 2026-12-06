@@ -58,10 +58,13 @@ public static class CharacterCommands
 					return CommandResult.Fail( "err.introduce.no_target" );
 
 				// A false name is allowed on purpose (docs/04-mecaniques.md §1.4), but it must look like a name.
-				var name = ctx.Has( "name" ) ? CharacterValidator.NormalizeName( ctx.GetText( "name" ) ) : me.Name;
-				var error = CharacterValidator.CheckName( name, characters.Rules );
-				if ( error is not null )
-					return CommandResult.Fail( error, CharacterValidator.LimitArgs( characters.Rules ) );
+				var name = ctx.Has( "name" ) ? CharacterValidator.NormalizeName( ctx.GetText( "name" ) ) : characters.DisplayName( me );
+				if ( ctx.Has( "name" ) )
+				{
+					var error = CharacterValidator.CheckName( name, characters.Rules );
+					if ( error is not null )
+						return CommandResult.Fail( error, CharacterValidator.LimitArgs( characters.Rules ) );
+				}
 
 				recognition.Introduce( me, target, targetConnection.Id, name );
 				ctx.Caller.Server.Notify( targetConnection, "ui.recognition.introduced", new() { ["Name"] = name } );

@@ -139,5 +139,8 @@
   "door.unlocked": { "fr": "Porte déverrouillée.", "en": "Door unlocked." },
   "door.knock_heard": { "fr": "Quelqu'un frappe à la porte ({Door}).", "en": "Someone knocks on the door ({Door})." },
   "door.assigned_to_you": { "fr": "La porte « {Door} » vous a été attribuée.", "en": "The door \"{Door}\" has been assigned to you." },
-  "door.key_received": { "fr": "Vous avez reçu une clé pour « {Door} ».", "en": "You received a key for \"{Door}\"." }
+  "door.key_received": { "fr": "Vous avez reçu une clé pour « {Door} ».", "en": "You received a key for \"{Door}\"." },
+  "item.tip.tool": { "fr": "Outil", "en": "Tool" },
+  "item.tool.restraint": { "fr": "Contrainte physique", "en": "Physical restraint" },
+  "item.tool.lockpick": { "fr": "Effraction / piratage", "en": "Lockpicking / breaching" }
 }

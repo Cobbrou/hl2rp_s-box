@@ -183,6 +183,82 @@ public sealed class JsonFileProvider : IPersistenceProvider
 		return Task.CompletedTask;
 	}
 
+	public Task<string?> LoadCustomDocument( string collection, string id )
+	{
+		var path = CustomDocumentPath( collection, id );
+		if ( !fs.FileExists( path ) )
+			return Task.FromResult<string?>( null );
+
+		return Task.FromResult<string?>( fs.ReadAllText( path ) );
+	}
+
+	public Task SaveCustomDocument( string collection, string id, string json )
+	{
+		var folder = SanitizeSegment( collection );
+		fs.CreateDirectory( folder );
+		fs.WriteAllText( CustomDocumentPath( collection, id ), json );
+		return Task.CompletedTask;
+	}
+
+	public Task<IReadOnlyList<(string Id, string Json)>> LoadAllCustomDocuments( string collection )
+	{
+		var folder = SanitizeSegment( collection );
+		var results = new List<(string Id, string Json)>();
+		if ( !fs.DirectoryExists( folder ) )
+			return Task.FromResult<IReadOnlyList<(string, string)>>( results );
+
+		foreach ( var file in fs.FindFile( folder, "*.json", false ) )
+		{
+			var id = file.EndsWith( ".json", StringComparison.OrdinalIgnoreCase ) ? file[..^5] : file;
+			var path = $"{folder}/{file}";
+			try
+			{
+				results.Add( (id, fs.ReadAllText( path )) );
+			}
+			catch ( Exception )
+			{
+				// Caller logs unreadable custom documents without crashing startup.
+			}
+		}
+
+		return Task.FromResult<IReadOnlyList<(string, string)>>( results );
+	}
+
+	public Task<bool> DeleteCustomDocument( string collection, string id )
+	{
+		var path = CustomDocumentPath( collection, id );
+		if ( !fs.FileExists( path ) )
+			return Task.FromResult( false );
+
+		fs.DeleteFile( path );
+		return Task.FromResult( true );
+	}
+
+	static string CustomDocumentPath( string collection, string id )
+	{
+		return $"{SanitizeSegment( collection )}/{SanitizeSegment( id )}.json";
+	}
+
+	static string SanitizeSegment( string raw )
+	{
+		if ( string.IsNullOrWhiteSpace( raw ) )
+			throw new ArgumentException( "Document segment cannot be empty." );
+
+		var sb = new StringBuilder( raw.Length );
+		foreach ( var c in raw )
+		{
+			if ( char.IsLetterOrDigit( c ) || c is '_' or '-' )
+				sb.Append( c );
+			else
+				sb.Append( '_' );
+		}
+
+		var cleaned = sb.ToString();
+		if ( cleaned.Length == 0 || cleaned == "." || cleaned == ".." )
+			throw new ArgumentException( $"Invalid document segment: {raw}" );
+		return cleaned;
+	}
+
 	static string AccountPath( ulong steamId ) => $"{AccountsFolder}/{steamId}.json";
 
 	T? Read<T>( string kind, string path, int currentVersion ) where T : class

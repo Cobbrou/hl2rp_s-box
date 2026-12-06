@@ -45,4 +45,20 @@ public interface ICharacterHooks
 	/// updated; changes made here are saved. Use it for faction-specific data (unit name, CID, faction items).
 	/// </summary>
 	void OnCharacterFactionChanged( AccountSession account, CharacterRecord character, string previousFaction ) { }
+
+	/// <summary>
+	/// A character's rank changed (<c>/setrank</c>). Changes made to <see cref="CharacterRecord.Data"/> are saved.
+	/// </summary>
+	void OnCharacterRankChanged( CharacterRecord character, string? previousRank ) { }
+
+	/// <summary>
+	/// A character's class/division changed (<c>/setclass</c>). Changes made to <see cref="CharacterRecord.Data"/> are saved.
+	/// </summary>
+	void OnCharacterClassChanged( CharacterRecord character, string? previousClass ) { }
+
+	/// <summary>
+	/// Optional schema display name override (e.g. Combine unit designation <c>C45.i4.UNION-312</c>).
+	/// Return null to use <see cref="CharacterRecord.Name"/>.
+	/// </summary>
+	string? GetDisplayName( CharacterRecord character ) => null;
 }

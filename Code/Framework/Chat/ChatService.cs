@@ -264,7 +264,7 @@ public sealed class ChatService
 			return speaker.Connection.Name;
 
 		if ( recipient == speaker.Session )
-			return character.Name;
+			return characters.DisplayName( character );
 
 		var viewer = characters.GetActive( recipient.Connection );
 		var known = viewer is null ? null : recognition.KnownName( viewer, character );

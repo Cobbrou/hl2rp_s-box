@@ -17,6 +17,7 @@ public static class DefaultItemBehaviors
 		registry.Register( new CardBehavior() );
 		registry.Register( new CurrencyBehavior() );
 		registry.Register( new KeyBehavior() );
+		registry.Register( new ToolBehavior() );
 		registry.Register( new JunkBehavior() );
 	}
 }

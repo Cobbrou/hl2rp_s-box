@@ -7,26 +7,37 @@
   "RequiresWhitelist": true,
   "MaxCharactersPerAccount": 1,
   "MembersRecognizeEachOther": true,
+  "NameFormat": "{city}.{rank}.{division}-{digits:3}",
   "Models": [ "models/citizen_human/human.vmdl" ],
-  "Permissions": [ "hl2.doors.override", "nexus.doors.assign" ],
-  "Tags": [],
+  "Permissions": [
+    "hl2.doors.override",
+    "nexus.doors.assign",
+    "hl2.cp.hud",
+    "hl2.cp.radio",
+    "hl2.cp.voicelines",
+    "hl2.cp.requests.receive",
+    "hl2.cp.terminal",
+    "hl2.cp.datafile.view",
+    "hl2.cp.locks.use"
+  ],
+  "Tags": [ "hl2.unit_name", "hl2.mask_voice", "hl2.combine" ],
   "Salary": { "Amount": 25, "IntervalMinutes": 30 },
   "Classes": [
     { "Id": "union", "DisplayName": "#faction.hl2.cp.class.union", "Models": [], "Permissions": [] },
     { "Id": "helix", "DisplayName": "#faction.hl2.cp.class.helix", "Models": [], "Permissions": [] },
-    { "Id": "grid", "DisplayName": "#faction.hl2.cp.class.grid", "Models": [], "Permissions": [] },
-    { "Id": "jury", "DisplayName": "#faction.hl2.cp.class.jury", "Models": [], "Permissions": [] }
+    { "Id": "grid", "DisplayName": "#faction.hl2.cp.class.grid", "Models": [], "Permissions": [ "hl2.cp.locks.manage", "hl2.cp.forcefield.toggle" ] },
+    { "Id": "jury", "DisplayName": "#faction.hl2.cp.class.jury", "Models": [], "Permissions": [ "hl2.cp.datafile.edit", "hl2.cp.bol.manage" ] }
   ],
   "Ranks": [
     { "Id": "rct", "DisplayName": "#faction.hl2.cp.rank.rct", "Order": 0, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 15 },
-    { "Id": "i5", "DisplayName": "#faction.hl2.cp.rank.i5", "Order": 1, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 20 },
-    { "Id": "i4", "DisplayName": "#faction.hl2.cp.rank.i4", "Order": 2, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 25 },
-    { "Id": "i3", "DisplayName": "#faction.hl2.cp.rank.i3", "Order": 3, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 30 },
-    { "Id": "i2", "DisplayName": "#faction.hl2.cp.rank.i2", "Order": 4, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 32 },
-    { "Id": "i1", "DisplayName": "#faction.hl2.cp.rank.i1", "Order": 5, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 35 },
-    { "Id": "ofc", "DisplayName": "#faction.hl2.cp.rank.ofc", "Order": 6, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 40 },
-    { "Id": "epu", "DisplayName": "#faction.hl2.cp.rank.epu", "Order": 7, "Permissions": [], "CanPromoteUpToOrder": -1, "SalaryOverride": 45 },
-    { "Id": "dvl", "DisplayName": "#faction.hl2.cp.rank.dvl", "Order": 8, "Permissions": [], "CanPromoteUpToOrder": 5, "SalaryOverride": 50 },
-    { "Id": "sec", "DisplayName": "#faction.hl2.cp.rank.sec", "Order": 9, "Permissions": [], "CanPromoteUpToOrder": 8, "SalaryOverride": 60 }
+    { "Id": "i5", "DisplayName": "#faction.hl2.cp.rank.i5", "Order": 1, "Permissions": [ "hl2.cp.datafile.edit", "hl2.cp.restrain", "hl2.cp.search" ], "CanPromoteUpToOrder": -1, "SalaryOverride": 20 },
+    { "Id": "i4", "DisplayName": "#faction.hl2.cp.rank.i4", "Order": 2, "Permissions": [ "hl2.cp.datafile.edit", "hl2.cp.restrain", "hl2.cp.search" ], "CanPromoteUpToOrder": -1, "SalaryOverride": 25 },
+    { "Id": "i3", "DisplayName": "#faction.hl2.cp.rank.i3", "Order": 3, "Permissions": [ "hl2.cp.datafile.edit", "hl2.cp.restrain", "hl2.cp.search" ], "CanPromoteUpToOrder": -1, "SalaryOverride": 30 },
+    { "Id": "i2", "DisplayName": "#faction.hl2.cp.rank.i2", "Order": 4, "Permissions": [ "hl2.cp.datafile.edit", "hl2.cp.restrain", "hl2.cp.search" ], "CanPromoteUpToOrder": -1, "SalaryOverride": 32 },
+    { "Id": "i1", "DisplayName": "#faction.hl2.cp.rank.i1", "Order": 5, "Permissions": [ "hl2.cp.datafile.edit", "hl2.cp.restrain", "hl2.cp.search" ], "CanPromoteUpToOrder": -1, "SalaryOverride": 35 },
+    { "Id": "ofc", "DisplayName": "#faction.hl2.cp.rank.ofc", "Order": 6, "Permissions": [ "hl2.cp.datafile.edit", "hl2.cp.restrain", "hl2.cp.search", "hl2.cp.loyalty.modify", "hl2.cp.bol.manage", "hl2.cp.dispatch" ], "CanPromoteUpToOrder": -1, "SalaryOverride": 40 },
+    { "Id": "epu", "DisplayName": "#faction.hl2.cp.rank.epu", "Order": 7, "Permissions": [ "hl2.cp.datafile.edit", "hl2.cp.restrain", "hl2.cp.search", "hl2.cp.loyalty.modify", "hl2.cp.bol.manage", "hl2.cp.dispatch" ], "CanPromoteUpToOrder": -1, "SalaryOverride": 45 },
+    { "Id": "dvl", "DisplayName": "#faction.hl2.cp.rank.dvl", "Order": 8, "Permissions": [ "hl2.cp.datafile.edit", "hl2.cp.restrain", "hl2.cp.search", "hl2.cp.loyalty.modify", "hl2.cp.bol.manage", "hl2.cp.dispatch", "hl2.cp.locks.manage", "hl2.cp.forcefield.toggle" ], "CanPromoteUpToOrder": 5, "SalaryOverride": 50 },
+    { "Id": "sec", "DisplayName": "#faction.hl2.cp.rank.sec", "Order": 9, "Permissions": [ "hl2.cp.datafile.edit", "hl2.cp.restrain", "hl2.cp.search", "hl2.cp.loyalty.modify", "hl2.cp.bol.manage", "hl2.cp.dispatch", "hl2.cp.locks.manage", "hl2.cp.forcefield.toggle", "hl2.cp.alert.set" ], "CanPromoteUpToOrder": 8, "SalaryOverride": 60 }
   ]
 }

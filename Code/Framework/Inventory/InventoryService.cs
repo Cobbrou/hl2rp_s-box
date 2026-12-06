@@ -58,6 +58,11 @@ public sealed class InventoryService
 	public Func<PlayerContext, Guid, string?>? ValidateExternalAccess { get; set; }
 
 	/// <summary>
+	/// Optional host callback for validating secondary access to another character's inventory (e.g. searching/confiscation).
+	/// </summary>
+	public Func<PlayerContext, Guid, string?>? ValidateCharacterSearchAccess { get; set; }
+
+	/// <summary>
 	/// Optional host callback fired when a player's equipped weapon changes (used by pawn weapon state).
 	/// </summary>
 	public Action<PlayerContext, ItemInstance?>? OnEquippedWeaponChanged { get; set; }
@@ -276,16 +281,17 @@ public sealed class InventoryService
 	}
 
 	/// <summary>
-	/// Close any secondary world containers for players who walked too far away. Called periodically from NexusServer.
+	/// Close any secondary world containers or searched character inventories for players who walked too far away.
+	/// Called periodically from NexusServer.
 	/// </summary>
 	public void ValidateOpenContainers( Func<Connection, PlayerContext?> resolve )
 	{
-		if ( ValidateExternalAccess is null || secondaryByConnection.Count == 0 )
+		if ( secondaryByConnection.Count == 0 )
 			return;
 
 		foreach ( var (connId, invId) in secondaryByConnection.ToList() )
 		{
-			if ( !loaded.TryGetValue( invId, out var inv ) || inv.Owner.Type != InventoryOwnerType.Container )
+			if ( !loaded.TryGetValue( invId, out var inv ) )
 				continue;
 
 			var session = accounts.Sessions.FirstOrDefault( s => s.Connection.Id == connId );
@@ -297,8 +303,25 @@ public sealed class InventoryService
 			}
 
 			var ctx = resolve( session.Connection );
-			if ( ctx is null || ValidateExternalAccess( ctx, invId ) is not null )
+			if ( ctx is null )
+			{
 				CloseSecondary( session.Connection );
+				continue;
+			}
+
+			if ( inv.Owner.Type == InventoryOwnerType.Container && ValidateExternalAccess is not null )
+			{
+				if ( primaryByConnection.TryGetValue( connId, out var primaryId ) && IsNestedInside( primaryId, invId ) )
+					continue;
+
+				if ( ValidateExternalAccess( ctx, invId ) is not null )
+					CloseSecondary( session.Connection );
+			}
+			else if ( inv.Owner.Type == InventoryOwnerType.Character && ValidateCharacterSearchAccess is not null )
+			{
+				if ( ValidateCharacterSearchAccess( ctx, invId ) is not null )
+					CloseSecondary( session.Connection );
+			}
 		}
 	}
 
@@ -468,14 +491,16 @@ public sealed class InventoryService
 		if ( !InventoryGrid.CanPlace( to, items, targetX, targetY, w, h, ignore ) )
 			return InventoryResult.Fail( "err.inventory.no_space" );
 
-		var leavingPrimary = fromInvId != toInvId && primaryByConnection.TryGetValue( ctx.Connection.Id, out var myPrimary ) && fromInvId == myPrimary;
-
 		if ( fromInvId != toInvId )
 		{
-			if ( leavingPrimary && definition is not null )
+			if ( definition is not null )
 			{
-				var behavior = behaviors.Get( definition.Behavior );
-				behavior?.OnRemoved( BuildItemContext( ctx, from, item, definition ) );
+				var ownerCtx = ResolveInventoryOwnerContext( ctx, from );
+				if ( ownerCtx is not null )
+				{
+					var behavior = behaviors.Get( definition.Behavior );
+					behavior?.OnRemoved( BuildItemContext( ownerCtx, from, item, definition ) );
+				}
 			}
 
 			from.Items.Remove( item );
@@ -870,6 +895,42 @@ public sealed class InventoryService
 	}
 
 	/// <summary>
+	/// Force-unequip any equipped weapon in <paramref name="ctx"/>'s primary inventory (e.g. when handcuffed or knocked out).
+	/// </summary>
+	public void ForceUnequipWeapon( PlayerContext ctx )
+	{
+		if ( !primaryByConnection.TryGetValue( ctx.Connection.Id, out var primaryId ) || !loaded.TryGetValue( primaryId, out var inv ) )
+			return;
+
+		var equipped = FindEquippedWeapon( inv );
+		if ( equipped is null )
+			return;
+
+		equipped.RemoveData( WeaponBehavior.EquippedKey );
+		OnEquippedWeaponChanged?.Invoke( ctx, null );
+		MarkDirtyAndReplicate( inv );
+	}
+
+	PlayerContext? ResolveInventoryOwnerContext( PlayerContext fallback, InventoryRecord inv )
+	{
+		if ( primaryByConnection.TryGetValue( fallback.Connection.Id, out var myPrimary ) && inv.Id == myPrimary )
+			return fallback;
+
+		if ( inv.Owner.Type == InventoryOwnerType.Character && Guid.TryParse( inv.Owner.Id, out var charId ) )
+		{
+			var active = characters.FindActiveById( charId );
+			if ( active is not null )
+			{
+				var ownerSession = accounts.Sessions.FirstOrDefault( s => s.Connection.Id == active.Value.ConnectionId );
+				if ( ownerSession is not null )
+					return fallback.Server.Resolve( ownerSession.Connection );
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>
 	/// Consume 1 round from the player's currently equipped weapon (if it uses ammo) and replicate.
 	/// </summary>
 	public bool TryConsumeEquippedAmmo( Connection connection, out int remainingAmmo )
@@ -960,14 +1021,21 @@ public sealed class InventoryService
 
 		if ( secondaryByConnection.TryGetValue( connId, out var secondaryId ) && secondaryId == inventoryId )
 		{
-			if ( loaded.TryGetValue( inventoryId, out var secInv ) && secInv.Owner.Type == InventoryOwnerType.Container )
+			if ( loaded.TryGetValue( inventoryId, out var secInv ) )
 			{
-				// World containers need distance/lock check; portable bags must still be reachable from primary.
-				if ( IsNestedInside( primaryId, inventoryId ) )
-					return null;
+				if ( secInv.Owner.Type == InventoryOwnerType.Container )
+				{
+					// World containers need distance/lock check; portable bags must still be reachable from primary.
+					if ( IsNestedInside( primaryId, inventoryId ) )
+						return null;
 
-				if ( ValidateExternalAccess is not null )
-					return ValidateExternalAccess( ctx, inventoryId );
+					if ( ValidateExternalAccess is not null )
+						return ValidateExternalAccess( ctx, inventoryId );
+				}
+				else if ( secInv.Owner.Type == InventoryOwnerType.Character && ValidateCharacterSearchAccess is not null )
+				{
+					return ValidateCharacterSearchAccess( ctx, inventoryId );
+				}
 			}
 
 			return null;

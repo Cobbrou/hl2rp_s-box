@@ -403,5 +403,9 @@
   "door.no_key_item": {
     "fr": "Aucun objet clé n'est configuré sur ce serveur.",
     "en": "No key item is configured on this server."
+  },
+  "pawn.incapacitated": {
+    "fr": "Vous ne pouvez pas faire cela tant que vous êtes menotté ou inconscient.",
+    "en": "You cannot do that while restrained or unconscious."
   }
 }

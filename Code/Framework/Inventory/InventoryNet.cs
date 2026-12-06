@@ -68,7 +68,7 @@ public static class InventoryNet
 	[Rpc.Host]
 	public static void RequestRefresh()
 	{
-		var ctx = Begin( 4, 1f );
+		var ctx = Begin( 4, 1f, requireFreeHands: false );
 		if ( ctx is not null )
 			ctx.Server.Inventory!.RefreshPlayer( ctx.Connection );
 	}
@@ -141,18 +141,27 @@ public static class InventoryNet
 	[Rpc.Host]
 	public static void RequestCloseSecondary()
 	{
-		var ctx = Begin( 10, 1f );
+		var ctx = Begin( 10, 1f, requireFreeHands: false );
 		if ( ctx is not null )
 			ctx.Server.Inventory!.CloseSecondary( ctx.Connection );
 	}
 
-	static PlayerContext? Begin( int max, float perSeconds )
+	static PlayerContext? Begin( int max, float perSeconds, bool requireFreeHands = true )
 	{
 		var ctx = NexusServer.Current?.Resolve( Rpc.Caller );
 		if ( ctx is null || !ctx.HasCharacter || ctx.Server.Inventory is null )
 			return null;
 
-		return ctx.RateLimit( "inventory", max, perSeconds ) ? ctx : null;
+		if ( !ctx.RateLimit( "inventory", max, perSeconds ) )
+			return null;
+
+		if ( requireFreeHands && ctx.Server.IsPawnIncapacitated( ctx.Connection ) )
+		{
+			ctx.Notify( "err.pawn.incapacitated" );
+			return null;
+		}
+
+		return ctx;
 	}
 
 	static async Task RunGive( PlayerContext ctx, Guid invId, Guid itemId )

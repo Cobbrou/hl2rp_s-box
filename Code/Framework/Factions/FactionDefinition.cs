@@ -50,6 +50,11 @@ public sealed class FactionDefinition : GameResource
 	[Property] public bool MembersRecognizeEachOther { get; set; }
 
 	/// <summary>
+	/// Optional display-name template interpreted by the schema (e.g. <c>{city}.{rank}.{division}-{digits:3}</c>).
+	/// </summary>
+	[Property] public string NameFormat { get; set; } = "";
+
+	/// <summary>
 	/// Models offered at character creation. The chosen one is stored by path in the character.
 	/// </summary>
 	[Property] public List<Model> Models { get; set; } = new();

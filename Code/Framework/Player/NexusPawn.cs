@@ -49,9 +49,41 @@ public sealed class NexusPawn : Component, IInteractable
 	[Sync( SyncFlags.FromHost )]
 	public bool IsWeaponRaised { get; set; }
 
+	/// <summary>
+	/// True when physically restrained (handcuffed / zip-tied): cannot sprint, jump, use items or raise weapons.
+	/// </summary>
+	[Sync( SyncFlags.FromHost )]
+	public bool IsRestrained { get; set; }
+
+	/// <summary>
+	/// True when knocked unconscious: immobilized and unable to act or speak IC until woken.
+	/// </summary>
+	[Sync( SyncFlags.FromHost )]
+	public bool IsUnconscious { get; set; }
+
+	/// <summary>
+	/// Connection ID of the player escorting this restrained pawn, or <see cref="Guid.Empty"/> if not escorted.
+	/// </summary>
+	[Sync( SyncFlags.FromHost )]
+	public Guid EscortedBy { get; set; }
+
+	/// <summary>
+	/// Optional voice filter profile applied by <see cref="ProximityVoice"/> (e.g. <c>combine_mask</c>).
+	/// </summary>
+	[Sync( SyncFlags.FromHost ), Change( nameof( OnVoiceFilterChanged ) )]
+	public string VoiceFilter { get; set; } = "";
+
+	public bool IsIncapacitated => IsRestrained || IsUnconscious;
+
 	const float RaiseHoldSeconds = 0.35f;
+	const float EscortFollowDistance = 68f;
+	const float EscortFollowSpeed = 135f;
 	float raiseHoldTimer;
 	bool raiseToggledThisHold;
+	float defaultWalkSpeed = 110f;
+	float defaultRunSpeed = 240f;
+	float defaultJumpSpeed = 300f;
+	bool speedsCaptured;
 
 	/// <summary>
 	/// Where the eyes are, on every machine (the host and other clients included).
@@ -70,33 +102,112 @@ public sealed class NexusPawn : Component, IInteractable
 
 	protected override void OnStart()
 	{
+		if ( GetComponent<PlayerController>() is { } controller )
+		{
+			defaultWalkSpeed = controller.WalkSpeed;
+			defaultRunSpeed = controller.RunSpeed;
+			defaultJumpSpeed = controller.JumpSpeed;
+			speedsCaptured = true;
+		}
+
 		ApplyObserver();
 		ApplyModel();
+		ApplyVoiceFilter();
 	}
 
 	protected override void OnUpdate()
 	{
-		ApplyWeaponPose();
+		ApplyBodyPose();
 
 		if ( IsProxy )
 			return;
 
+		ApplyMovementConstraints();
 		UpdateWeaponInput();
 	}
 
-	void ApplyWeaponPose()
+	void ApplyBodyPose()
 	{
 		var renderer = GetComponent<PlayerController>()?.Renderer;
 		if ( !renderer.IsValid() )
 			return;
 
-		var holdType = ResolveHoldType();
+		var holdType = (IsRestrained || IsUnconscious) ? 0 : ResolveHoldType();
 		var lowered = !string.IsNullOrEmpty( EquippedWeaponId ) && !IsWeaponRaised;
 
 		// AnimGraph2 parameters (S&Box 26.12.01: CitizenAnimationHelper and SkinnedModelRenderer.Set are obsolete).
 		var parameters = renderer.Animation.Parameters;
 		parameters.TrySet( "holdtype", holdType );
 		parameters.TrySet( "b_weapon_lower", lowered );
+		parameters.TrySet( "sit", IsUnconscious ? 1 : 0 );
+		parameters.TrySet( "b_ducked", IsUnconscious );
+	}
+
+	void ApplyMovementConstraints()
+	{
+		var controller = GetComponent<PlayerController>();
+		if ( controller is null || !speedsCaptured )
+			return;
+
+		if ( IsObserver )
+		{
+			controller.UseInputControls = true;
+			controller.WalkSpeed = defaultWalkSpeed;
+			controller.RunSpeed = defaultRunSpeed;
+			controller.JumpSpeed = defaultJumpSpeed;
+			return;
+		}
+
+		if ( IsUnconscious )
+		{
+			controller.UseInputControls = false;
+			controller.WishVelocity = Vector3.Zero;
+			controller.RunSpeed = 0f;
+			controller.WalkSpeed = 0f;
+			controller.JumpSpeed = 0f;
+			return;
+		}
+
+		if ( IsRestrained )
+		{
+			controller.WalkSpeed = defaultWalkSpeed;
+			controller.RunSpeed = defaultWalkSpeed;
+			controller.JumpSpeed = 0f;
+
+			if ( EscortedBy != Guid.Empty )
+			{
+				var escorter = Scene.GetAll<NexusPawn>().FirstOrDefault( p => p.Network.OwnerId == EscortedBy );
+				if ( escorter is not null && escorter.IsValid() )
+				{
+					var desired = escorter.WorldPosition - escorter.EyeRotation.Forward.WithZ( 0f ).Normal * EscortFollowDistance;
+					var delta = (desired - WorldPosition).WithZ( 0f );
+					var dist = delta.Length;
+					controller.UseInputControls = false;
+					controller.WishVelocity = dist > 16f
+						? delta.Normal * MathF.Min( EscortFollowSpeed, dist * 3f )
+						: Vector3.Zero;
+					return;
+				}
+			}
+
+			controller.UseInputControls = true;
+			return;
+		}
+
+		controller.UseInputControls = true;
+		controller.WalkSpeed = defaultWalkSpeed;
+		controller.RunSpeed = defaultRunSpeed;
+		controller.JumpSpeed = defaultJumpSpeed;
+	}
+
+	void OnVoiceFilterChanged( string oldValue, string newValue )
+	{
+		ApplyVoiceFilter();
+	}
+
+	void ApplyVoiceFilter()
+	{
+		GetComponent<ProximityVoice>()?.ApplyVoiceFilter( VoiceFilter );
 	}
 
 	int ResolveHoldType()
@@ -119,7 +230,7 @@ public sealed class NexusPawn : Component, IInteractable
 
 	void UpdateWeaponInput()
 	{
-		if ( IsObserver || Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen || InteractionMenu.IsAnyOpen || VendorPanel.IsAnyOpen )
+		if ( IsObserver || IsRestrained || IsUnconscious || Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen || InteractionMenu.IsAnyOpen || VendorPanel.IsAnyOpen )
 		{
 			raiseHoldTimer = 0f;
 			raiseToggledThisHold = false;
@@ -252,11 +363,12 @@ public sealed class NexusPawn : Component, IInteractable
 
 		if ( string.Equals( optionId, "introduce", StringComparison.OrdinalIgnoreCase ) )
 		{
-			ctx.Server.Recognition?.Introduce( ctx.Character, targetChar, targetConn.Id, ctx.Character.Name );
-			ctx.Server.Notify( targetConn, "ui.recognition.introduced", new Dictionary<string, string> { ["Name"] = ctx.Character.Name } );
+			var displayName = ctx.Server.Characters?.DisplayName( ctx.Character ) ?? ctx.Character.Name;
+			ctx.Server.Recognition?.Introduce( ctx.Character, targetChar, targetConn.Id, displayName );
+			ctx.Server.Notify( targetConn, "ui.recognition.introduced", new Dictionary<string, string> { ["Name"] = displayName } );
 			ctx.Notify( "cmd.introduce.done", new Dictionary<string, string>
 			{
-				["Name"] = ctx.Character.Name,
+				["Name"] = displayName,
 				["Target"] = CharacterValidator.Excerpt( targetChar.Description, 48 )
 			} );
 			return Task.FromResult<string?>( null );

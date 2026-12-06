@@ -1,5 +1,8 @@
 #nullable enable
 
+using System;
+using Sandbox.Audio;
+
 namespace Nexus.Player;
 
 /// <summary>
@@ -19,6 +22,8 @@ public sealed class ProximityVoice : Voice
 	/// Packets go a little beyond the range, where the falloff has made the voice almost silent anyway.
 	/// </summary>
 	const float CutoffFactor = 1.2f;
+	const string MaskMixerName = "NexusCombineMaskVoice";
+	public const string CombineMaskFilter = "combine_mask";
 
 	/// <summary>
 	/// How far the voice carries, in world units. Set by the host from <c>chat.voiceRange</c> in config.json.
@@ -43,6 +48,54 @@ public sealed class ProximityVoice : Voice
 			Range = config.Chat.VoiceRange;
 
 		ApplyRange();
+		if ( GetComponent<NexusPawn>() is { } pawn )
+			ApplyVoiceFilter( pawn.VoiceFilter );
+	}
+
+	/// <summary>
+	/// Route voice playback through a filtered child mixer of <see cref="Mixer.Voice"/> (e.g. bandpass mask vocoder)
+	/// or back to the default <see cref="Mixer.Voice"/> when empty. Verified on Engine 26.12.01.
+	/// </summary>
+	public void ApplyVoiceFilter( string? filter )
+	{
+		if ( Application.IsDedicatedServer )
+			return;
+
+		var voiceRoot = Mixer.Voice;
+		if ( voiceRoot is null )
+			return;
+
+		if ( string.Equals( filter, CombineMaskFilter, StringComparison.OrdinalIgnoreCase ) )
+		{
+			var maskMixer = EnsureMaskMixer( voiceRoot );
+			if ( maskMixer is not null )
+			{
+				VoiceMixer = maskMixer;
+				return;
+			}
+		}
+
+		VoiceMixer = voiceRoot;
+	}
+
+	static Mixer? EnsureMaskMixer( Mixer voiceRoot )
+	{
+		var existing = voiceRoot.GetChildren()?.FirstOrDefault( m => string.Equals( m.Name, MaskMixerName, StringComparison.Ordinal ) );
+		if ( existing is not null )
+			return existing;
+
+		var created = voiceRoot.AddChild();
+		if ( created is null )
+			return null;
+
+		created.Name = MaskMixerName;
+		created.Spatializing = 1f;
+		created.DistanceAttenuation = 1f;
+		created.Occlusion = 1f;
+		// Bandpass vocoder-like voice shaping (520 Hz - 2300 Hz) for gas-mask / Combine helmet comms.
+		created.AddProcessor( new HighPassProcessor { Frequency = 520f, Resonance = 1.3f, Mix = 1f, Enabled = true } );
+		created.AddProcessor( new LowPassProcessor { Frequency = 2300f, Resonance = 1.2f, Mix = 1f, Enabled = true } );
+		return created;
 	}
 
 	void OnRangeChanged( float oldValue, float newValue ) => ApplyRange();
@@ -69,7 +122,7 @@ public sealed class ProximityVoice : Voice
 			if ( connection == Connection.Local )
 				continue;
 
-			if ( speaker is null || speaker.IsObserver )
+			if ( speaker is null || speaker.IsObserver || speaker.IsUnconscious )
 			{
 				yield return connection;
 				continue;
@@ -87,7 +140,7 @@ public sealed class ProximityVoice : Voice
 	protected override bool ShouldHearVoice( Connection connection )
 	{
 		var speaker = GetComponent<NexusPawn>();
-		if ( speaker is null || speaker.IsObserver )
+		if ( speaker is null || speaker.IsObserver || speaker.IsUnconscious )
 			return false;
 
 		// Our own voice, for the loopback option.

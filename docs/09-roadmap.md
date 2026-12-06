@@ -79,7 +79,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 ---
 
 ## M5 — Combine
-- [ ] Nom d'unité généré pour la PC, voix et masque (filtre audio)
+- [x] Nom d'unité généré pour la PC, voix et masque (filtre audio)
 - [ ] Menottes, fouille (P0), escorte, assommer (P1)
 - [ ] Datafile simple (P0 : notes et infractions) puis complet (P1 : PL, BOL, statut)
 - [ ] Terminal Combine (UI)

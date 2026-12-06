@@ -245,7 +245,7 @@ public sealed class CharacterService
 			state.Characters.Add( new CharacterSummary
 			{
 				Id = character.Id,
-				Name = character.Name,
+				Name = DisplayName( character ),
 				Description = character.Description,
 				Faction = character.Faction,
 				Rank = character.Rank,
@@ -529,10 +529,15 @@ public sealed class CharacterService
 
 		var previous = character.Rank;
 		character.Rank = rank.Id;
+		foreach ( var hook in hooks() )
+		{
+			hook.OnCharacterRankChanged( character, previous );
+		}
+		RosterVersion++;
 		await Save( character );
 		logger.Write( "admin.character.rank", $"{character.Name}: rank {previous ?? "-"} -> {rank.Id}", issuer, CharacterActor( character ),
 			new Dictionary<string, object?> { ["from"] = previous, ["to"] = rank.Id } );
-		return CharacterResult.Success( character, "cmd.setrank.done", new() { ["Name"] = character.Name, ["Rank"] = rank.DisplayName } );
+		return CharacterResult.Success( character, "cmd.setrank.done", new() { ["Name"] = DisplayName( character ), ["Rank"] = rank.DisplayName } );
 	}
 
 	/// <summary>
@@ -561,10 +566,49 @@ public sealed class CharacterService
 			ApplyModel( character );
 		}
 
+		foreach ( var hook in hooks() )
+		{
+			hook.OnCharacterClassChanged( character, previous );
+		}
+		RosterVersion++;
 		await Save( character );
 		logger.Write( "admin.character.class", $"{character.Name}: class {previous ?? "-"} -> {character.Class ?? "-"}", issuer, CharacterActor( character ),
 			new Dictionary<string, object?> { ["from"] = previous, ["to"] = character.Class } );
-		return CharacterResult.Success( character, "cmd.setclass.done", new() { ["Name"] = character.Name, ["Class"] = characterClass?.DisplayName ?? "#ui.character.no_class" } );
+		return CharacterResult.Success( character, "cmd.setclass.done", new() { ["Name"] = DisplayName( character ), ["Class"] = characterClass?.DisplayName ?? "#ui.character.no_class" } );
+	}
+
+	/// <summary>
+	/// Display name shown in recognition, chat and menus: asks <see cref="ICharacterHooks.GetDisplayName"/> first,
+	/// falling back to <see cref="CharacterRecord.Name"/>.
+	/// </summary>
+	public string DisplayName( CharacterRecord character )
+	{
+		foreach ( var hook in hooks() )
+		{
+			var custom = hook.GetDisplayName( character );
+			if ( !string.IsNullOrWhiteSpace( custom ) )
+				return custom;
+		}
+
+		return character.Name;
+	}
+
+	/// <summary>
+	/// Force recognition lists to be recomputed and pushed on the next tick.
+	/// </summary>
+	public void MarkRosterDirty() => RosterVersion++;
+
+	/// <summary>
+	/// Find an active (currently played) character by its ID, returning its connection ID and record.
+	/// </summary>
+	public (Guid ConnectionId, CharacterRecord Character)? FindActiveById( Guid characterId )
+	{
+		foreach ( var (connId, ch) in active )
+		{
+			if ( ch.Id == characterId )
+				return (connId, ch);
+		}
+		return null;
 	}
 
 	/// <summary>

@@ -70,4 +70,24 @@ public interface IPersistenceProvider
 	/// Append a structured log entry (JSONL with the file provider).
 	/// </summary>
 	Task AppendLog( LogEntry entry );
+
+	/// <summary>
+	/// Load a schema-defined JSON document from a named collection (e.g. <c>datafiles</c>), or null if missing.
+	/// </summary>
+	Task<string?> LoadCustomDocument( string collection, string id );
+
+	/// <summary>
+	/// Save a schema-defined JSON document into a named collection.
+	/// </summary>
+	Task SaveCustomDocument( string collection, string id, string json );
+
+	/// <summary>
+	/// Load every JSON document stored in a named collection.
+	/// </summary>
+	Task<IReadOnlyList<(string Id, string Json)>> LoadAllCustomDocuments( string collection );
+
+	/// <summary>
+	/// Delete a schema-defined JSON document from a named collection. Returns true if it existed.
+	/// </summary>
+	Task<bool> DeleteCustomDocument( string collection, string id );
 }

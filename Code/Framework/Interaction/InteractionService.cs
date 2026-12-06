@@ -36,6 +36,8 @@ public sealed class InteractionService
 		public IInteractable Interactable { get; init; } = null!;
 		public string OptionId { get; init; } = "";
 		public Vector3 StartPosition { get; init; }
+		public Vector3 TargetStartPosition { get; init; }
+		public bool CancelIfTargetMoves { get; init; }
 		public float StartedAt { get; init; }
 		public float DurationSeconds { get; init; }
 		public float MaxRange { get; init; }
@@ -80,6 +82,12 @@ public sealed class InteractionService
 		if ( pawn is null || !pawn.IsValid() || pawn.IsObserver )
 			return;
 
+		if ( pawn.IsIncapacitated )
+		{
+			ctx.Notify( "err.pawn.incapacitated" );
+			return;
+		}
+
 		var range = settings.InteractRange;
 		var target = ResolveTarget( pawn, clientHint, range );
 		if ( target is null )
@@ -119,7 +127,7 @@ public sealed class InteractionService
 			return;
 
 		var pawn = pawns.Get( ctx.Connection );
-		if ( pawn is null || !pawn.IsValid() || pawn.IsObserver )
+		if ( pawn is null || !pawn.IsValid() || pawn.IsObserver || pawn.IsIncapacitated )
 			return;
 
 		if ( !pendingTargets.TryGetValue( ctx.Connection.Id, out var target ) || !target.IsValid() || target.Id != targetId )
@@ -197,13 +205,14 @@ public sealed class InteractionService
 			}
 
 			var pawn = pawns.Get( action.Connection );
-			if ( pawn is null || !pawn.IsValid() || pawn.IsObserver )
+			if ( pawn is null || !pawn.IsValid() || pawn.IsObserver || pawn.IsIncapacitated )
 			{
 				Cancel( action.Connection );
 				continue;
 			}
 
 			if ( Vector3.DistanceBetween( pawn.WorldPosition, action.StartPosition ) > MaxMoveDuringAction
+				|| (action.CancelIfTargetMoves && Vector3.DistanceBetween( action.Target.WorldPosition, action.TargetStartPosition ) > MaxMoveDuringAction)
 				|| !IsInRange( pawn, action.Target, action.MaxRange ) )
 			{
 				Cancel( action.Connection, "err.interaction.cancelled" );
@@ -232,6 +241,8 @@ public sealed class InteractionService
 				Interactable = interactable,
 				OptionId = option.Id,
 				StartPosition = pawn.WorldPosition,
+				TargetStartPosition = target.WorldPosition,
+				CancelIfTargetMoves = target.GetComponent<NexusPawn>() is not null,
 				StartedAt = clock(),
 				DurationSeconds = option.DurationSeconds,
 				MaxRange = EffectiveRange( interactable )

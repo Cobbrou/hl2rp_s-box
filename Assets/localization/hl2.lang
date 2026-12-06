@@ -24,5 +24,9 @@
   "vendor.city.name": { "fr": "Distributeur civil de l'Union", "en": "Union Civil Vending Terminal" },
   "vendor.city.desc": { "fr": "Fournitures de base autorisées pour les citoyens de la Cité.", "en": "Authorized basic supplies for City citizens." },
   "door.cp_post": { "fr": "Poste de la Protection Civile", "en": "Civil Protection Post" },
-  "door.apt_b01": { "fr": "Appartement B-01", "en": "Apartment B-01" }
+  "door.apt_b01": { "fr": "Appartement B-01", "en": "Apartment B-01" },
+  "unit.assigned": {
+    "fr": "Désignation d'unité attribuée : {Unit}.",
+    "en": "Unit designation assigned: {Unit}."
+  }
 }

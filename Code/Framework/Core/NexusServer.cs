@@ -252,6 +252,29 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		return all;
 	}
 
+	public IEnumerable<ICommandHooks> CommandHooks()
+	{
+		var all = new List<ICommandHooks>();
+		Scene.RunEvent<ICommandHooks>( all.Add );
+		return all;
+	}
+
+	public IEnumerable<ICombatHooks> CombatHooks()
+	{
+		var all = new List<ICombatHooks>();
+		Scene.RunEvent<ICombatHooks>( all.Add );
+		return all;
+	}
+
+	/// <summary>
+	/// True if <paramref name="connection"/>'s pawn is restrained or unconscious.
+	/// </summary>
+	public bool IsPawnIncapacitated( Connection connection )
+	{
+		var pawn = Pawns?.Get( connection );
+		return pawn is not null && pawn.IsValid() && pawn.IsIncapacitated;
+	}
+
 	/// <summary>
 	/// Push known names to the players whose list changed (targeted, see RecognitionNet).
 	/// </summary>
@@ -339,7 +362,11 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		Commands = new CommandRegistry( Accounts, Logger );
 		AdminCommands.Register( Commands, Pawns );
-		Commands.CharacterName = session => Characters.GetActive( session.Connection )?.Name;
+		Commands.CharacterName = session =>
+		{
+			var ch = Characters.GetActive( session.Connection );
+			return ch is null ? null : Characters.DisplayName( ch );
+		};
 		Recognition = new RecognitionService( Characters, Factions, Logger );
 		CharacterCommands.Register( Commands, Characters, Recognition, Pawns );
 		CharacterAdminCommands.Register( Commands, Accounts, Characters, Factions );
@@ -456,6 +483,18 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		InventoryAdminCommands.Register( Commands, Characters, Items!, Inventory );
 		EconomyCommands.Register( Commands, Characters, Wallet );
 		DoorCommands.Register( Commands, Characters, Factions, Pawns, Doors );
+
+		foreach ( var hook in CommandHooks() )
+		{
+			try
+			{
+				hook.RegisterCommands( Commands );
+			}
+			catch ( Exception e )
+			{
+				Logger.Write( "content.invalid", $"Commands of {hook.GetType().Name} rejected: {e.Message}" );
+			}
+		}
 
 		IsReady = true;
 		Logger.Write( "server.start", $"Nexus started in {Mode} mode (persistent: {Persistence.IsDurable})",

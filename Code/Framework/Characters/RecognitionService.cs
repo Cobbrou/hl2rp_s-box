@@ -32,14 +32,14 @@ public sealed class RecognitionService
 	public string? KnownName( CharacterRecord viewer, CharacterRecord other )
 	{
 		if ( viewer.Id == other.Id )
-			return other.Name;
+			return characters.DisplayName( other );
 
 		if ( viewer.Recognized.TryGetValue( other.Id, out var known ) )
 			return known;
 
 		if ( string.Equals( viewer.Faction, other.Faction, StringComparison.OrdinalIgnoreCase )
 			&& factions.Get( viewer.Faction ) is { MembersRecognizeEachOther: true } )
-			return other.Name;
+			return characters.DisplayName( other );
 
 		return null;
 	}

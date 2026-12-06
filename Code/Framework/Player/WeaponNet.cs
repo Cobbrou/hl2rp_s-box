@@ -27,6 +27,12 @@ public static class WeaponNet
 		if ( pawn is null || !pawn.IsValid() || pawn.IsObserver )
 			return;
 
+		if ( pawn.IsIncapacitated )
+		{
+			ctx.Notify( "err.pawn.incapacitated" );
+			return;
+		}
+
 		var equipped = ctx.Server.Inventory.GetEquippedWeapon( ctx.Connection );
 		if ( equipped is null )
 		{
@@ -49,7 +55,7 @@ public static class WeaponNet
 			return;
 
 		var pawn = ctx.Server.Pawns.Get( ctx.Connection );
-		if ( pawn is null || !pawn.IsValid() || pawn.IsObserver )
+		if ( pawn is null || !pawn.IsValid() || pawn.IsObserver || pawn.IsIncapacitated )
 			return;
 
 		if ( !pawn.IsWeaponRaised )
@@ -94,6 +100,12 @@ public static class WeaponNet
 		if ( victimCtx?.Character is null )
 			return;
 
+		foreach ( var hook in ctx.Server.CombatHooks() )
+		{
+			if ( hook.OnWeaponAttack( ctx, victimPawn, victimCtx, def, equipped.Value.Instance ) )
+				return;
+		}
+
 		victimCtx.Character.Health = MathF.Max( 0f, victimCtx.Character.Health - damage );
 		ctx.Server.Logger?.Write( "combat.damage",
 			$"{ctx.Character!.Name} hit {victimCtx.Character.Name} with {def.Id} for {damage:0} dmg (hp: {victimCtx.Character.Health:0})",
@@ -105,5 +117,12 @@ public static class WeaponNet
 				["damage"] = damage,
 				["remainingHealth"] = victimCtx.Character.Health
 			} );
+
+		foreach ( var hook in ctx.Server.CombatHooks() )
+		{
+			hook.OnCharacterDamaged( ctx, victimCtx, damage, victimCtx.Character.Health );
+			if ( victimCtx.Character.Health <= 0f )
+				hook.OnCharacterDowned( ctx, victimCtx, "lethal" );
+		}
 	}
 }
