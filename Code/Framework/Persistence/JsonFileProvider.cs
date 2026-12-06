@@ -27,6 +27,8 @@ public sealed class JsonFileProvider : IPersistenceProvider
 	const string LogsFolder = "logs";
 	const string BansFile = "bans.json";
 	const string ConfigFile = "config.json";
+	const string BackupSuffix = ".bak";
+	const string CorruptSuffix = ".corrupt";
 
 	readonly BaseFileSystem fs;
 	readonly DocumentMigrator migrator;
@@ -185,18 +187,14 @@ public sealed class JsonFileProvider : IPersistenceProvider
 
 	public Task<string?> LoadCustomDocument( string collection, string id )
 	{
-		var path = CustomDocumentPath( collection, id );
-		if ( !fs.FileExists( path ) )
-			return Task.FromResult<string?>( null );
-
-		return Task.FromResult<string?>( fs.ReadAllText( path ) );
+		return Task.FromResult( ReadDocumentText( CustomDocumentPath( collection, id ) ) );
 	}
 
 	public Task SaveCustomDocument( string collection, string id, string json )
 	{
 		var folder = SanitizeSegment( collection );
 		fs.CreateDirectory( folder );
-		fs.WriteAllText( CustomDocumentPath( collection, id ), json );
+		WriteDocumentText( CustomDocumentPath( collection, id ), json );
 		return Task.CompletedTask;
 	}
 
@@ -213,7 +211,9 @@ public sealed class JsonFileProvider : IPersistenceProvider
 			var path = $"{folder}/{file}";
 			try
 			{
-				results.Add( (id, fs.ReadAllText( path )) );
+				var json = ReadDocumentText( path );
+				if ( json is not null )
+					results.Add( (id, json) );
 			}
 			catch ( Exception )
 			{
@@ -230,7 +230,7 @@ public sealed class JsonFileProvider : IPersistenceProvider
 		if ( !fs.FileExists( path ) )
 			return Task.FromResult( false );
 
-		fs.DeleteFile( path );
+		DeleteDocument( path );
 		return Task.FromResult( true );
 	}
 
@@ -263,10 +263,10 @@ public sealed class JsonFileProvider : IPersistenceProvider
 
 	T? Read<T>( string kind, string path, int currentVersion ) where T : class
 	{
-		if ( !fs.FileExists( path ) )
+		var text = ReadDocumentText( path );
+		if ( text is null )
 			return null;
 
-		var text = fs.ReadAllText( path );
 		var document = JsonNode.Parse( text ) as JsonObject
 			?? throw new InvalidDataException( $"{path} is not a JSON object" );
 
@@ -287,7 +287,68 @@ public sealed class JsonFileProvider : IPersistenceProvider
 
 	void Write<T>( string path, T document )
 	{
-		// 🔍 BaseFileSystem has no atomic rename: a crash during this call can truncate the file.
-		fs.WriteAllText( path, JsonSerializer.Serialize( document, documentOptions ) );
+		// Serialize before touching the disk: a serialization error leaves both files as they were.
+		WriteDocumentText( path, JsonSerializer.Serialize( document, documentOptions ) );
+	}
+
+	/// <summary>
+	/// <see cref="BaseFileSystem"/> has no atomic rename, so a crash during a write can truncate the file.
+	/// The new text goes to <c>{path}.bak</c> first, then to <paramref name="path"/>: whenever the process dies,
+	/// at least one of the two files holds a complete document (the old one or the new one).
+	/// </summary>
+	void WriteDocumentText( string path, string text )
+	{
+		fs.WriteAllText( path + BackupSuffix, text );
+		fs.WriteAllText( path, text );
+	}
+
+	/// <summary>
+	/// Text of a document, or null if it doesn't exist. When the main file is missing or is not a JSON object
+	/// (truncated by a crash) and the backup is valid, the backup wins: the main file is restored from it and the
+	/// damaged one is kept as <c>{path}.corrupt</c>. Otherwise the main text is returned as is, for the caller
+	/// to report as unreadable.
+	/// </summary>
+	string? ReadDocumentText( string path )
+	{
+		var backupPath = path + BackupSuffix;
+		var main = fs.FileExists( path ) ? fs.ReadAllText( path ) : null;
+		if ( main is not null && IsJsonObject( main ) )
+			return main;
+
+		if ( !fs.FileExists( backupPath ) )
+			return main;
+
+		var backup = fs.ReadAllText( backupPath );
+		if ( !IsJsonObject( backup ) )
+			return main;
+
+		if ( main is not null )
+			fs.WriteAllText( path + CorruptSuffix, main );
+
+		fs.WriteAllText( path, backup );
+		Log.Warning( $"[Nexus] {path} was {(main is null ? "missing" : "damaged")}: restored from {backupPath}" );
+		return backup;
+	}
+
+	static bool IsJsonObject( string text )
+	{
+		if ( string.IsNullOrWhiteSpace( text ) )
+			return false;
+
+		try
+		{
+			return JsonNode.Parse( text ) is JsonObject;
+		}
+		catch ( JsonException )
+		{
+			return false;
+		}
+	}
+
+	void DeleteDocument( string path )
+	{
+		fs.DeleteFile( path );
+		if ( fs.FileExists( path + BackupSuffix ) )
+			fs.DeleteFile( path + BackupSuffix );
 	}
 }

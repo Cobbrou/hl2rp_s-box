@@ -8,7 +8,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 **Objectif :** un squelette propre sur lequel tout le reste se branche.
 
 - [x] Projet S&Box créé (`half_life_2_roleplay.sbproj`, nom de code Nexus), arborescence conforme à `05-architecture.md` §4
-- [x] Scène `dev.scene` (petite map de test, scène de démarrage) et `menu.scene` (caméra seule pour l'instant, UI en M1)
+- [x] Scène `dev.scene` (petite map de test, scène de démarrage). *(`menu.scene`, une caméra seule, a été supprimée en M5.5 : le menu des personnages s'affiche dans la scène de jeu, voir `05-architecture.md` §5)*
 - [x] `NexusServer` + `INetworkListener` : connexion, déconnexion, refus des bannis (comptes créés et retrouvés ; pas encore de commande `/ban`, elle viendra avec `CommandRegistry`)
 - [x] Mode dédié / mode démo détecté (ADR 0002), plus un mode `Editor` persistant pour le développement
 - [x] `IPersistenceProvider` + `JsonFileProvider` + versionnage des documents (+ `MemoryPersistenceProvider` pour la démo)
@@ -103,7 +103,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 
 ### Raccords fonctionnels et dette M0 → M5
 - [ ] *(M0)* Contrôles de cohérence de mouvement côté hôte (vitesse max / téléportation suspecte journalisés, ADR 0001 §4)
-- [ ] *(M0)* Sauvegarde résiliente dans `JsonFileProvider` (copie `.bak` avant écrasement pour limiter le risque de troncature sur crash) + nettoyage ou clarification du rôle de `menu.scene`
+- [x] *(M0)* Sauvegarde résiliente dans `JsonFileProvider` (copie `.bak` avant écrasement pour limiter le risque de troncature sur crash) + nettoyage ou clarification du rôle de `menu.scene` — écriture en deux temps `{doc}.bak` puis `{doc}`, relecture qui restaure depuis le `.bak` un document absent ou tronqué (l'abîmé est gardé en `.corrupt`), suppression des deux fichiers ; `menu.scene` supprimée (inutilisée)
 - [ ] *(M1)* Commandes de promotion en RP (`/promote`, `/demote`) exploitant `RankDefinition.CanPromoteUpToOrder` (déjà configuré sur `dvl` et `sec`)
 - [ ] *(M1)* Se présenter à toutes les personnes à portée de voix (`/introduce` de zone) + menu personnage `F1` (infos, modification de la description, reconnaissances)
 - [ ] *(M1)* Règles du serveur configurables depuis `FileSystem.Data` avec acceptation obligatoire au premier lancement + récapitulatif CID dans la création de personnage
