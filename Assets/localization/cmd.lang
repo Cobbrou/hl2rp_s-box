@@ -135,5 +135,17 @@
   "doorlock.help": {
     "fr": "Verrouiller ou déverrouiller la porte regardée (/doorlock).",
     "en": "Lock or unlock the looked-at door (/doorlock)."
+  },
+  "acceptsearch.help": {
+    "fr": "Accepter une demande de fouille volontaire.",
+    "en": "Consent to a pending voluntary inventory search."
+  },
+  "uncuff.help": {
+    "fr": "Retirer les menottes d'un joueur (/uncuff <joueur>).",
+    "en": "Remove handcuffs from a player (/uncuff <player>)."
+  },
+  "wakeup.help": {
+    "fr": "Réveiller un joueur inconscient (/wakeup <joueur>).",
+    "en": "Wake an unconscious player (/wakeup <player>)."
   }
 }

@@ -1,0 +1,20 @@
+{
+    "BasePrice": 35,
+    "Id": "hl2.handcuffs",
+    "Model": "models/dev/box.vmdl",
+    "Width": 1,
+    "BehaviorParams": {
+        "toolType": "restraint"
+    },
+    "WorldScale": 0.14,
+    "DisplayName": "#item.hl2.handcuffs.name",
+    "Tint": "0.35,0.42,0.48,1",
+    "Description": "#item.hl2.handcuffs.desc",
+    "Behavior": "Tool",
+    "Height": 1,
+    "Category": "tool",
+    "Flags": [
+        "faction:hl2.cp"
+    ],
+    "MaxStack": 1
+}

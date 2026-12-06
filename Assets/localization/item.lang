@@ -25,5 +25,9 @@
   "hl2.ration_loyalist.name": { "fr": "Ration loyaliste", "en": "Loyalist Ration" },
   "hl2.ration_loyalist.desc": { "fr": "Ration améliorée destinée aux citoyens loyaux envers l'Union.", "en": "Enhanced ration issued to citizens loyal to the Union." },
   "hl2.key.name": { "fr": "Clé de logement", "en": "Apartment Key" },
-  "hl2.key.desc": { "fr": "Clé métallique ouvrant une porte ou un logement précis.", "en": "Metal key fitting a specific door or apartment." }
+  "hl2.key.desc": { "fr": "Clé métallique ouvrant une porte ou un logement précis.", "en": "Metal key fitting a specific door or apartment." },
+  "hl2.handcuffs.name": { "fr": "Menottes Combine", "en": "Combine Handcuffs" },
+  "hl2.handcuffs.desc": { "fr": "Entraves métalliques réglementaires de la Protection Civile.", "en": "Regulation Civil Protection restraint cuffs." },
+  "hl2.stunstick.name": { "fr": "Matraque électrique", "en": "Stun Baton" },
+  "hl2.stunstick.desc": { "fr": "Matraque de maintien de l'ordre à décharge non létale capable d'assommer un suspect.", "en": "Non-lethal riot stun baton capable of knocking a suspect unconscious." }
 }

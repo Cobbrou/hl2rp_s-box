@@ -1,0 +1,24 @@
+{
+    "BasePrice": 60,
+    "Id": "hl2.stunstick",
+    "Model": "models/dev/box.vmdl",
+    "Width": 1,
+    "BehaviorParams": {
+        "holdType": "melee",
+        "clipSize": "0",
+        "damage": "12",
+        "nonLethal": "true",
+        "knockoutHits": "3"
+    },
+    "WorldScale": 0.22,
+    "DisplayName": "#item.hl2.stunstick.name",
+    "Tint": "0.22,0.52,0.72,1",
+    "Description": "#item.hl2.stunstick.desc",
+    "Behavior": "Weapon",
+    "Height": 2,
+    "Category": "weapon",
+    "Flags": [
+        "faction:hl2.cp"
+    ],
+    "MaxStack": 1
+}

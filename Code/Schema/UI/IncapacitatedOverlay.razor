@@ -1,0 +1,29 @@
+@using Sandbox.UI
+@namespace Nexus.HL2.UI
+@inherits PanelComponent
+
+<root class="@(IsUnconscious ? "unconscious" : IsRestrained ? "restrained" : "hidden")">
+	@if ( IsUnconscious )
+	{
+		<div class="ko-backdrop">
+			<div class="ko-box">
+				<div class="ko-title">#hl2.hud.unconscious_title</div>
+				<div class="ko-sub">#hl2.hud.unconscious_sub</div>
+			</div>
+		</div>
+	}
+	else if ( IsRestrained )
+	{
+		<div class="cuff-banner">
+			<div class="cuff-title">#hl2.hud.restrained_title</div>
+			@if ( IsEscorted )
+			{
+				<div class="cuff-sub">#hl2.hud.escorted_sub</div>
+			}
+			else
+			{
+				<div class="cuff-sub">#hl2.hud.restrained_sub</div>
+			}
+		</div>
+	}
+</root>

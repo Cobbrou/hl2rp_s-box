@@ -407,5 +407,33 @@
   "pawn.incapacitated": {
     "fr": "Vous ne pouvez pas faire cela tant que vous êtes menotté ou inconscient.",
     "en": "You cannot do that while restrained or unconscious."
+  },
+  "hl2.already_restrained": {
+    "fr": "Cette personne est déjà menottée.",
+    "en": "That person is already restrained."
+  },
+  "hl2.not_restrained": {
+    "fr": "Cette personne n'est pas menottée.",
+    "en": "That person is not restrained."
+  },
+  "hl2.need_handcuffs": {
+    "fr": "Vous devez porter des menottes dans votre inventaire.",
+    "en": "You must carry handcuffs in your inventory."
+  },
+  "hl2.no_search_request": {
+    "fr": "Aucune demande de fouille en attente.",
+    "en": "No pending search consent request."
+  },
+  "hl2.escort_requires_cuffed": {
+    "fr": "La cible doit être menottée et consciente pour être escortée.",
+    "en": "The target must be restrained and conscious to be escorted."
+  },
+  "hl2.not_unconscious": {
+    "fr": "Cette personne n'est pas inconsciente.",
+    "en": "That person is not unconscious."
+  },
+  "hl2.unconscious_no_speech": {
+    "fr": "Vous ne pouvez pas parler en RP tant que vous êtes inconscient.",
+    "en": "You cannot speak IC while unconscious."
   }
 }
