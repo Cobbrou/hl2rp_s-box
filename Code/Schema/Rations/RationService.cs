@@ -124,7 +124,10 @@ public sealed class RationService
 		{
 			var statusName = Language.GetPhrase( grant.Value.StatusLabelKey[1..] );
 			await dfSys.Service.AppendSystemEntry( ctx.Server, character, "ration",
-				$"Ration délivrée (statut : {(string.IsNullOrEmpty( statusName ) ? status.ToString() : statusName)})" );
+				Language.GetPhrase( "hl2.datafile.ration_entry", new Dictionary<string, object>
+				{
+					["Status"] = string.IsNullOrEmpty( statusName ) ? status.ToString() : statusName
+				} ) );
 		}
 
 		ctx.Server.Logger?.Write( "hl2.ration.dispensed", $"Dispensed {grant.Value.ItemId} ({grant.Value.Tokens} tokens, status {status}) to {character.Name} (CID #{cidNumber})",

@@ -130,7 +130,7 @@ public sealed class DatafileService
 				{
 					Author = "SYSTEM",
 					Type = "system",
-					Text = $"Dossier initialisé — CID #{cid} ({character.Name})"
+					Text = Phrase( "hl2.datafile.created", new() { ["Cid"] = cid, ["Name"] = character.Name } )
 				}
 			}
 		};
@@ -312,11 +312,12 @@ public sealed class DatafileService
 			record.Flags.Add( normalized );
 
 		var author = AuthorName( actor );
-		var actionLabel = had ? "RETIRÉ" : "ACTIVÉ";
-		var flagLabel = normalized == AnticitizenFlag ? "ANTICITOYEN" : "BOL";
-		var text = string.IsNullOrEmpty( reason )
-			? $"{flagLabel} {actionLabel}"
-			: $"{flagLabel} {actionLabel} — {reason}";
+		var flagArgs = new Dictionary<string, object>
+		{
+			["Flag"] = Phrase( normalized == AnticitizenFlag ? "hl2.datafile.flag.anticitizen" : "hl2.datafile.flag.bol" ),
+			["Reason"] = reason
+		};
+		var text = Phrase( (had ? "hl2.datafile.flag_removed" : "hl2.datafile.flag_set") + (string.IsNullOrEmpty( reason ) ? "" : "_reason"), flagArgs );
 
 		record.Entries.Add( new DatafileEntry
 		{
@@ -457,6 +458,12 @@ public sealed class DatafileService
 
 		return actor.Server.Characters?.DisplayName( actor.Character ) ?? actor.Character.Name;
 	}
+
+	/// <summary>
+	/// System entries are stored as text in the host language: the datafile is an in-world record, not UI.
+	/// </summary>
+	static string Phrase( string key, Dictionary<string, object>? args = null ) =>
+		args is null ? Language.GetPhrase( key ) : Language.GetPhrase( key, args );
 
 	static string CleanText( string? raw )
 	{

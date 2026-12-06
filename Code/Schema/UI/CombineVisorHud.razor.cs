@@ -165,11 +165,8 @@ public sealed partial class CombineVisorHud
 
 	static string WaypointPrefix( string kind ) => kind switch
 	{
-		"biosignal" => "BIO-LOST",
-		"tamper" => "EFFRACTION",
-		"request" => "REQUÊTE",
-		"alert" => "ALERTE",
-		_ => "SIGNAL"
+		"biosignal" or "tamper" or "request" or "alert" => Translate( $"hl2.visor.tag.{kind}" ),
+		_ => Translate( "hl2.visor.tag.signal" )
 	};
 
 	string FormatDistance( CombineFeedEntry entry )
@@ -184,14 +181,35 @@ public sealed partial class CombineVisorHud
 
 	static string ShortBiosignal( string status ) => status switch
 	{
-		"lost" => "PERDU",
-		"unconscious" => "FAIBLE",
-		_ => "ACTIF"
+		"lost" => Translate( "hl2.visor.unit_lost" ),
+		"unconscious" => Translate( "hl2.visor.unit_weak" ),
+		_ => Translate( "hl2.visor.unit_active" )
 	};
 
 	static string Translate( string key )
 	{
 		var phrase = Language.GetPhrase( key );
+		return string.IsNullOrEmpty( phrase ) ? key : phrase;
+	}
+
+	static string FeedTitle( CombineFeedEntry entry ) => Translate( entry.TitleKey, entry.Args );
+
+	static string FeedDetail( CombineFeedEntry entry ) =>
+		string.IsNullOrEmpty( entry.DetailKey ) ? entry.Detail : Translate( entry.DetailKey, entry.Args );
+
+	/// <summary>
+	/// Translate a feed phrase on this client; argument values starting with <c>#</c> are keys themselves.
+	/// </summary>
+	static string Translate( string key, Dictionary<string, string> args )
+	{
+		if ( string.IsNullOrEmpty( key ) )
+			return "";
+
+		var data = new Dictionary<string, object>();
+		foreach ( var (name, value) in args )
+			data[name] = value.StartsWith( '#' ) ? Translate( value[1..] ) : value;
+
+		var phrase = Language.GetPhrase( key, data );
 		return string.IsNullOrEmpty( phrase ) ? key : phrase;
 	}
 

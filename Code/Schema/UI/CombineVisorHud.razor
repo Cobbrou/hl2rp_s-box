@@ -96,10 +96,10 @@
 					var dist = FormatDistance( entry );
 					<div class="feed-card kind-@entry.Kind">
 						<div class="feed-top">
-							<span class="feed-title">@entry.Title</span>
+							<span class="feed-title">@FeedTitle( entry )</span>
 							<span class="feed-time">@entry.TimeUtc</span>
 						</div>
-						<div class="feed-detail">@entry.Detail @if ( !string.IsNullOrEmpty( dist ) ) { <span class="feed-dist">[@dist]</span> }</div>
+						<div class="feed-detail">@FeedDetail( entry ) @if ( !string.IsNullOrEmpty( dist ) ) { <span class="feed-dist">[@dist]</span> }</div>
 					</div>
 				}
 			</div>

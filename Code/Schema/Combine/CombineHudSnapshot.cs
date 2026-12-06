@@ -14,8 +14,22 @@ public sealed class CombineFeedEntry
 	/// <c>info</c>, <c>request</c>, <c>biosignal</c>, <c>alert</c>, or <c>tamper</c>.
 	/// </summary>
 	public string Kind { get; set; } = "info";
-	public string Title { get; set; } = "";
+	/// <summary>
+	/// Localization key of the title (without <c>#</c>), translated on the client with <see cref="Args"/>.
+	/// </summary>
+	public string TitleKey { get; set; } = "";
+	/// <summary>
+	/// Localization key of the detail line, or empty when <see cref="Detail"/> holds player-written text.
+	/// </summary>
+	public string DetailKey { get; set; } = "";
+	/// <summary>
+	/// Raw detail text (e.g. a citizen's /request message), shown as is when <see cref="DetailKey"/> is empty.
+	/// </summary>
 	public string Detail { get; set; } = "";
+	/// <summary>
+	/// Phrase arguments. A value starting with <c>#</c> is itself a localization key.
+	/// </summary>
+	public Dictionary<string, string> Args { get; set; } = new();
 	public string TimeUtc { get; set; } = "";
 	public bool HasPosition { get; set; }
 	public float X { get; set; }

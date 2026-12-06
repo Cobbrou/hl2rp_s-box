@@ -66,7 +66,7 @@ public sealed class CombineHudSystem : GameObjectSystem<CombineHudSystem>, IChar
 		{
 			chatSys.OnRequestReceived += ( sender, text, pos ) =>
 			{
-				PushAlert( "request", $"REQUÊTE — {sender}", text, pos );
+				PushAlert( "request", "hl2.visor.feed.request_title", null, new() { ["Sender"] = sender }, pos, rawDetail: text );
 			};
 		}
 
@@ -74,16 +74,19 @@ public sealed class CombineHudSystem : GameObjectSystem<CombineHudSystem>, IChar
 		{
 			alertSys.Service.OnAlertChanged += ( _, next, issuer ) =>
 			{
-				var label = Language.GetPhrase( AlertLevelInfo.LabelKey( next ) );
-				PushAlert( "alert", "ALERTE URBAINE", $"{label} (par {issuer})", worldPos: null );
+				PushAlert( "alert", "hl2.visor.feed.alert_title", "hl2.visor.feed.alert_detail",
+					new() { ["Level"] = "#" + AlertLevelInfo.LabelKey( next ), ["Issuer"] = issuer }, worldPos: null );
 			};
 		}
 	}
 
 	/// <summary>
 	/// Push a new tactical entry into the Combine visor feed and immediately replicate to authorized units.
+	/// Title and detail are localization keys translated on each client with <paramref name="args"/>
+	/// (an argument starting with <c>#</c> is itself a key); <paramref name="rawDetail"/> is shown untranslated.
 	/// </summary>
-	public void PushAlert( string kind, string title, string detail, Vector3? worldPos )
+	public void PushAlert( string kind, string titleKey, string? detailKey, Dictionary<string, string>? args, Vector3? worldPos,
+		string? rawDetail = null )
 	{
 		if ( !Networking.IsHost )
 			return;
@@ -91,8 +94,10 @@ public sealed class CombineHudSystem : GameObjectSystem<CombineHudSystem>, IChar
 		feed.Add( new CombineFeedEntry
 		{
 			Kind = kind,
-			Title = title,
-			Detail = detail,
+			TitleKey = titleKey,
+			DetailKey = detailKey ?? "",
+			Detail = rawDetail ?? "",
+			Args = args ?? new(),
 			TimeUtc = DateTime.UtcNow.ToString( "HH:mm:ss" ),
 			HasPosition = worldPos.HasValue,
 			X = worldPos?.x ?? 0f,
@@ -121,17 +126,12 @@ public sealed class CombineHudSystem : GameObjectSystem<CombineHudSystem>, IChar
 		var pos = pawn is not null && pawn.IsValid() ? pawn.WorldPosition : Vector3.Zero;
 		var isUnconscious = string.Equals( reason, "unconscious", StringComparison.OrdinalIgnoreCase );
 
-		var title = isUnconscious
-			? $"BIOSIGNAL FAIBLE — {unitName}"
-			: $"PERTE DE BIOSIGNAL — {unitName}";
-		var detail = isUnconscious
-			? "Unité inconsciente — assistance médicale requise"
-			: "Perte totale des signes vitaux — intervention immédiate";
+		var state = isUnconscious ? "weak" : "lost";
+		PushAlert( "biosignal", $"hl2.visor.feed.bio_{state}_title", $"hl2.visor.feed.bio_{state}_detail",
+			new() { ["Unit"] = unitName }, pos );
 
-		PushAlert( "biosignal", title, detail, pos );
-
-		server.Logger?.Write( isUnconscious ? "hl2.biosignal.weak" : "hl2.biosignal.lost",
-			$"{title} at ({pos.x:0}, {pos.y:0}, {pos.z:0})",
+		server.Logger?.Write( $"hl2.biosignal.{state}",
+			$"Biosignal {state} for {unitName} at ({pos.x:0}, {pos.y:0}, {pos.z:0})",
 			victim.Actor,
 			payload: new Dictionary<string, object?> { ["unit"] = unitName, ["reason"] = reason, ["x"] = pos.x, ["y"] = pos.y, ["z"] = pos.z } );
 

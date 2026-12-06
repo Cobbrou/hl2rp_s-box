@@ -338,10 +338,8 @@ public sealed class CombineSecuritySystem : GameObjectSystem<CombineSecuritySyst
 				payload: new Dictionary<string, object?> { ["door"] = doorTitle } );
 
 			// Alert all Civil Protection visors with tamper alarm & position!
-			CombineHudSystem.Current?.PushAlert( "tamper",
-				"EFFRACTION VERROU COMBINE",
-				$"Verrou forcé : {doorTitle}",
-				target.WorldPosition );
+			CombineHudSystem.Current?.PushAlert( "tamper", "hl2.visor.feed.tamper_title", "hl2.visor.feed.tamper_detail",
+				new() { ["Door"] = doorTitle }, target.WorldPosition );
 
 			if ( ctx.Server.Accounts is not null )
 			{

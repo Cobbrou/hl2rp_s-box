@@ -68,4 +68,5 @@ Aucune logique métier dans la méthode RPC : elle **résout, filtre, délègue*
 ```
 
 - Utilisation : `#ui.menu.play` dans un texte Razor, `Language.GetPhrase( "ui.menu.play", data )` en C# (variables `{Name}` via le dictionnaire `data`).
-- Les `.lang` sont rechargés à chaud par l'éditeur. L'ancien format (`Localization/<langue>/*.json` à la racine) n'est **pas** rechargé à chaud et n'est pas utilisé.
+- **Où traduire** : un texte envoyé à un joueur part en **clé + arguments** et le **client** le traduit (`ctx.Notify`, flux de la visière PC). Un argument qui commence par `#` est lui-même une clé, traduite chez le client. Exceptions, traduites **sur l'hôte** dans sa langue : le texte stocké dans un document en jeu (entrées système des dossiers Combine), le texte IC prononcé (répliques `/v`) et le corps des fiches d'inspection (`ShowInspect`).
+- Les `.lang` sont recompilés dès qu'ils changent (`.lang_c`), mais la table des phrases de l'éditeur **n'est pas toujours rechargée à chaud** (constaté en 26.12.01 : les nouvelles clés restent affichées brutes jusqu'au redémarrage de l'éditeur). L'ancien format (`Localization/<langue>/*.json` à la racine) n'est **pas** rechargé à chaud et n'est pas utilisé.

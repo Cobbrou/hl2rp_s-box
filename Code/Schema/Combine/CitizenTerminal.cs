@@ -88,11 +88,14 @@ public sealed class CitizenTerminal : Component, IInteractable
 				? Language.GetPhrase( AlertLevelInfo.LabelKey( alert.Service.CurrentLevel ) )
 				: Language.GetPhrase( "hl2.alert.civil_stability" );
 
-			var body = $"CID : #{cid}\n"
-				+ $"Identité : {character.Name}\n"
-				+ $"Statut civique : {statusLabel}\n"
-				+ $"Points de loyauté : {lp}\n"
-				+ $"Niveau d'alerte urbaine : {alertLabel}";
+			var body = Language.GetPhrase( "hl2.terminal.status_body", new Dictionary<string, object>
+			{
+				["Cid"] = cid,
+				["Name"] = character.Name,
+				["Status"] = statusLabel,
+				["Lp"] = lp,
+				["Alert"] = alertLabel
+			} );
 
 			ctx.Server.Interaction?.ShowInspect( ctx.Connection, GetInteractionTitle(), body );
 			return Task.FromResult<string?>( null );

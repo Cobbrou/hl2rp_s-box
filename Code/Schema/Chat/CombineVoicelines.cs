@@ -6,42 +6,27 @@ namespace Nexus.HL2.Chat;
 
 /// <summary>
 /// Predefined Civil Protection / Overwatch voicelines for <c>/v &lt;code&gt;</c> (docs/04-mecaniques.md §2.2).
+/// The spoken text lives in <c>hl2.lang</c> (<c>hl2.vo.&lt;code&gt;</c>, with <c>-</c> written <c>_</c>) and is resolved
+/// in the host language, like any in-character line.
 /// </summary>
 public static class CombineVoicelines
 {
-	static readonly Dictionary<string, string> Lines = new( StringComparer.OrdinalIgnoreCase )
+	static readonly string[] Codes =
 	{
-		["apply"] = "Citoyen, présentez votre CID immédiatement.",
-		["citizen"] = "Citoyen !",
-		["move"] = "Circulez !",
-		["movealong"] = "Circulez, il n'y a rien à voir.",
-		["holdit"] = "Halte ! Ne bougez plus !",
-		["getdown"] = "À terre ! Tout de suite !",
-		["papers"] = "Papiers d'identification. Maintenant.",
-		["isolate"] = "Isoler le sujet.",
-		["amputate"] = "Autorisation d'amputer.",
-		["prosecute"] = "Poursuite engagée.",
-		["restrict"] = "Zone restreinte. Reculez immédiatement.",
-		["sweep"] = "Balayage du secteur en cours.",
-		["copy"] = "Bien reçu.",
-		["affirmative"] = "Affirmatif.",
-		["10-4"] = "10-4, reçu.",
-		["10-20"] = "Demande de position 10-20.",
-		["code2"] = "Code 2, patrouille normale.",
-		["code3"] = "Code 3, intervention urgente demandée !",
-		["malcompliance"] = "Verdict de malconformité émis.",
-		["help"] = "Demande de renforts immédiate !",
-		["officerdown"] = "Unité à terre ! Renforts requis !",
-		["clear"] = "Secteur dégagé.",
-		["investigating"] = "Inspection du secteur en cours.",
-		["viscon"] = "Contact visuel confirmé sur le suspect."
+		"apply", "citizen", "move", "movealong", "holdit", "getdown", "papers", "isolate", "amputate", "prosecute",
+		"restrict", "sweep", "copy", "affirmative", "10-4", "10-20", "code2", "code3", "malcompliance", "help",
+		"officerdown", "clear", "investigating", "viscon"
 	};
+
+	public static string KeyFor( string code ) => $"hl2.vo.{code.ToLowerInvariant().Replace( '-', '_' )}";
 
 	public static bool TryResolve( string? code, out string phrase )
 	{
-		if ( !string.IsNullOrWhiteSpace( code ) && Lines.TryGetValue( code.Trim(), out var found ) )
+		var trimmed = code?.Trim() ?? "";
+		var known = Codes.FirstOrDefault( c => string.Equals( c, trimmed, StringComparison.OrdinalIgnoreCase ) );
+		if ( known is not null )
 		{
-			phrase = found;
+			phrase = Language.GetPhrase( KeyFor( known ) );
 			return true;
 		}
 
@@ -49,5 +34,5 @@ public static class CombineVoicelines
 		return false;
 	}
 
-	public static string ListCodes() => string.Join( ", ", Lines.Keys.OrderBy( k => k, StringComparer.OrdinalIgnoreCase ) );
+	public static string ListCodes() => string.Join( ", ", Codes.OrderBy( k => k, StringComparer.OrdinalIgnoreCase ) );
 }
