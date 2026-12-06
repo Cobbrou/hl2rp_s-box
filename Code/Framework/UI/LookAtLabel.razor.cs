@@ -15,6 +15,8 @@ namespace Nexus.UI;
 [Title( "Look At Label" ), Category( "Nexus" ), Icon( "person_search" )]
 public sealed partial class LookAtLabel
 {
+	public static LookAtLabel? Current => Game.ActiveScene?.Get<LookAtLabel>();
+
 	/// <summary>
 	/// How far, in world units, a player can be read (about 6 m).
 	/// </summary>
@@ -26,9 +28,10 @@ public sealed partial class LookAtLabel
 
 	TimeSince sinceRefresh;
 
-	bool HasTarget { get; set; }
+	public bool HasTarget { get; private set; }
 	bool IsKnown { get; set; }
-	bool CanInteract { get; set; }
+	public bool CanInteract { get; private set; }
+	public bool IsLookingAtInteractable => HasTarget && CanInteract;
 	string Text { get; set; } = "";
 
 	protected override void OnUpdate()

@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Text.Json;
 
 namespace Nexus.Characters;
@@ -25,6 +26,16 @@ public sealed class CharacterClient : Component
 	public int Version { get; private set; }
 
 	/// <summary>
+	/// Active character's private health (0-100), pushed only to the owning client by targeted RPC.
+	/// </summary>
+	public float Health { get; private set; } = 100f;
+
+	/// <summary>
+	/// Bumped whenever <see cref="Health"/> changes.
+	/// </summary>
+	public int HealthVersion { get; private set; }
+
+	/// <summary>
 	/// True while the player has no character in play: the menu should be shown.
 	/// </summary>
 	public bool InMenu => State is null || State.ActiveCharacterId is null;
@@ -40,5 +51,11 @@ public sealed class CharacterClient : Component
 		{
 			Log.Warning( $"[Nexus] Bad character state from host: {e.Message}" );
 		}
+	}
+
+	internal void ApplyHealth( float health )
+	{
+		Health = Math.Clamp( health, 0f, 100f );
+		HealthVersion++;
 	}
 }

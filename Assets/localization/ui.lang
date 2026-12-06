@@ -142,5 +142,22 @@
   "door.key_received": { "fr": "Vous avez reçu une clé pour « {Door} ».", "en": "You received a key for \"{Door}\"." },
   "item.tip.tool": { "fr": "Outil", "en": "Tool" },
   "item.tool.restraint": { "fr": "Contrainte physique", "en": "Physical restraint" },
-  "item.tool.lockpick": { "fr": "Effraction / piratage", "en": "Lockpicking / breaching" }
+  "item.tool.lockpick": { "fr": "Effraction / piratage", "en": "Lockpicking / breaching" },
+  "scoreboard.ooc_notice": { "fr": "LISTE DES CONNECTÉS // HORS RP", "en": "CONNECTED PLAYERS // OOC" },
+  "scoreboard.players": { "fr": "EN LIGNE", "en": "ONLINE" },
+  "scoreboard.col_player": { "fr": "COMPTE STEAM (OOC)", "en": "STEAM ACCOUNT (OOC)" },
+  "scoreboard.col_ping": { "fr": "LATENCE", "en": "LATENCY" },
+  "scoreboard.you": { "fr": "VOUS", "en": "YOU" },
+  "scoreboard.ping_good": { "fr": "STABLE", "en": "GOOD" },
+  "scoreboard.ping_fair": { "fr": "MOYEN", "en": "FAIR" },
+  "scoreboard.ping_poor": { "fr": "ÉLEVÉ", "en": "HIGH" },
+  "scoreboard.privacy_note": { "fr": "Les identités RP et factions sont volontairement masquées pour prévenir le métagaming.", "en": "RP identities and factions are intentionally hidden to prevent metagaming." },
+  "hud.health": { "fr": "ÉTAT PHYSIQUE", "en": "PHYSICAL STATE" },
+  "hud.health_bruised": { "fr": "Contusions", "en": "Bruised" },
+  "hud.health_wounded": { "fr": "Blessé", "en": "Wounded" },
+  "hud.health_critical": { "fr": "État critique", "en": "Critical" },
+  "hud.wallet": { "fr": "PORTE-MONNAIE", "en": "WALLET" },
+  "hud.voice_transmitting": { "fr": "Voix locale active", "en": "Local voice active" },
+  "hud.voice_transmitting_masked": { "fr": "Voix filtrée (masque)", "en": "Filtered voice (mask)" },
+  "hud.voice_unknown": { "fr": "Quelqu'un parle", "en": "Someone speaking" }
 }

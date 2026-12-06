@@ -1,0 +1,79 @@
+@using System
+@using Sandbox
+@using Sandbox.UI
+@namespace Nexus.UI
+@inherits PanelComponent
+
+<root class="@(Visible ? "visible" : "hidden") @(HighContrast ? "high-contrast" : "")">
+	@if ( Visible )
+	{
+		@if ( ShowCrosshair )
+		{
+			<div class="reticle-wrap">
+				<div class="reticle @(WeaponRaised ? "raised" : "") @(LookingAtInteractable ? "interact" : "")">
+					<div class="reticle-dot"></div>
+					@if ( WeaponRaised )
+					{
+						<div class="tick t"></div>
+						<div class="tick b"></div>
+						<div class="tick l"></div>
+						<div class="tick r"></div>
+					}
+				</div>
+			</div>
+		}
+
+		@if ( Health < 35f )
+		{
+			<div class="injury-vignette @(Health < 20f ? "critical" : "")"></div>
+		}
+
+		<div class="hud-bottom-left">
+			@if ( ShowHealth )
+			{
+				<div class="vital-card @HealthSeverityClass">
+					<div class="vital-top">
+						<label class="vital-tag">#ui.hud.health</label>
+						<label class="vital-state">@Translate( HealthStatusKey )</label>
+					</div>
+					<div class="vital-track">
+						<div class="vital-fill" style="width: @(Math.Clamp( (int)MathF.Round( Health ), 0, 100 ))%;"></div>
+					</div>
+				</div>
+			}
+
+			@if ( ShowWallet )
+			{
+				<div class="wallet-card">
+					<label class="wallet-tag">#ui.hud.wallet</label>
+					<label class="wallet-value">@WalletLabel</label>
+				</div>
+			}
+		</div>
+
+		@if ( IsLocalSpeaking || ActiveSpeakers.Count > 0 )
+		{
+			<div class="voice-stack">
+				@if ( IsLocalSpeaking )
+				{
+					<div class="voice-pill local @(HasVoiceFilter ? "filtered" : "")">
+						<div class="voice-bars">
+							<div class="bar b1"></div>
+							<div class="bar b2"></div>
+							<div class="bar b3"></div>
+						</div>
+						<label class="voice-label">@(HasVoiceFilter ? "#ui.hud.voice_transmitting_masked" : "#ui.hud.voice_transmitting")</label>
+					</div>
+				}
+
+				@foreach ( var speaker in ActiveSpeakers )
+				{
+					<div class="voice-pill remote @(speaker.IsFiltered ? "filtered" : "")">
+						<div class="voice-dot"></div>
+						<label class="voice-name">@speaker.DisplayName</label>
+					</div>
+				}
+			</div>
+		}
+	}
+</root>

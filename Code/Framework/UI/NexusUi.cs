@@ -20,14 +20,17 @@ public static class NexusUi
 		go.NetworkMode = NetworkMode.Never;
 
 		go.AddComponent<ScreenPanel>();
+		go.AddComponent<UiPreferences>();
 		go.AddComponent<NotificationFeed>();
 		go.AddComponent<CharacterMenu>();
+		go.AddComponent<CitizenHud>();
 		go.AddComponent<InventoryPanel>();
 		go.AddComponent<VendorPanel>();
 		go.AddComponent<LookAtLabel>();
 		go.AddComponent<InteractionMenu>();
 		go.AddComponent<ActionProgressBar>();
 		go.AddComponent<WeaponStatusHud>();
+		go.AddComponent<Scoreboard>();
 		go.AddComponent<Chatbox>();
 		go.AddComponent<NotificationToasts>();
 	}

@@ -30,12 +30,36 @@ public static class CharacterNet
 		{
 			ReceiveState( json );
 		}
+
+		var active = characters.GetActive( ctx.Connection );
+		if ( active is not null )
+			SendHealth( ctx.Connection, active.Health );
+	}
+
+	/// <summary>
+	/// Push the active character's health strictly to its owning client (never public [Sync]). Host only.
+	/// </summary>
+	public static void SendHealth( Connection target, float health )
+	{
+		if ( !Networking.IsHost || !target.IsActive )
+			return;
+
+		using ( Rpc.FilterInclude( target ) )
+		{
+			ReceiveHealth( health );
+		}
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Reliable )]
 	static void ReceiveState( string json )
 	{
 		CharacterClient.Current?.Apply( json );
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Reliable )]
+	static void ReceiveHealth( float health )
+	{
+		CharacterClient.Current?.ApplyHealth( health );
 	}
 
 	/// <summary>

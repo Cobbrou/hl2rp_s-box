@@ -107,6 +107,7 @@ public static class WeaponNet
 		}
 
 		victimCtx.Character.Health = MathF.Max( 0f, victimCtx.Character.Health - damage );
+		Characters.CharacterNet.SendHealth( victimCtx.Connection, victimCtx.Character.Health );
 		ctx.Server.Logger?.Write( "combat.damage",
 			$"{ctx.Character!.Name} hit {victimCtx.Character.Name} with {def.Id} for {damage:0} dmg (hp: {victimCtx.Character.Health:0})",
 			ctx.Actor,

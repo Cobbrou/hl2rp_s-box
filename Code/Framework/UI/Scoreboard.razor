@@ -1,0 +1,54 @@
+@using System
+@using Sandbox
+@using Sandbox.UI
+@namespace Nexus.UI
+@inherits PanelComponent
+
+<root class="@(Visible ? "open" : "closed") @(HighContrast ? "high-contrast" : "")">
+	@if ( Visible )
+	{
+		<div class="board">
+			<div class="board-header">
+				<div class="header-left">
+					<label class="eyebrow">#ui.scoreboard.ooc_notice</label>
+					<label class="title">#ui.game.title</label>
+				</div>
+				<div class="header-right">
+					<div class="count-pill">
+						<label class="count-val">@Rows.Count</label>
+						<label class="count-label">#ui.scoreboard.players</label>
+					</div>
+				</div>
+			</div>
+
+			<div class="columns">
+				<label class="col-name">#ui.scoreboard.col_player</label>
+				<label class="col-ping">#ui.scoreboard.col_ping</label>
+			</div>
+
+			<div class="rows">
+				@foreach ( var row in Rows )
+				{
+					<div class="row @(row.IsLocal ? "local" : "")">
+						<div class="player-info">
+							<div class="dot @(row.IsHost ? "host" : "")"></div>
+							<label class="name">@row.Name</label>
+							@if ( row.IsLocal )
+							{
+								<label class="badge-you">#ui.scoreboard.you</label>
+							}
+						</div>
+						<div class="ping-cell ping-@row.PingClass">
+							<label class="ping-ms">@row.PingMs ms</label>
+							<label class="ping-quality">@Translate( row.PingQualityKey )</label>
+						</div>
+					</div>
+				}
+			</div>
+
+			<div class="board-footer">
+				<label class="footer-note">#ui.scoreboard.privacy_note</label>
+			</div>
+		</div>
+	}
+</root>

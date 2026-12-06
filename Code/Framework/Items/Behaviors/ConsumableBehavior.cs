@@ -48,6 +48,7 @@ public sealed class ConsumableBehavior : ItemBehavior
 				return ItemActionResult.Fail( "err.item.already_full_health" );
 
 			character.Health = MathF.Min( 100f, character.Health + heal );
+			Characters.CharacterNet.SendHealth( ctx.Player.Connection, character.Health );
 		}
 
 		return ItemActionResult.Success(
