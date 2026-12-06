@@ -1,0 +1,96 @@
+CityAlertBanner {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	justify-content: center;
+	pointer-events: none;
+	font-family: Consolas, monospace;
+	z-index: 35;
+
+	&.hidden {
+		display: none;
+	}
+
+	.alert-banner {
+		margin-top: 26px;
+		min-width: 480px;
+		max-width: 680px;
+		flex-direction: row;
+		background-color: rgba( 8, 12, 16, 0.88 );
+		backdrop-filter: blur( 12px );
+		border: 1px solid #5fd0e8;
+		box-shadow: 0 14px 40px rgba( 0, 0, 0, 0.65 );
+		transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+
+		&:intro {
+			opacity: 0;
+			transform: translateY( -14px );
+		}
+
+		.banner-bar {
+			width: 5px;
+			flex-shrink: 0;
+		}
+
+		.banner-body {
+			flex-direction: column;
+			gap: 3px;
+			padding: 12px 18px;
+			flex-grow: 1;
+
+			.banner-eyebrow {
+				font-size: 10px;
+				letter-spacing: 2.2px;
+				text-transform: uppercase;
+				color: #9bb8c4;
+			}
+
+			.banner-title {
+				font-size: 18px;
+				font-weight: 700;
+				letter-spacing: 1.2px;
+				text-transform: uppercase;
+			}
+
+			.banner-desc {
+				font-family: Poppins;
+				font-size: 13px;
+				color: #dcd8cc;
+				white-space: normal;
+			}
+		}
+	}
+
+	.alert-strip {
+		margin-top: 16px;
+		flex-direction: row;
+		align-items: center;
+		gap: 8px;
+		padding: 5px 14px;
+		background-color: rgba( 10, 13, 17, 0.78 );
+		backdrop-filter: blur( 10px );
+		border: 1px solid rgba( 232, 138, 66, 0.55 );
+		box-shadow: 0 8px 24px rgba( 0, 0, 0, 0.45 );
+
+		.strip-dot {
+			width: 7px;
+			height: 7px;
+			border-radius: 50%;
+		}
+
+		.strip-prefix {
+			font-size: 10px;
+			letter-spacing: 1.5px;
+			text-transform: uppercase;
+			color: #9b9685;
+		}
+
+		.strip-level {
+			font-size: 11px;
+			font-weight: 700;
+			letter-spacing: 1px;
+			text-transform: uppercase;
+		}
+	}
+}

@@ -36,6 +36,7 @@ public sealed class CombineUiSystem : GameObjectSystem<CombineUiSystem>
 
 		go.AddComponent<ScreenPanel>();
 		go.AddComponent<CombineVisorHud>();
+		go.AddComponent<CityAlertBanner>();
 		go.AddComponent<IncapacitatedOverlay>();
 		go.AddComponent<CombineTerminalPanel>();
 	}

@@ -18,31 +18,133 @@ CombineVisorHud {
 		top: 0;
 		right: 0;
 		bottom: 0;
-		border: 2px solid rgba(95, 208, 232, 0.14);
-		box-shadow: inset 0 0 90px rgba(32, 130, 170, 0.16);
+		border: 2px solid rgba( 95, 208, 232, 0.14 );
+		box-shadow: inset 0 0 135px rgba( 12, 72, 98, 0.34 );
+	}
+
+	.visor-scanlines {
+		position: absolute;
+		left: 0;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		background: repeating-linear-gradient( to bottom, rgba( 95, 208, 232, 0.035 ) 0px, rgba( 95, 208, 232, 0.035 ) 1px, transparent 1px, transparent 4px );
 	}
 
 	.corner {
 		position: absolute;
-		width: 28px;
-		height: 28px;
-		border-color: rgba(95, 208, 232, 0.55);
+		width: 34px;
+		height: 34px;
+		border-color: rgba( 95, 208, 232, 0.62 );
 
-		&.tl { top: 10px; left: 10px; border-top: 2px solid; border-left: 2px solid; }
-		&.tr { top: 10px; right: 10px; border-top: 2px solid; border-right: 2px solid; }
-		&.bl { bottom: 10px; left: 10px; border-bottom: 2px solid; border-left: 2px solid; }
-		&.br { bottom: 10px; right: 10px; border-bottom: 2px solid; border-right: 2px solid; }
+		&.tl { top: 12px; left: 12px; border-top: 2px solid; border-left: 2px solid; }
+		&.tr { top: 12px; right: 12px; border-top: 2px solid; border-right: 2px solid; }
+		&.bl { bottom: 12px; left: 12px; border-bottom: 2px solid; border-left: 2px solid; }
+		&.br { bottom: 12px; right: 12px; border-bottom: 2px solid; border-right: 2px solid; }
+	}
+
+	// Boot sequence overlay
+	.boot-overlay {
+		position: absolute;
+		left: 0;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		justify-content: center;
+		align-items: center;
+	}
+
+	.boot-box {
+		width: 440px;
+		padding: 16px 20px;
+		background-color: rgba( 4, 12, 19, 0.86 );
+		backdrop-filter: blur( 8px );
+		border: 1px solid rgba( 95, 208, 232, 0.55 );
+		border-left: 3px solid #5fd0e8;
+		box-shadow: 0 0 36px rgba( 35, 165, 205, 0.28 );
+		flex-direction: column;
+		gap: 5px;
+		transition: opacity 0.25s ease-out;
+
+		&:intro {
+			opacity: 0;
+			transform: scale( 0.96 );
+		}
+
+		.boot-header {
+			font-size: 11px;
+			font-weight: 700;
+			letter-spacing: 2px;
+			color: #5fd0e8;
+			margin-bottom: 4px;
+		}
+
+		.boot-line {
+			font-size: 12px;
+			color: #c8ecf7;
+
+			&.ok {
+				color: #6fe3a2;
+				font-weight: 700;
+			}
+		}
+	}
+
+	// Projected 3D tactical waypoints
+	.waypoint {
+		position: absolute;
+		transform: translate( -50%, -50% );
+		flex-direction: row;
+		align-items: center;
+		gap: 6px;
+
+		.wp-diamond {
+			width: 10px;
+			height: 10px;
+			transform: rotate( 45deg );
+			border: 2px solid #5fd0e8;
+			background-color: rgba( 6, 16, 24, 0.8 );
+		}
+
+		.wp-tag {
+			flex-direction: row;
+			gap: 5px;
+			padding: 2px 7px;
+			background-color: rgba( 6, 14, 21, 0.82 );
+			border: 1px solid rgba( 95, 208, 232, 0.5 );
+			font-size: 10px;
+			font-weight: 700;
+			color: #d6f4fc;
+		}
+
+		.wp-dist {
+			color: #5fd0e8;
+		}
+
+		&.kind-request {
+			.wp-diamond { border-color: #f0c66c; }
+			.wp-tag { border-color: rgba( 240, 198, 108, 0.65 ); }
+			.wp-dist { color: #f0c66c; }
+		}
+
+		&.kind-biosignal, &.kind-tamper {
+			.wp-diamond { border-color: #ff6961; background-color: rgba( 120, 18, 18, 0.65 ); }
+			.wp-tag { border-color: rgba( 255, 105, 97, 0.75 ); background-color: rgba( 34, 8, 10, 0.86 ); }
+			.wp-dist { color: #ff8e88; }
+		}
 	}
 
 	.hud-top-left {
 		position: absolute;
-		top: 20px;
-		left: 24px;
-		padding: 8px 14px;
-		background-color: rgba(6, 14, 21, 0.72);
+		top: 22px;
+		left: 26px;
+		padding: 10px 14px;
+		background-color: rgba( 6, 14, 21, 0.76 );
+		backdrop-filter: blur( 8px );
+		border: 1px solid rgba( 95, 208, 232, 0.22 );
 		border-left: 3px solid #5fd0e8;
 		flex-direction: column;
-		gap: 4px;
+		gap: 5px;
 	}
 
 	.visor-tag {
@@ -67,15 +169,15 @@ CombineVisorHud {
 		font-size: 11px;
 		font-weight: 700;
 		border: 1px solid #5fd0e8;
-		background-color: rgba(0, 0, 0, 0.35);
+		background-color: rgba( 0, 0, 0, 0.35 );
 	}
 
 	.meta-chip {
 		padding: 2px 7px;
 		font-size: 11px;
 		color: #9dd4e4;
-		background-color: rgba(12, 26, 36, 0.75);
-		border: 1px solid rgba(95, 208, 232, 0.25);
+		background-color: rgba( 12, 26, 36, 0.75 );
+		border: 1px solid rgba( 95, 208, 232, 0.25 );
 
 		&.bol {
 			border-color: #e8a842;
@@ -83,22 +185,64 @@ CombineVisorHud {
 		}
 	}
 
+	.bio-strip {
+		flex-direction: row;
+		align-items: center;
+		gap: 8px;
+		margin-top: 2px;
+		font-size: 10px;
+
+		.bio-label {
+			color: #7ee8aa;
+			font-weight: 700;
+			letter-spacing: 1px;
+		}
+
+		.bio-track {
+			width: 96px;
+			height: 4px;
+			background-color: rgba( 95, 208, 232, 0.16 );
+			overflow: hidden;
+
+			.bio-fill {
+				height: 100%;
+				background-color: #5cd48e;
+			}
+		}
+
+		.bio-pct {
+			color: #9dd4e4;
+		}
+
+		&.bio-warn {
+			.bio-label { color: #f4c16a; }
+			.bio-fill { background-color: #e8a842; }
+		}
+
+		&.bio-critical {
+			.bio-label { color: #ff7e76; }
+			.bio-fill { background-color: #e05248; }
+		}
+	}
+
 	.hud-top-right {
 		position: absolute;
-		top: 20px;
-		right: 24px;
-		width: 260px;
-		padding: 8px 12px;
-		background-color: rgba(6, 14, 21, 0.72);
+		top: 22px;
+		right: 26px;
+		width: 264px;
+		padding: 9px 13px;
+		background-color: rgba( 6, 14, 21, 0.76 );
+		backdrop-filter: blur( 8px );
+		border: 1px solid rgba( 95, 208, 232, 0.22 );
 		border-right: 3px solid #5fd0e8;
 		flex-direction: column;
 		gap: 5px;
 	}
 
 	.panel-heading {
-		font-size: 11px;
+		font-size: 10px;
 		font-weight: 700;
-		letter-spacing: 1px;
+		letter-spacing: 1.5px;
 		color: #5fd0e8;
 	}
 
@@ -137,16 +281,18 @@ CombineVisorHud {
 
 	.hud-feed {
 		position: absolute;
-		right: 24px;
-		bottom: 84px;
-		width: 340px;
+		right: 26px;
+		bottom: 110px;
+		width: 346px;
 		flex-direction: column;
 		gap: 5px;
 	}
 
 	.feed-card {
 		padding: 7px 10px;
-		background-color: rgba(6, 14, 21, 0.8);
+		background-color: rgba( 6, 14, 21, 0.82 );
+		backdrop-filter: blur( 8px );
+		border: 1px solid rgba( 95, 208, 232, 0.18 );
 		border-left: 3px solid #5fd0e8;
 		flex-direction: column;
 		gap: 2px;
@@ -157,7 +303,7 @@ CombineVisorHud {
 
 		&.kind-biosignal, &.kind-tamper {
 			border-left-color: #e05248;
-			background-color: rgba(34, 10, 12, 0.85);
+			background-color: rgba( 34, 10, 12, 0.86 );
 		}
 
 		&.kind-alert {

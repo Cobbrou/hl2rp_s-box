@@ -1,0 +1,30 @@
+@using System
+@using Sandbox.UI
+@using Nexus.HL2.Combine
+@namespace Nexus.HL2.UI
+@inherits PanelComponent
+
+<root class="@(Visible ? "visible" : "hidden")">
+	@if ( Visible )
+	{
+		@if ( ShowBroadcastBanner )
+		{
+			<div class="alert-banner" style="border-color: @AlertColor;">
+				<div class="banner-bar" style="background-color: @AlertColor;"></div>
+				<div class="banner-body">
+					<label class="banner-eyebrow">#hl2.alert.banner_eyebrow</label>
+					<label class="banner-title" style="color: @AlertColor;">@AlertLabel</label>
+					<label class="banner-desc">@AlertDesc</label>
+				</div>
+			</div>
+		}
+		else if ( ShowPersistentStrip )
+		{
+			<div class="alert-strip" style="border-color: @AlertColor;">
+				<div class="strip-dot" style="background-color: @AlertColor;"></div>
+				<label class="strip-prefix">#hl2.alert.strip_prefix</label>
+				<label class="strip-level" style="color: @AlertColor;">@AlertLabel</label>
+			</div>
+		}
+	}
+</root>

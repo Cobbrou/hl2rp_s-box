@@ -1,4 +1,5 @@
 @using System
+@using System.Globalization
 @using Sandbox.UI
 @using Nexus.HL2.Combine
 @namespace Nexus.HL2.UI
@@ -8,14 +9,52 @@
 	@if ( Visible && Snapshot != null )
 	{
 		<div class="visor-frame">
+			<div class="visor-scanlines"></div>
 			<div class="corner tl"></div>
 			<div class="corner tr"></div>
 			<div class="corner bl"></div>
 			<div class="corner br"></div>
 		</div>
 
+		@foreach ( var wp in Waypoints )
+		{
+			<div class="waypoint kind-@wp.Kind"
+				 style="left: @($"{wp.ScreenX * 100f:0.0}".Replace( ',', '.' ))%; top: @($"{wp.ScreenY * 100f:0.0}".Replace( ',', '.' ))%;">
+				<div class="wp-diamond"></div>
+				<div class="wp-tag">
+					<span class="wp-title">@wp.Tag</span>
+					<span class="wp-dist">@wp.DistanceLabel</span>
+				</div>
+			</div>
+		}
+
+		@if ( BootLinesVisible > 0 )
+		{
+			<div class="boot-overlay">
+				<div class="boot-box">
+					<div class="boot-header">:: OVERWATCH VISOR OS // v4.2 ::</div>
+					@if ( BootLinesVisible >= 1 )
+					{
+						<div class="boot-line">&gt; #hl2.visor.boot.link ... OK</div>
+					}
+					@if ( BootLinesVisible >= 2 )
+					{
+						<div class="boot-line">&gt; #hl2.visor.boot.biosignal [@Snapshot.UnitName] ... OK</div>
+					}
+					@if ( BootLinesVisible >= 3 )
+					{
+						<div class="boot-line">&gt; #hl2.visor.boot.alert [@AlertLabel]</div>
+					}
+					@if ( BootLinesVisible >= 4 )
+					{
+						<div class="boot-line ok">&gt; #hl2.visor.boot.ready</div>
+					}
+				</div>
+			</div>
+		}
+
 		<div class="hud-top-left">
-			<div class="visor-tag">OVERWATCH // VISOR LINK</div>
+			<div class="visor-tag">OVERWATCH // VISOR LINK · @ClockUtc UTC</div>
 			<div class="unit-title">@Snapshot.UnitName</div>
 			<div class="status-row">
 				<span class="alert-badge" style="border-color: @AlertColor; color: @AlertColor;">@AlertLabel</span>
@@ -24,6 +63,13 @@
 				{
 					<span class="meta-chip bol">BOL: @Snapshot.ActiveBolCount</span>
 				}
+			</div>
+			<div class="bio-strip bio-@LocalBioClass">
+				<span class="bio-label">@LocalBioLabel</span>
+				<div class="bio-track">
+					<div class="bio-fill" style="width: @(LocalHealthPct)%;"></div>
+				</div>
+				<span class="bio-pct">@(LocalHealthPct)%</span>
 			</div>
 		</div>
 

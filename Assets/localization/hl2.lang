@@ -143,5 +143,14 @@
   "forcefield.reconfiguring": { "fr": "Reconfiguration du champ de force…", "en": "Reconfiguring forcefield…" },
   "forcefield.updated": { "fr": "Champ de force reconfiguré.", "en": "Forcefield reconfigured." },
   "forcefield.check_pass": { "fr": "Vérifier l'autorisation de passage", "en": "Check passage clearance" },
-  "forcefield.pass_granted": { "fr": "Passage autorisé par le champ de force.", "en": "Passage authorized through forcefield." }
+  "forcefield.pass_granted": { "fr": "Passage autorisé par le champ de force.", "en": "Passage authorized through forcefield." },
+  "visor.boot.link": { "fr": "LIAISON OVERWATCH", "en": "OVERWATCH LINK" },
+  "visor.boot.biosignal": { "fr": "CALIBRATION BIOSIGNAL", "en": "BIOSIGNAL CALIBRATION" },
+  "visor.boot.alert": { "fr": "STATUT SOCIO-STABLE", "en": "SOCIO-STABILITY" },
+  "visor.boot.ready": { "fr": "VISIÈRE OPÉRATIONNELLE — SERVEZ L'UNION", "en": "VISOR OPERATIONAL — SERVE THE UNION" },
+  "visor.bio_optimal": { "fr": "BIOSIGNAL OPTIMAL", "en": "BIOSIGNAL OPTIMAL" },
+  "visor.bio_trauma": { "fr": "TRAUMA DÉTECTÉ", "en": "TRAUMA DETECTED" },
+  "visor.bio_critical": { "fr": "BIOSIGNAL CRITIQUE", "en": "BIOSIGNAL CRITICAL" },
+  "alert.banner_eyebrow": { "fr": "DIFFUSION OVERWATCH // STATUT SOCIO-STABLE", "en": "OVERWATCH BROADCAST // SOCIO-STABILITY STATUS" },
+  "alert.strip_prefix": { "fr": "ALERTE URBAINE :", "en": "URBAN ALERT:" }
 }
