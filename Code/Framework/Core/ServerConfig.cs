@@ -52,4 +52,9 @@ public sealed class ServerConfig
 	/// Respawn delays and items lost on death.
 	/// </summary>
 	public DeathSettings Death { get; set; } = new();
+
+	/// <summary>
+	/// Host-side movement consistency checks (speed, teleport), logged and never blocking.
+	/// </summary>
+	public MovementSettings Movement { get; set; } = new();
 }

@@ -20,7 +20,7 @@ Un serveur RP manipule pourtant des données qui ont de la valeur pour les joueu
    2. valident (personnage chargé, permissions, état, distance, rate limit) ;
    3. délèguent à un service de domaine en C# pur ;
    4. ne font **rien** si la validation échoue (notification d'erreur à l'appelant uniquement).
-4. Le mouvement du pawn reste possédé par le client (comportement par défaut de S&Box, pour la réactivité), avec des contrôles de cohérence côté hôte.
+4. Le mouvement du pawn reste possédé par le client (comportement par défaut de S&Box, pour la réactivité), avec des contrôles de cohérence côté hôte. *(Mis en œuvre en M5.5 : `MovementMonitor`, journalisation `anticheat.movement` et alerte staff, sans blocage ; voir `05-architecture.md` §10.)*
 
 ## Conséquences
 

@@ -144,7 +144,8 @@ public sealed class CombineSecuritySystem : GameObjectSystem<CombineSecuritySyst
 					var safePos = lastSafePawnPos.TryGetValue( session.Connection.Id, out var prev )
 						? prev
 						: ff.WorldPosition + ff.WorldRotation.Forward * (half.x + 36f);
-					pawn.TeleportTo( safePos, new Angles( 0f, pawn.FacingYaw, 0f ) );
+					// Through PawnService, so the movement checks know the host moved the pawn.
+					server.Pawns?.Teleport( pawn, safePos, new Angles( 0f, pawn.FacingYaw, 0f ) );
 					break;
 				}
 			}

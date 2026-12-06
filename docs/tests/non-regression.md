@@ -14,6 +14,7 @@ Reporter le résultat (date, version, ✅ / ❌ + remarque) dans le tableau en b
 - [ ] A et B rejoignent et se voient bouger ; caméra 1ʳᵉ / 3ᵉ personne avec `C`
 - [ ] A fait `/goto B` puis `/bring B` ; B ne peut pas utiliser ces commandes (`err.` affiché)
 - [ ] Arrêt propre puis relance : le compte de B est retrouvé (`account.login`, pas `account.created`)
+- [ ] Aucun `anticheat.movement` pendant 10 min de jeu normal (course, sauts, échelles, chute, `/goto`, réapparition, escorte) ; un `/observer` vole sans alerte
 
 ## M1 — Personnages
 - [ ] B crée deux personnages, joue l'un, se déconnecte, revient : position retrouvée

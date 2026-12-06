@@ -221,6 +221,10 @@
     "en": "Your character {Name} was permanently killed (PK) by staff. Reason: {Reason}"
   },
   "admin.kicked": { "fr": "[Staff] {Staff} a expulsé {Name}. Motif : {Reason}", "en": "[Staff] {Staff} kicked {Name}. Reason: {Reason}" },
+  "admin.movement_alert": { "fr": "[Anti-triche] Mouvement suspect de {Name} : {Kind} ({Speed} u/s). Voir les logs anticheat.movement.", "en": "[Anti-cheat] Suspicious movement by {Name}: {Kind} ({Speed} u/s). See anticheat.movement logs." },
+  "admin.movement_kind.speed": { "fr": "vitesse excessive", "en": "excessive speed" },
+  "admin.movement_kind.rise": { "fr": "montée anormale", "en": "abnormal rise" },
+  "admin.movement_kind.teleport": { "fr": "téléportation", "en": "teleport" },
   "admin.banned": { "fr": "[Staff] {Staff} a banni {Name} ({Duration}). Motif : {Reason}", "en": "[Staff] {Staff} banned {Name} ({Duration}). Reason: {Reason}" },
   "character.renamed": { "fr": "Le staff a corrigé le nom de votre personnage : {Name}.", "en": "Staff corrected your character's name: {Name}." },
   "character.description_changed": { "fr": "Le staff a modifié la description de votre personnage.", "en": "Staff changed your character's description." },

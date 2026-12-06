@@ -93,12 +93,14 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public DoorService? Doors { get; private set; }
 	public DeathService? Deaths { get; private set; }
 	public StartingKitService? StartingKits { get; private set; }
+	public MovementMonitor? Movement { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
 	TimeSince sinceWorldCleanup;
 	TimeSince sinceSalaryTick;
 	TimeSince sinceDeathTick;
+	TimeSince sinceMovementSample;
 
 	protected override void OnAwake()
 	{
@@ -210,6 +212,12 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		{
 			sinceDeathTick = 0;
 			Deaths?.Tick( ResolveById );
+		}
+
+		if ( Movement is not null && Config is not null && sinceMovementSample > Math.Max( 0.1f, Config.Movement.SampleSeconds ) )
+		{
+			sinceMovementSample = 0;
+			SampleMovement();
 		}
 
 		Inventory?.ValidateOpenContainers( Resolve );
@@ -370,6 +378,8 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		PermissionService = new PermissionService( Config, Factions, localHostIsOwner: Mode != ServerMode.Dedicated );
 		Accounts = new AccountService( Persistence, Logger );
 		Pawns = new PawnService( Scene, Logger );
+		Movement = new MovementMonitor( () => Config?.Movement ?? new MovementSettings(), () => RealTime.Now );
+		Pawns.HostMoved += Movement.Exempt;
 		Characters = new CharacterService( Persistence, Logger, Factions, Config.Characters, Pawns,
 			CharacterHooks, () => Scene.Source?.ResourcePath ?? Scene.Name );
 
@@ -618,6 +628,51 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	}
 
 	/// <summary>
+	/// Feed every pawn's replicated position to <see cref="Movement"/> and report what looks like a speed or
+	/// teleport cheat: log <c>anticheat.movement</c> and alert staff. Never corrects the movement (ADR 0001 §4).
+	/// </summary>
+	void SampleMovement()
+	{
+		if ( Movement is null || Pawns is null )
+			return;
+
+		foreach ( var pawn in Pawns.All )
+		{
+			var owner = pawn.Network.Owner;
+			if ( owner is null )
+				continue;
+
+			// Observers fly, escorted prisoners are dragged and the dead are respawned by the host.
+			var exempt = pawn.IsObserver || pawn.IsDead || pawn.EscortedBy != Guid.Empty;
+			var violation = Movement.Sample( owner.Id, pawn.WorldPosition, exempt );
+			if ( violation is null )
+				continue;
+
+			var distance = Vector3.DistanceBetween( violation.From, violation.To );
+			Logger?.Write( "anticheat.movement",
+				$"{owner.DisplayName}: suspicious {violation.Kind} ({violation.Speed:0} u/s, {distance:0} u in {violation.Seconds:0.00}s)",
+				LogActor.FromConnection( owner ),
+				payload: new Dictionary<string, object?>
+				{
+					["kind"] = violation.Kind,
+					["speed"] = MathF.Round( violation.Speed ),
+					["distance"] = MathF.Round( distance ),
+					["seconds"] = MathF.Round( violation.Seconds, 2 ),
+					["from"] = $"{violation.From.x:0} {violation.From.y:0} {violation.From.z:0}",
+					["to"] = $"{violation.To.x:0} {violation.To.y:0} {violation.To.z:0}",
+					["suppressed"] = violation.Suppressed
+				} );
+
+			NotifyStaff( AdminNet.LogsNode, "ui.admin.movement_alert", new Dictionary<string, string>
+			{
+				["Name"] = owner.DisplayName,
+				["Kind"] = $"#ui.admin.movement_kind.{violation.Kind}",
+				["Speed"] = MathF.Round( violation.Speed ).ToString( System.Globalization.CultureInfo.InvariantCulture )
+			} );
+		}
+	}
+
+	/// <summary>
 	/// Send a localized message to every online player holding <paramref name="node"/> (staff alerts), except <paramref name="except"/>.
 	/// </summary>
 	public void NotifyStaff( string node, string key, Dictionary<string, string>? args = null, Connection? except = null )
@@ -690,6 +745,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		Logger?.Write( "connection.disconnected", $"{channel.Name} ({channel.SteamId}) disconnected", LogActor.FromConnection( channel ) );
 		RateLimiter?.Forget( channel.Id );
+		Movement?.Forget( channel.Id );
 		Chat?.Forget( channel.Id );
 		Interaction?.Forget( channel );
 		VendorService?.Forget( channel );

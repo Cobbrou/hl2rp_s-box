@@ -19,6 +19,12 @@ public sealed class PawnService
 		this.logger = logger;
 	}
 
+	/// <summary>
+	/// Raised with the connection ID whenever the host places a pawn itself (spawn or teleport), so movement
+	/// checks don't mistake it for a cheat.
+	/// </summary>
+	public event Action<Guid>? HostMoved;
+
 	public NexusPawn? Get( Connection connection ) => Get( connection.Id );
 
 	/// <summary>
@@ -52,6 +58,7 @@ public sealed class PawnService
 		configure?.Invoke( pawn );
 		go.NetworkSpawn( true, owner );
 		pawns[owner.Id] = pawn;
+		HostMoved?.Invoke( owner.Id );
 		return pawn;
 	}
 
@@ -83,7 +90,13 @@ public sealed class PawnService
 		return points[Random.Shared.Next( points.Count )].WorldTransform;
 	}
 
-	public void Teleport( NexusPawn pawn, Vector3 position, Angles facing ) => pawn.TeleportTo( position, facing );
+	public void Teleport( NexusPawn pawn, Vector3 position, Angles facing )
+	{
+		if ( pawn.Network.OwnerId != Guid.Empty )
+			HostMoved?.Invoke( pawn.Network.OwnerId );
+
+		pawn.TeleportTo( position, facing );
+	}
 
 	public void SetObserver( NexusPawn pawn, bool observer ) => pawn.IsObserver = observer;
 }

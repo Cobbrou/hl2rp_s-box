@@ -82,6 +82,7 @@
   - Valeurs : nombres positifs (culture invariante), `true`/`false` (`on`/`off`, `oui`/`non`), texte, énumérations. Entrée de dictionnaire numérique : `chat.cooldowns.ooc 5` (`-` la retire). Liste de textes : `chat.disabled looc,ooc` (`-` la vide).
   - **Protégés** : `owners`, `roles` et `schemaVersion` ne se modifient que dans le fichier (ils décident de qui est staff).
   - Les services gardent une référence vers leur section : le changement s'applique immédiatement. Les rares valeurs recopiées au démarrage sont recalculées (`death.respawnHealth`). Les rôles et permissions restent chargés au démarrage.
+- **Implémenté en M5.5** (anti-triche mouvement, `MovementMonitor`) : log `anticheat.movement` (vitesse excessive, montée anormale, téléportation) et toast `[Anti-triche]` aux porteurs de `nexus.admin.logs`, au plus un par joueur toutes les 30 s. **Jamais bloquant** : c'est un signal pour le staff (à recouper avant toute sanction, un lag réseau peut produire un faux positif isolé). Réglages dans la section `movement` (`/config set movement.maxHorizontalSpeed 700`, `movement.enabled false`…).
   - Journalisé en `admin.config` (clé, avant → après) ; `config.save_failed` si l'écriture échoue (le changement reste actif jusqu'au redémarrage).
 - **Implémenté en M5.5** (logs et panneau admin, `Code/Framework/Admin/`) :
   - `/logs [filtre]` (`nexus.admin.logs`) ouvre le panneau `F4` sur l'onglet Logs avec ce filtre.
