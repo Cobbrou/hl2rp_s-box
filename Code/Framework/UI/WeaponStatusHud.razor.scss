@@ -1,7 +1,7 @@
 WeaponStatusHud {
 	position: absolute;
 	right: 28px;
-	bottom: 28px;
+	bottom: 24px;
 	pointer-events: none;
 	font-family: Poppins;
 	z-index: 40;
@@ -13,22 +13,25 @@ WeaponStatusHud {
 	.card {
 		flex-direction: column;
 		gap: 4px;
-		min-width: 210px;
+		min-width: 220px;
 		padding: 10px 14px;
-		background-color: rgba( 16, 18, 20, 0.85 );
-		border-left: 4px solid #9e9985;
+		background-color: rgba( 11, 13, 16, 0.8 );
+		backdrop-filter: blur( 10px );
+		border: 1px solid rgba( 255, 255, 255, 0.08 );
+		border-right: 3px solid #9b9685;
+		box-shadow: 0 10px 26px rgba( 0, 0, 0, 0.45 );
 
 		&.raised {
-			border-left-color: #d46a4c;
+			border-right-color: #d46a4c;
 
 			.state {
-				color: #e6866a;
+				color: #eb8c70;
 			}
 		}
 
 		&.lowered {
 			.state {
-				color: #9e9985;
+				color: #9b9685;
 			}
 		}
 	}
@@ -41,27 +44,31 @@ WeaponStatusHud {
 	}
 
 	.name {
-		font-size: 14px;
+		font-size: 13px;
 		font-weight: 700;
-		color: #e8e4d8;
+		color: #eae6da;
 	}
 
 	.ammo {
+		font-family: Consolas, monospace;
 		font-size: 14px;
 		font-weight: 700;
 		color: #c8b98a;
 	}
 
 	.meta {
+		font-family: Consolas, monospace;
+
 		.state {
-			font-size: 11px;
+			font-size: 10px;
 			font-weight: 700;
+			letter-spacing: 0.8px;
 			text-transform: uppercase;
 		}
 
 		.hint {
-			font-size: 11px;
-			color: #7c7868;
+			font-size: 10px;
+			color: #7e7a6b;
 		}
 	}
 }

@@ -1,8 +1,8 @@
-$bg: rgba( 14, 15, 16, 0.94 );
-$panel: rgba( 34, 36, 38, 0.96 );
-$border: rgba( 158, 153, 133, 0.3 );
-$text: #e8e4d8;
-$muted: #9e9985;
+$bg: rgba( 11, 13, 16, 0.88 );
+$panel: rgba( 26, 29, 34, 0.82 );
+$border: rgba( 200, 185, 138, 0.28 );
+$text: #eae6da;
+$muted: #9b9685;
 $accent: #c8b98a;
 
 InteractionMenu {
@@ -27,25 +27,33 @@ InteractionMenu {
 
 	&.open {
 		pointer-events: all;
-		background-color: rgba( 0, 0, 0, 0.25 );
+		background-color: rgba( 4, 6, 8, 0.28 );
 	}
 
 	.menu-card {
-		min-width: 260px;
-		max-width: 380px;
+		min-width: 280px;
+		max-width: 390px;
 		flex-direction: column;
 		gap: 8px;
 		padding: 14px 16px;
 		background-color: $bg;
+		backdrop-filter: blur( 14px );
 		border: 1px solid $border;
-		border-left: 4px solid $accent;
+		border-left: 3px solid $accent;
+		box-shadow: 0 20px 50px rgba( 0, 0, 0, 0.6 );
+		transition: opacity 0.12s ease-out, transform 0.12s ease-out;
+
+		&:intro {
+			opacity: 0;
+			transform: scale( 0.97 );
+		}
 
 		.header {
 			border-bottom: 1px solid rgba( 255, 255, 255, 0.08 );
 			padding-bottom: 6px;
 
 			.title {
-				font-size: 16px;
+				font-size: 15px;
 				font-weight: 700;
 				color: $accent;
 			}
@@ -62,44 +70,50 @@ InteractionMenu {
 			gap: 10px;
 			padding: 8px 10px;
 			background-color: $panel;
+			border: 1px solid rgba( 255, 255, 255, 0.05 );
 			cursor: pointer;
 
 			&:hover {
-				background-color: rgba( 200, 185, 138, 0.24 );
+				background-color: rgba( 200, 185, 138, 0.2 );
+				border-color: rgba( 200, 185, 138, 0.45 );
 			}
 
 			.key {
 				width: 20px;
 				height: 20px;
 				text-align: center;
-				font-size: 12px;
+				font-family: Consolas, monospace;
+				font-size: 11px;
 				font-weight: 700;
-				color: #141516;
+				color: #141517;
 				background-color: $accent;
 			}
 
 			.label {
-				font-size: 14px;
+				font-size: 13px;
 				color: $text;
 			}
 		}
 
 		.hint {
-			font-size: 11px;
+			font-family: Consolas, monospace;
+			font-size: 10px;
 			color: $muted;
 			padding-top: 2px;
 		}
 	}
 
 	.inspect-card {
-		width: 460px;
+		width: 480px;
 		max-width: 90%;
 		flex-direction: column;
 		gap: 10px;
 		padding: 18px 20px;
 		background-color: $bg;
+		backdrop-filter: blur( 14px );
 		border: 1px solid $border;
-		border-left: 4px solid $accent;
+		border-left: 3px solid $accent;
+		box-shadow: 0 20px 54px rgba( 0, 0, 0, 0.65 );
 
 		.header {
 			flex-direction: row;
@@ -109,7 +123,7 @@ InteractionMenu {
 			padding-bottom: 8px;
 
 			.title {
-				font-size: 18px;
+				font-size: 17px;
 				font-weight: 700;
 				color: $accent;
 			}
@@ -120,10 +134,11 @@ InteractionMenu {
 				justify-content: center;
 				align-items: center;
 				background-color: $panel;
+				border: 1px solid rgba( 255, 255, 255, 0.1 );
 				cursor: pointer;
 
 				&:hover {
-					background-color: #c0503a;
+					background-color: #c85240;
 				}
 			}
 		}

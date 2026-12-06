@@ -2,28 +2,34 @@ LookAtLabel {
 	position: absolute;
 	left: 0;
 	right: 0;
-	top: 54%;
+	top: 53.5%;
 	justify-content: center;
 	pointer-events: none;
 	z-index: 50;
 
 	.label {
 		max-width: 520px;
-		padding: 4px 10px;
+		padding: 5px 13px;
 		flex-direction: column;
 		align-items: center;
 		gap: 2px;
-		background-color: rgba( 20, 22, 24, 0.6 );
-		color: #e8e4d8;
+		background-color: rgba( 11, 13, 16, 0.7 );
+		backdrop-filter: blur( 8px );
+		border: 1px solid rgba( 255, 255, 255, 0.08 );
+		color: #eae6da;
 		font-family: Poppins;
-		font-size: 16px;
+		font-size: 15px;
 		text-align: center;
-		transition: opacity 0.15s ease-out;
+		text-shadow: 0 1px 2px rgba( 0, 0, 0, 0.9 );
+		transition: opacity 0.14s ease-out;
 
 		.interact-hint {
-			font-size: 11px;
+			font-family: Consolas, monospace;
+			font-size: 10px;
 			font-style: normal;
-			font-weight: 600;
+			font-weight: 700;
+			letter-spacing: 1px;
+			text-transform: uppercase;
 			color: #c8b98a;
 		}
 
@@ -33,7 +39,7 @@ LookAtLabel {
 
 		&.stranger {
 			font-style: italic;
-			color: #c9c4b4;
+			color: #cfcab8;
 		}
 
 		&:intro {

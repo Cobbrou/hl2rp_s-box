@@ -55,6 +55,8 @@ public sealed partial class Chatbox
 	/// Hidden in the character menu, which takes the whole screen.
 	/// </summary>
 	bool Visible => CharacterClient.Current is { InMenu: false };
+	int FontSize => UiPreferences.Current?.ChatFontSize ?? 15;
+	bool HighContrast => UiPreferences.Current?.HighContrast ?? false;
 
 	IEnumerable<string> Tabs
 	{
@@ -214,6 +216,6 @@ public sealed partial class Chatbox
 	{
 		var client = Client;
 		var fresh = client?.Lines.Count( l => l.Age < FadeSeconds ) ?? 0;
-		return HashCode.Combine( Visible, IsOpen, Tab, client?.Version ?? -1, client?.CommandsVersion ?? -1, fresh );
+		return HashCode.Combine( Visible, IsOpen, Tab, client?.Version ?? -1, client?.CommandsVersion ?? -1, fresh, UiPreferences.Current?.Version ?? 0 );
 	}
 }

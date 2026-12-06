@@ -12,24 +12,29 @@ NotificationToasts {
 	.toast {
 		padding: 10px 14px;
 		max-width: 420px;
-		background-color: rgba( 20, 22, 24, 0.92 );
-		border-left: 4px solid #9e9985;
-		color: #e8e4d8;
-		font-size: 15px;
+		background-color: rgba( 11, 13, 16, 0.86 );
+		backdrop-filter: blur( 12px );
+		border: 1px solid rgba( 255, 255, 255, 0.08 );
+		border-left: 3px solid #c8b98a;
+		box-shadow: 0 10px 28px rgba( 0, 0, 0, 0.5 );
+		color: #eae6da;
+		font-size: 14px;
 		font-family: Poppins;
-		transition: all 0.25s ease-out;
+		transition: all 0.22s ease-out;
 
 		&.error {
-			border-left: 4px solid #c0503a;
+			border-left: 3px solid #d45546;
+			background-color: rgba( 30, 12, 12, 0.9 );
 		}
 
 		&:intro {
 			opacity: 0;
-			transform: translateX( 30px );
+			transform: translateX( 24px );
 		}
 
 		&:outro {
 			opacity: 0;
+			transform: translateX( 12px );
 		}
 
 		label {

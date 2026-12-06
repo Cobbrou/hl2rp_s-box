@@ -4,7 +4,7 @@
 @namespace Nexus.UI
 @inherits PanelComponent
 
-<root class="@(IsOpen ? "open" : "closed") @(Visible ? "" : "hidden")">
+<root class="@(IsOpen ? "open" : "closed") @(Visible ? "" : "hidden") @(HighContrast ? "high-contrast" : "")" style="font-size: @(FontSize)px;">
 	@if ( IsOpen )
 	{
 		<div class="tabs">

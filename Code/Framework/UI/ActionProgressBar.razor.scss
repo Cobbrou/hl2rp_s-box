@@ -13,12 +13,15 @@ ActionProgressBar {
 	}
 
 	.bar-frame {
-		width: 340px;
+		width: 360px;
 		flex-direction: column;
-		gap: 6px;
-		padding: 10px 14px;
-		background-color: rgba( 14, 15, 16, 0.9 );
-		border: 1px solid rgba( 158, 153, 133, 0.3 );
+		gap: 7px;
+		padding: 11px 15px;
+		background-color: rgba( 11, 13, 16, 0.86 );
+		backdrop-filter: blur( 12px );
+		border: 1px solid rgba( 200, 185, 138, 0.3 );
+		border-left: 3px solid #c8b98a;
+		box-shadow: 0 12px 32px rgba( 0, 0, 0, 0.55 );
 
 		.top {
 			flex-direction: row;
@@ -28,23 +31,26 @@ ActionProgressBar {
 			.label {
 				font-size: 13px;
 				font-weight: 600;
-				color: #e8e4d8;
+				color: #eae6da;
 			}
 
 			.cancel {
-				font-size: 11px;
-				color: #9e9985;
+				font-family: Consolas, monospace;
+				font-size: 10px;
+				letter-spacing: 0.6px;
+				color: #9b9685;
 			}
 		}
 
 		.track {
-			height: 8px;
-			background-color: rgba( 42, 44, 46, 0.95 );
+			height: 5px;
+			background-color: rgba( 255, 255, 255, 0.1 );
 			overflow: hidden;
 
 			.fill {
 				height: 100%;
 				background-color: #c8b98a;
+				box-shadow: 0 0 10px rgba( 200, 185, 138, 0.55 );
 			}
 		}
 	}
