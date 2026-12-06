@@ -43,6 +43,7 @@ Reporter le résultat (date, version, ✅ / ❌ + remarque) dans le tableau en b
 - [ ] B achète de l'eau chez le vendeur ; solde et stock mis à jour ; logs `money.*`
 - [ ] Salaire de faction versé à l'intervalle configuré
 - [ ] Appartement attribué (`/doorassign`) : s'ouvre pour l'occupant et la PC, pas pour un autre citoyen
+- [ ] L'appartement attribué apparaît dans l'en-tête du dossier au terminal Combine, avec une entrée « Logement attribué » ; `/doorunassign` l'efface (entrée « Logement retiré »)
 
 ## M5 — Combine
 - [ ] C (PC) reçoit un nom d'unité, voix filtrée et HUD visière avec séquence de boot

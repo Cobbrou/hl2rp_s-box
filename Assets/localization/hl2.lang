@@ -81,6 +81,8 @@
   "datafile.flag_updated": { "fr": "Statut BOL / Anticitoyen mis à jour.", "en": "BOL / Anticitizen status updated." },
   "datafile.entry_deleted": { "fr": "Entrée supprimée du dossier (action journalisée).", "en": "Datafile entry deleted (action logged)." },
   "datafile.summary_line": { "fr": "[DOSSIER #{Cid}] {Name} — Statut : {Status} | PL : {Lp} | Entrées : {Entries}", "en": "[DATAFILE #{Cid}] {Name} — Status: {Status} | LP: {Lp} | Entries: {Entries}" },
+  "datafile.housing_assigned": { "fr": "Logement attribué : {Housing}.", "en": "Housing assigned: {Housing}." },
+  "datafile.housing_removed": { "fr": "Logement retiré : {Housing}.", "en": "Housing removed: {Housing}." },
   "datafile.bol_none": { "fr": "Aucun avis de recherche (BOL) actif.", "en": "No active BOL notices." },
   "datafile.bol_list": { "fr": "Avis de recherche actifs ({Count}) : {List}", "en": "Active BOL notices ({Count}): {List}" },
   "terminal.combine": { "fr": "Terminal Combine", "en": "Combine Terminal" },

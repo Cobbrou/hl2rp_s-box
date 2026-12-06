@@ -285,6 +285,7 @@ public sealed class DoorService
 		if ( state is null )
 			return (false, "err.generic");
 
+		var previous = state.AssignedCharacterIds.Where( id => id != target.Id ).ToList();
 		state.AccessType = DoorAccessType.Assigned;
 		state.AssignedCharacterIds.Clear();
 		state.AssignedCharacterIds.Add( target.Id );
@@ -298,7 +299,27 @@ public sealed class DoorService
 			target: new LogActor { SteamId = target.OwnerSteamId, CharacterId = target.Id, Name = target.Name },
 			payload: new Dictionary<string, object?> { ["doorId"] = door.DoorId } );
 
+		foreach ( var hook in doorHooks() )
+		{
+			RunHook( () => hook.OnDoorAssigned( door, target, previous, actor ) );
+		}
+
 		return (true, null);
+	}
+
+	/// <summary>
+	/// A failing schema hook must not undo or block a door change that is already saved.
+	/// </summary>
+	void RunHook( Action action )
+	{
+		try
+		{
+			action();
+		}
+		catch ( Exception e )
+		{
+			logger.Write( "door.hook_error", $"Door hook failed: {e.Message}" );
+		}
 	}
 
 	/// <summary>
@@ -310,6 +331,7 @@ public sealed class DoorService
 		if ( state is null )
 			return false;
 
+		var previous = state.AssignedCharacterIds.ToList();
 		state.AssignedCharacterIds.Clear();
 		state.AccessType = DoorAccessType.Public;
 		state.Locked = false;
@@ -319,6 +341,15 @@ public sealed class DoorService
 		logger.Write( "door.unassign", $"Unassigned door '{door.DoorId}'",
 			actor,
 			payload: new Dictionary<string, object?> { ["doorId"] = door.DoorId } );
+
+		if ( previous.Count > 0 )
+		{
+			foreach ( var hook in doorHooks() )
+			{
+				RunHook( () => hook.OnDoorUnassigned( door, previous, actor ) );
+			}
+		}
+
 		return true;
 	}
 

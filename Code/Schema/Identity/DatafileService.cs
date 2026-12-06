@@ -385,6 +385,24 @@ public sealed class DatafileService
 		await Save( server, record );
 	}
 
+	/// <summary>
+	/// Set or clear (<paramref name="housing"/> null) the registered home of a dossier and record why, as a system entry.
+	/// Works for offline characters too: the dossier is found by CID or character ID, not by the played character.
+	/// </summary>
+	public async Task UpdateHousing( NexusServer server, DatafileRecord record, string? housing, string text )
+	{
+		record.Housing = housing;
+		record.Entries.Add( new DatafileEntry
+		{
+			At = DateTime.UtcNow,
+			Author = "SYSTEM",
+			Type = "housing",
+			Text = text
+		} );
+
+		await Save( server, record );
+	}
+
 	async Task SaveAndSyncActiveCharacter( NexusServer server, DatafileRecord record )
 	{
 		await Save( server, record );

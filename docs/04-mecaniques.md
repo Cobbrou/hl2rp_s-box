@@ -210,6 +210,7 @@ Objectif : l'économie doit rester **pauvre**. Un citoyen moyen ne doit jamais s
 
 - **Portes** : chaque porte de la map peut être *publique*, *de faction* (règles de verrou), *achetable / louable* ou *attribuée*.
 - **Logement attribué (HL2)** : l'Administration ou la PC attribue un appartement à un CID. Le citoyen reçoit une clé (item) ou un accès CID. La PC peut toujours entrer (perquisition).
+- **Lien Logement ↔ Datafile** *(M5.5)* : `/doorassign` inscrit la porte (`DoorId`) dans `DatafileRecord.Housing` du citoyen et ajoute une entrée système `housing` ; `/doorunassign` ou la réattribution à un autre personnage efface le logement de l'ancien occupant (même hors ligne : le dossier est retrouvé par l'ID du personnage) avec une entrée de retrait. Le Framework expose `IDoorHooks.OnDoorAssigned` / `OnDoorUnassigned` (appelés après sauvegarde, une erreur de hook n'annule rien, log `door.hook_error`) ; le Schema les implémente dans `HousingDatafileSystem` (log `hl2.datafile.housing`). Un personnage sans CID (PC) n'a pas de dossier : rien n'est inscrit. Le logement s'affiche dans l'en-tête du dossier au terminal Combine.
 - **Clés** : item `Tool` lié à un groupe de portes. Elles peuvent être copiées par un serrurier UTC.
 - **Stockage** : conteneurs placés dans le logement (casier, armoire) avec inventaire persistant.
 

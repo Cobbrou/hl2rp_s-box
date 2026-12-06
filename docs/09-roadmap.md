@@ -111,7 +111,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 - [ ] *(M3)* Items persistants au sol dans `WorldStateRecord` (rechargement au redémarrage + commande staff pour épingler/désépingler un item)
 - [ ] *(M3)* Soins applicables sur un autre joueur (interaction `E` / item médical) afin de rendre jouables `HELIX` et UTC Médical
 - [ ] *(M3)* Retour visuel et sonore des armes : rechargement rapide (touche `R`), effets/sons de tir et d'impact, attachement du worldmodel en main (en lien avec la piste Assets)
-- [ ] *(M4)* Lien automatique **Logement ↔ Datafile** (`/doorassign` / `/doorunassign` met à jour `DatafileRecord.Housing` et journalise l'entrée) + amendes PC (puits de jetons)
+- [ ] *(M4)* Lien automatique **Logement ↔ Datafile** (`/doorassign` / `/doorunassign` met à jour `DatafileRecord.Housing` et journalise l'entrée) + amendes PC (puits de jetons) — *en cours* : ✅ lien logement (`IDoorHooks.OnDoorAssigned/OnDoorUnassigned` + `HousingDatafileSystem`) ; reste les amendes
 - [ ] *(M5)* Suppression des chaînes FR codées en dur dans le Schema (`CombineHudSystem`, `DatafileService` → clés `.lang`)
 - [ ] *(M5)* Procédure RP de déclaration de perte / réémission de CID, bascule mode non létal / létal de la matraque électrique, ragdoll lors de l'inconscience, annonces ambiantes automatiques d'Overwatch
 
