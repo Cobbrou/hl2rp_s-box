@@ -122,7 +122,7 @@ public sealed class ProximityVoice : Voice
 			if ( connection == Connection.Local )
 				continue;
 
-			if ( speaker is null || speaker.IsObserver || speaker.IsUnconscious )
+			if ( speaker is null || speaker.IsObserver || speaker.IsUnconscious || speaker.IsDead )
 			{
 				yield return connection;
 				continue;
@@ -140,7 +140,7 @@ public sealed class ProximityVoice : Voice
 	protected override bool ShouldHearVoice( Connection connection )
 	{
 		var speaker = GetComponent<NexusPawn>();
-		if ( speaker is null || speaker.IsObserver || speaker.IsUnconscious )
+		if ( speaker is null || speaker.IsObserver || speaker.IsUnconscious || speaker.IsDead )
 			return false;
 
 		// Our own voice, for the loopback option.

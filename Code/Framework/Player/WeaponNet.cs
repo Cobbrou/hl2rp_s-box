@@ -92,7 +92,7 @@ public static class WeaponNet
 			return;
 
 		var victimPawn = trace.GameObject.GetComponentInParent<NexusPawn>();
-		if ( victimPawn is null || victimPawn == pawn || victimPawn.IsObserver )
+		if ( victimPawn is null || victimPawn == pawn || victimPawn.IsObserver || victimPawn.IsDead )
 			return;
 
 		var victimConn = victimPawn.GameObject.Network.Owner;
@@ -122,8 +122,10 @@ public static class WeaponNet
 		foreach ( var hook in ctx.Server.CombatHooks() )
 		{
 			hook.OnCharacterDamaged( ctx, victimCtx, damage, victimCtx.Character.Health );
-			if ( victimCtx.Character.Health <= 0f )
-				hook.OnCharacterDowned( ctx, victimCtx, "lethal" );
 		}
+
+		// Death raises OnCharacterDowned( "lethal" ) and OnCharacterDied for every hook.
+		if ( victimCtx.Character.Health <= 0f )
+			ctx.Server.Deaths?.Kill( victimCtx, ctx, $"weapon:{def.Id}" );
 	}
 }

@@ -57,6 +57,12 @@ public sealed class CharacterRecord
 	public DateTime? DeletedAt { get; set; }
 
 	/// <summary>
+	/// When staff permakilled it (<see cref="CharacterStatus.Archived"/>), and why.
+	/// </summary>
+	public DateTime? ArchivedAt { get; set; }
+	public string? ArchiveReason { get; set; }
+
+	/// <summary>
 	/// Last known position, saved when the player leaves or switches character. Null = faction spawn.
 	/// </summary>
 	public CharacterPosition? Position { get; set; }

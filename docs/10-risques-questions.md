@@ -37,7 +37,7 @@
 | Q2 | Changement de faction d'un personnage | Nouveau personnage / transfert | Nouveau personnage en v1, architecture prête pour le transfert |
 | Q3 | Faim et soif | Non / optionnel / activé | Optionnel, désactivé par défaut |
 | Q4 | Jetons : numériques, physiques ou les deux ? | | Les deux (porte-monnaie + item « liasse ») |
-| Q5 | Mort : perte d'items ? | Rien / armes / tout | Armes et contrebande seulement (configurable) |
+| Q5 | Mort : perte d'items ? | Rien / armes / tout | ✅ Tranché en M5.5 : armes et items `illegal` par défaut, configurable (`death.*`, drapeaux `keep_on_death` / `drop_on_death`) |
 | Q6 | Scoreboard : afficher les noms RP ? | | Non par défaut |
 | Q7 | Nom de la Cité et lore local | | Cité 45 (placeholder) |
 | Q8 | Taille cible du serveur | 32 / 64 / plus | 32 pour la bêta |

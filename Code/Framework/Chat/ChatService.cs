@@ -128,6 +128,10 @@ public sealed class ChatService
 		if ( chatClass.RequiresCharacter && character is null )
 			return CommandResult.Fail( "err.command.no_character" );
 
+		// The dead don't speak in character (OOC, LOOC, PM and staff stay open).
+		if ( chatClass.UsesRecognition && pawns.Get( speaker.Connection ) is { IsDead: true } )
+			return CommandResult.Fail( "err.death.no_speech" );
+
 		NexusPawn? origin = null;
 		if ( chatClass.Scope == ChatScope.Local )
 		{

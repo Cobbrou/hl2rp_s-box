@@ -36,6 +36,7 @@
   "interact.escort_start": { "fr": "Escorter", "en": "Escort" },
   "interact.escort_stop": { "fr": "Arrêter l'escorte", "en": "Stop escorting" },
   "interact.search": { "fr": "Fouiller", "en": "Search inventory" },
+  "interact.search_body": { "fr": "Fouiller le corps", "en": "Search the body" },
   "interact.searching": { "fr": "Fouille en cours…", "en": "Searching…" },
   "interact.wakeup": { "fr": "Réveiller", "en": "Wake up" },
   "interact.waking_up": { "fr": "Tentative de réveil…", "en": "Waking target…" },

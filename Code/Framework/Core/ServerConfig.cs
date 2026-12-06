@@ -4,6 +4,7 @@ using Nexus.Characters;
 using Nexus.Chat;
 using Nexus.Economy;
 using Nexus.Inventory;
+using Nexus.Player;
 
 namespace Nexus;
 
@@ -46,4 +47,9 @@ public sealed class ServerConfig
 	/// Starting tokens, gain alerts and currency item configuration.
 	/// </summary>
 	public EconomySettings Economy { get; set; } = new();
+
+	/// <summary>
+	/// Respawn delays and items lost on death.
+	/// </summary>
+	public DeathSettings Death { get; set; } = new();
 }

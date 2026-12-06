@@ -23,6 +23,13 @@ Chaque section précise si le système appartient au **Framework** (générique)
 ### 1.3 Mort et blessures (voir aussi §9)
 - La mort n'est **pas** un permakill par défaut. Le personnage réapparaît après un délai, perd éventuellement une partie de son inventaire (configurable) et oublie les circonstances de sa mort (règle RP affichée).
 - **PK (permakill)** : action staff uniquement. Le personnage est archivé (non jouable) et son historique conservé.
+- **Implémenté en M5.5** (`DeathService`, section `death` de `config.json`) :
+  - À `0 PV`, le personnage meurt : `NexusPawn.IsDead` (`[Sync( FromHost )]`, public : tout le monde voit le corps), arme rangée, menottes / inconscience / escorte levées, interactions et fenêtres fermées. Chaque machine affiche un **ragdoll local** du corps. Un mort est incapacité (`IsIncapacitated`) : il ne peut ni agir, ni parler en IC (OOC, LOOC, MP et staff restent ouverts), ni utiliser la voix de proximité.
+  - **Perte d'items (Q5)** : par défaut, les **armes** et les items marqués `illegal` tombent au sol autour du corps (`death.dropWeapons`, `death.dropFlags`, `death.dropAll`). Un item marqué `keep_on_death` ne tombe jamais, un item `drop_on_death` tombe toujours, et le schema peut trancher item par item (`ICombatHooks.ShouldDropOnDeath`). Un sac qui tombe garde son contenu. Chaque item tombé est journalisé (`item.death_drop`).
+  - **Écran de mort** (`DeathScreen`) : rappel de la règle **NLR**, compte à rebours (`death.respawnSeconds`, 30 s), puis « Appuyez sur [Saut] pour réapparaître » ; réapparition automatique après `death.autoRespawnSeconds` (180 s, 0 = jamais). Le délai est revérifié par l'hôte.
+  - **Réapparition** à un point de spawn avec `death.respawnHealth` PV (100). Pendant la mort, le retour au menu et le changement de personnage sont refusés (sinon on contournerait le délai). Une déconnexion pendant la mort fait revenir le personnage vivant, au spawn, à la connexion suivante.
+  - Corps fouillable sans consentement (« Fouiller le corps », schema) jusqu'à la réapparition. Logs `combat.death` (cause, tueur, position, nombre d'items tombés) et `combat.respawn`.
+  - Staff : `/slay`, `/revive` (sur place) et `/pk <joueur> <raison>` (`status: archived`, `archivedAt`, `archiveReason`, log `admin.character.pk`). Le nom d'un personnage archivé reste réservé.
 
 ### 1.4 Reconnaissance — P0
 - On ne voit **pas** le nom d'un personnage qu'on ne connaît pas. À la place, on voit un extrait de sa description (« Un homme maigre aux cheveux gris… »).

@@ -73,7 +73,17 @@ public sealed class NexusPawn : Component, IInteractable
 	[Sync( SyncFlags.FromHost ), Change( nameof( OnVoiceFilterChanged ) )]
 	public string VoiceFilter { get; set; } = "";
 
-	public bool IsIncapacitated => IsRestrained || IsUnconscious;
+	/// <summary>
+	/// True while the character is dead and waiting to respawn (docs/04-mecaniques.md §1.3). Public on purpose:
+	/// everyone sees the body. Each machine shows a local ragdoll (<see cref="PlayerController.CreateRagdoll"/>).
+	/// </summary>
+	[Sync( SyncFlags.FromHost ), Change( nameof( OnDeadChanged ) )]
+	public bool IsDead { get; set; }
+
+	/// <summary>
+	/// Restrained, unconscious or dead: cannot act (interact, fire, use items, speak IC…).
+	/// </summary>
+	public bool IsIncapacitated => IsRestrained || IsUnconscious || IsDead;
 
 	const float RaiseHoldSeconds = 0.35f;
 	const float EscortFollowDistance = 68f;
@@ -84,6 +94,7 @@ public sealed class NexusPawn : Component, IInteractable
 	float defaultRunSpeed = 240f;
 	float defaultJumpSpeed = 300f;
 	bool speedsCaptured;
+	GameObject? ragdoll;
 
 	/// <summary>
 	/// Where the eyes are, on every machine (the host and other clients included).
@@ -113,6 +124,12 @@ public sealed class NexusPawn : Component, IInteractable
 		ApplyObserver();
 		ApplyModel();
 		ApplyVoiceFilter();
+		ApplyDeath();
+	}
+
+	protected override void OnDestroy()
+	{
+		DestroyRagdoll();
 	}
 
 	protected override void OnUpdate()
@@ -158,7 +175,7 @@ public sealed class NexusPawn : Component, IInteractable
 			return;
 		}
 
-		if ( IsUnconscious )
+		if ( IsUnconscious || IsDead )
 		{
 			controller.UseInputControls = false;
 			controller.WishVelocity = Vector3.Zero;
@@ -230,7 +247,7 @@ public sealed class NexusPawn : Component, IInteractable
 
 	void UpdateWeaponInput()
 	{
-		if ( IsObserver || IsRestrained || IsUnconscious || Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen || InteractionMenu.IsAnyOpen || VendorPanel.IsAnyOpen )
+		if ( IsObserver || IsIncapacitated || Chatbox.IsAnyOpen || InventoryPanel.IsAnyOpen || InteractionMenu.IsAnyOpen || VendorPanel.IsAnyOpen )
 		{
 			raiseHoldTimer = 0f;
 			raiseToggledThisHold = false;
@@ -294,15 +311,58 @@ public sealed class NexusPawn : Component, IInteractable
 		ApplyObserver();
 	}
 
+	void OnDeadChanged( bool oldValue, bool newValue )
+	{
+		ApplyDeath();
+	}
+
+	/// <summary>
+	/// On every machine: swap the body for a local, non-networked ragdoll while dead, and back on respawn.
+	/// Ragdolls may settle slightly differently on each client; the pawn (host position) stays the reference.
+	/// </summary>
+	void ApplyDeath()
+	{
+		if ( IsDead && !ragdoll.IsValid() && !Application.IsDedicatedServer )
+		{
+			var controller = GetComponent<PlayerController>();
+			if ( controller is not null && controller.Renderer.IsValid() && controller.Renderer.Model is not null )
+			{
+				ragdoll = controller.CreateRagdoll( $"Ragdoll - {GameObject.Name}" );
+				if ( ragdoll.IsValid() )
+					ragdoll.NetworkMode = NetworkMode.Never;
+			}
+		}
+		else if ( !IsDead )
+		{
+			DestroyRagdoll();
+		}
+
+		ApplyRendererVisibility();
+	}
+
+	void DestroyRagdoll()
+	{
+		if ( ragdoll.IsValid() )
+			ragdoll.Destroy();
+		ragdoll = null;
+	}
+
+	void ApplyRendererVisibility()
+	{
+		// Observers stay visible to themselves only; the dead body is drawn by the ragdoll instead.
+		var visible = (!IsObserver || !IsProxy) && !IsDead;
+		foreach ( var renderer in GetComponentsInChildren<ModelRenderer>( true ) )
+		{
+			renderer.Enabled = visible;
+		}
+	}
+
 	void ApplyObserver()
 	{
 		// On every machine: nobody should bump into, or see, an observer.
 		GameObject.Tags.Set( NoclipTag, IsObserver );
 
-		foreach ( var renderer in GetComponentsInChildren<ModelRenderer>( true ) )
-		{
-			renderer.Enabled = !IsObserver || !IsProxy;
-		}
+		ApplyRendererVisibility();
 
 		// Movement runs on the owner only.
 		if ( !IsProxy && GetComponent<ObserverMoveMode>( true ) is { } observerMode )

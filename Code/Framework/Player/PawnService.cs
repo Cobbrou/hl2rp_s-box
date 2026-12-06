@@ -21,6 +21,11 @@ public sealed class PawnService
 
 	public NexusPawn? Get( Connection connection ) => Get( connection.Id );
 
+	/// <summary>
+	/// Every live player pawn.
+	/// </summary>
+	public IEnumerable<NexusPawn> All => pawns.Values.Where( p => p.IsValid() );
+
 	public NexusPawn? Get( Guid connectionId )
 	{
 		return pawns.TryGetValue( connectionId, out var pawn ) && pawn.IsValid() ? pawn : null;

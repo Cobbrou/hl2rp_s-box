@@ -109,6 +109,9 @@ public static class CharacterNet
 		if ( ctx is null || !Guid.TryParse( characterId, out var id ) )
 			return;
 
+		if ( IsWaitingToRespawn( ctx ) )
+			return;
+
 		var server = ctx.Server;
 		Run( ctx, characters => characters.Load( ctx.Session, id, server.PlayerPrefab, server.FindSpawn() ) );
 	}
@@ -140,7 +143,7 @@ public static class CharacterNet
 	public static void RequestMenu()
 	{
 		var ctx = Begin( 3, 1f );
-		if ( ctx is null || !ctx.HasCharacter )
+		if ( ctx is null || !ctx.HasCharacter || IsWaitingToRespawn( ctx ) )
 			return;
 
 		_ = Finish( ctx, async characters =>
@@ -160,6 +163,19 @@ public static class CharacterNet
 			return null;
 
 		return ctx.RateLimit( "character", max, perSeconds ) ? ctx : null;
+	}
+
+	/// <summary>
+	/// A dead player can't leave for the menu or switch character: that would skip the respawn delay.
+	/// Tells them so. Disconnecting still revives the character next time, at a spawn point.
+	/// </summary>
+	public static bool IsWaitingToRespawn( PlayerContext ctx )
+	{
+		if ( ctx.Server.Deaths?.IsDead( ctx.Connection ) != true )
+			return false;
+
+		ctx.Notify( "err.death.wait_respawn" );
+		return true;
 	}
 
 	static void Run( PlayerContext ctx, Func<CharacterService, Task<CharacterResult>> action )

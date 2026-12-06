@@ -199,5 +199,23 @@
   "rules.key.weapon": { "fr": "Maintenir : lever / baisser l'arme", "en": "Hold: raise / lower weapon" },
   "rules.key.scoreboard": { "fr": "Liste des joueurs (OOC)", "en": "Player list (OOC)" },
   "rules.key.voice": { "fr": "Voix de proximité", "en": "Proximity voice" },
-  "rules.key.wallet": { "fr": "Maintenir : afficher les jetons", "en": "Hold: show token balance" }
+  "rules.key.wallet": { "fr": "Maintenir : afficher les jetons", "en": "Hold: show token balance" },
+  "death.title": { "fr": "Vous êtes mort", "en": "You are dead" },
+  "death.nlr_heading": { "fr": "Règle NLR (nouvelle vie)", "en": "NLR rule (new life)" },
+  "death.nlr": {
+    "fr": "Vous ne vous souvenez ni des circonstances de votre mort ni de qui vous a tué. Ne retournez pas sur les lieux et ne cherchez pas à vous venger.",
+    "en": "You remember neither the circumstances of your death nor who killed you. Do not return to the scene and do not seek revenge."
+  },
+  "death.wait": { "fr": "Réapparition possible dans {Seconds} s", "en": "You can respawn in {Seconds} s" },
+  "death.ready": { "fr": "Appuyez sur [{Key}] pour réapparaître", "en": "Press [{Key}] to respawn" },
+  "death.auto": { "fr": "Réapparition automatique dans {Seconds} s", "en": "Automatic respawn in {Seconds} s" },
+  "death.respawned": {
+    "fr": "Vous reprenez vos esprits ailleurs dans la Cité. Rappel NLR : vous avez oublié votre mort.",
+    "en": "You come to your senses elsewhere in the City. NLR reminder: you have forgotten your death."
+  },
+  "death.revived": { "fr": "Vous avez été ramené à la vie par le staff.", "en": "You were brought back to life by staff." },
+  "character.permakilled": {
+    "fr": "Votre personnage {Name} a été définitivement tué (PK) par le staff. Motif : {Reason}",
+    "en": "Your character {Name} was permanently killed (PK) by staff. Reason: {Reason}"
+  }
 }

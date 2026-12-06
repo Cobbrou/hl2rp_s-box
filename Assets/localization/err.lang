@@ -495,5 +495,19 @@
   "hl2.forcefield.pass_denied": {
     "fr": "Passage refusé : ce champ de force bloque votre accès.",
     "en": "Passage denied: this forcefield blocks your clearance."
+  },
+  "death.observer": { "fr": "Impossible : la cible est en mode observateur.", "en": "Not possible: the target is in observer mode." },
+  "death.already_dead": { "fr": "{Name} est déjà mort.", "en": "{Name} is already dead." },
+  "death.not_dead": { "fr": "Vous n'êtes pas mort.", "en": "You are not dead." },
+  "death.target_not_dead": { "fr": "{Name} n'est pas mort.", "en": "{Name} is not dead." },
+  "death.target_dead": { "fr": "Impossible : cette personne est morte.", "en": "Not possible: this person is dead." },
+  "death.too_early": { "fr": "Patientez encore avant de réapparaître.", "en": "Wait a little longer before respawning." },
+  "death.wait_respawn": {
+    "fr": "Impossible tant que vous êtes mort : attendez la réapparition.",
+    "en": "Not possible while you are dead: wait for the respawn."
+  },
+  "death.no_speech": {
+    "fr": "Les morts ne parlent pas. Utilisez le OOC ou le LOOC.",
+    "en": "The dead do not speak. Use OOC or LOOC."
   }
 }

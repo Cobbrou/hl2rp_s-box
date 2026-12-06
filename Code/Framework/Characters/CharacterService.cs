@@ -60,6 +60,11 @@ public sealed class CharacterService
 	public Action<CharacterRecord>? OnCreatedInitialize { get; set; }
 
 	/// <summary>
+	/// Health given to a character loaded with 0 health (saved while dead). Set from the <c>death</c> config.
+	/// </summary>
+	public float ReviveHealth { get; set; } = 100f;
+
+	/// <summary>
 	/// Read every character once to know which names are taken. Unreadable documents are logged and skipped.
 	/// </summary>
 	public async Task LoadNameIndex()
@@ -419,6 +424,13 @@ public sealed class CharacterService
 		if ( current is not null )
 			await Unload( session );
 
+		// Saved while dead (crash before the unload could revive it): back alive at a spawn point.
+		if ( character.Health <= 0f )
+		{
+			character.Health = ReviveHealth;
+			character.Position = null;
+		}
+
 		var spawn = fallbackSpawn;
 		if ( character.Position is { } saved && saved.Map == currentMap() )
 			spawn = new Transform( saved.ToVector(), Rotation.FromYaw( saved.Yaw ) );
@@ -472,6 +484,27 @@ public sealed class CharacterService
 
 		await Save( character );
 		logger.Write( "character.unloaded", $"{session.Connection.Name} stopped playing {character.Name}", Actor( session, character ) );
+	}
+
+	/// <summary>
+	/// Staff permakill (docs/04-mecaniques.md §1.3): the character played by <paramref name="session"/> is
+	/// archived, never playable again, and its record kept for history. The player goes back to the menu.
+	/// </summary>
+	public async Task<CharacterResult> Archive( AccountSession session, string reason, LogActor issuer )
+	{
+		var character = GetActive( session.Connection );
+		if ( character is null )
+			return CharacterResult.Fail( "err.command.target_no_character", new() { ["Name"] = session.Connection.Name } );
+
+		// Archived before the (async) unload, so the player can't pick it again meanwhile. Unload saves it.
+		character.Status = CharacterStatus.Archived;
+		character.ArchivedAt = DateTime.UtcNow;
+		character.ArchiveReason = reason;
+		await Unload( session );
+
+		logger.Write( "admin.character.pk", $"{character.Name} permakilled: {reason}", issuer, CharacterActor( character ),
+			new Dictionary<string, object?> { ["reason"] = reason, ["faction"] = character.Faction } );
+		return CharacterResult.Success( character, "cmd.pk.done", new() { ["Name"] = character.Name, ["Reason"] = reason } );
 	}
 
 	/// <summary>

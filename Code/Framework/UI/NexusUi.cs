@@ -31,6 +31,7 @@ public static class NexusUi
 		go.AddComponent<InteractionMenu>();
 		go.AddComponent<ActionProgressBar>();
 		go.AddComponent<WeaponStatusHud>();
+		go.AddComponent<DeathScreen>();
 		go.AddComponent<Scoreboard>();
 		go.AddComponent<Chatbox>();
 		go.AddComponent<NotificationToasts>();

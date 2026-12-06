@@ -45,6 +45,8 @@ Conventions :
   "lastPlayedAt": "…",
   "status": "active",                    // active | archived (PK) | deleted (délai de grâce)
   "deletedAt": null,                     // début du délai de grâce d'un personnage supprimé
+  "archivedAt": null,                    // date du PK (/pk), avec "archiveReason" (M5.5)
+  "archiveReason": null,
   "position": { "map": "scenes/c45_city.scene", "x": 0, "y": 0, "z": 0, "yaw": 90 },
   "health": 100,
   "wallet": 35,
@@ -199,7 +201,7 @@ Plus tard (avec leur jalon) :
 ```
 
 Types minimaux : `chat.*`, `item.*`, `money.*`, `combat.damage`, `combat.death`, `admin.*`, `character.*`, `datafile.*`.
-Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`, `admin.command` (toute commande soumise à permission, avec le rôle de l'auteur et la cible), `command.error`, `pawn.spawn_failed` ; M1 : `content.invalid` (définition de contenu ignorée ou suspecte), `character.created`, `character.deleted`, `character.restored`, `character.loaded`, `character.unloaded`, `character.load_failed`, `character.save_failed`, `character.error`, `character.introduced` (nom donné, et s'il est vrai), `hl2.cid.issued`, `hl2.cid.exhausted`, `admin.whitelist.grant`, `admin.whitelist.revoke`, `admin.character.faction`, `admin.character.rank`, `admin.character.class`. M2 : `chat.<classe>` (`chat.ic`, `chat.yell`, `chat.whisper`, `chat.me`, `chat.it`, `chat.roll`, `chat.ooc`, `chat.looc`, `chat.pm`, `chat.staff`, puis `chat.hl2.…` pour les classes du schema), avec le texte, les SteamID de ceux qui l'ont reçu (`heardBy`), la cible d'un MP et le résultat d'un `/roll`. M3 : `item.give`, `item.move`, `item.transfer`, `item.use`, `item.consume`, `item.drop`, `item.pickup`, `item.cleanup`, `item.duplicate_detected`, `inventory.save_failed`, `container.open`, `world.load_failed`, `combat.damage`. M4 : `money.add`, `money.spend`, `money.admin_give`, `money.transfer`, `money.withdraw`, `money.deposit`, `money.gain_alert`, `money.ration`, `money.vendor_buy`, `money.vendor_sell`, `money.salary`, `hl2.cid.card_issued`, `hl2.cid.shown`, `hl2.ration.dispensed`, `hl2.ration.opened`, `hl2.ration.cooldown`, `hl2.ration.refused`, `door.lock`, `door.unlock`, `door.assign`, `door.unassign`, `door.faction`, `door.key_issued`. M5 : `hl2.unit.named`, `hl2.restraint.cuff`, `hl2.restraint.uncuff`, `hl2.search.open`, `hl2.escort.start`, `hl2.escort.stop`, `hl2.stun.hit`, `hl2.stun.knockout`, `hl2.alert.changed`, `datafile.view`, `datafile.entry_add`, `datafile.loyalty`, `datafile.bol`, `datafile.anticitizen`, `datafile.entry_delete`, `datafile.load_failed`, `hl2.biosignal.lost`, `hl2.biosignal.weak`, `hl2.lock.lockdown`, `hl2.lock.breached`, `hl2.forcefield.mode`, `chat.hl2.radio`, `chat.hl2.dispatch`, `chat.hl2.request`, `chat.hl2.voiceline`.
+Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `connection.connected`, `connection.disconnected`, `connection.refused`, `account.created`, `account.login`, `account.logout`, `account.load_failed`, `account.save_failed`, `admin.ban`, `admin.unban`, `admin.command` (toute commande soumise à permission, avec le rôle de l'auteur et la cible), `command.error`, `pawn.spawn_failed` ; M1 : `content.invalid` (définition de contenu ignorée ou suspecte), `character.created`, `character.deleted`, `character.restored`, `character.loaded`, `character.unloaded`, `character.load_failed`, `character.save_failed`, `character.error`, `character.introduced` (nom donné, et s'il est vrai), `hl2.cid.issued`, `hl2.cid.exhausted`, `admin.whitelist.grant`, `admin.whitelist.revoke`, `admin.character.faction`, `admin.character.rank`, `admin.character.class`. M2 : `chat.<classe>` (`chat.ic`, `chat.yell`, `chat.whisper`, `chat.me`, `chat.it`, `chat.roll`, `chat.ooc`, `chat.looc`, `chat.pm`, `chat.staff`, puis `chat.hl2.…` pour les classes du schema), avec le texte, les SteamID de ceux qui l'ont reçu (`heardBy`), la cible d'un MP et le résultat d'un `/roll`. M3 : `item.give`, `item.move`, `item.transfer`, `item.use`, `item.consume`, `item.drop`, `item.pickup`, `item.cleanup`, `item.duplicate_detected`, `inventory.save_failed`, `container.open`, `world.load_failed`, `combat.damage`. M4 : `money.add`, `money.spend`, `money.admin_give`, `money.transfer`, `money.withdraw`, `money.deposit`, `money.gain_alert`, `money.ration`, `money.vendor_buy`, `money.vendor_sell`, `money.salary`, `hl2.cid.card_issued`, `hl2.cid.shown`, `hl2.ration.dispensed`, `hl2.ration.opened`, `hl2.ration.cooldown`, `hl2.ration.refused`, `door.lock`, `door.unlock`, `door.assign`, `door.unassign`, `door.faction`, `door.key_issued`. M5 : `hl2.unit.named`, `hl2.restraint.cuff`, `hl2.restraint.uncuff`, `hl2.search.open`, `hl2.escort.start`, `hl2.escort.stop`, `hl2.stun.hit`, `hl2.stun.knockout`, `hl2.alert.changed`, `datafile.view`, `datafile.entry_add`, `datafile.loyalty`, `datafile.bol`, `datafile.anticitizen`, `datafile.entry_delete`, `datafile.load_failed`, `hl2.biosignal.lost`, `hl2.biosignal.weak`, `hl2.lock.lockdown`, `hl2.lock.breached`, `hl2.forcefield.mode`, `chat.hl2.radio`, `chat.hl2.dispatch`, `chat.hl2.request`, `chat.hl2.voiceline`. M5.5 : `combat.death` (cause, tueur, position, `droppedItems`), `combat.respawn` (`inPlace`), `item.death_drop`, `admin.character.pk`, `admin.character.slay`, `admin.character.revive`, `hook.error`.
 
 ## 11. ServerConfig (`config.json`)
 
@@ -228,6 +230,14 @@ Types déjà émis (M0) : `server.start`, `server.stop`, `server.boot_failed`, `
     "defaultWidth": 6, "defaultHeight": 4,
     "interactRange": 140, "giveRange": 120,
     "worldItemLifetimeSeconds": 1800
+  },
+  "death": {                                    // M5.5
+    "respawnSeconds": 30,                       // délai avant de pouvoir réapparaître
+    "autoRespawnSeconds": 180,                  // réapparition automatique (0 = jamais)
+    "respawnHealth": 100,
+    "dropWeapons": true,                        // Q5 : armes et contrebande par défaut
+    "dropFlags": [ "illegal" ],
+    "dropAll": false                            // tout l'inventaire, sauf les items "keep_on_death"
   }
 }
 ```

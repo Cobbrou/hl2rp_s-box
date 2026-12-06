@@ -93,6 +93,9 @@ public sealed class RestraintService
 		if ( Vector3.DistanceBetween( actorPawn.WorldPosition, targetPawn.WorldPosition ) > MaxActionRange )
 			return "err.interaction.too_far";
 
+		if ( targetPawn.IsDead )
+			return "err.death.target_dead";
+
 		if ( targetPawn.IsRestrained )
 			return "err.hl2.already_restrained";
 
@@ -176,8 +179,8 @@ public sealed class RestraintService
 		if ( targetCtx?.Character is null )
 			return "err.command.target_no_character";
 
-		// Voluntary search if the target is neither restrained nor unconscious.
-		if ( !targetPawn.IsRestrained && !targetPawn.IsUnconscious )
+		// Voluntary search if the target is neither restrained, unconscious nor dead (a body can be searched freely).
+		if ( !targetPawn.IsRestrained && !targetPawn.IsUnconscious && !targetPawn.IsDead )
 		{
 			var consentKey = (searcher.Connection.Id, targetCtx.Connection.Id);
 			if ( !grantedConsents.TryGetValue( consentKey, out var validUntil ) || now > validUntil )
@@ -207,7 +210,7 @@ public sealed class RestraintService
 		searcher.Server.Logger?.Write( "hl2.search.open",
 			$"{searcher.Character!.Name} is searching {targetCtx.Character.Name}",
 			searcher.Actor, targetCtx.Actor,
-			new Dictionary<string, object?> { ["inventoryId"] = targetInv.Id, ["restrained"] = targetPawn.IsRestrained, ["unconscious"] = targetPawn.IsUnconscious } );
+			new Dictionary<string, object?> { ["inventoryId"] = targetInv.Id, ["restrained"] = targetPawn.IsRestrained, ["unconscious"] = targetPawn.IsUnconscious, ["dead"] = targetPawn.IsDead } );
 
 		return null;
 	}
@@ -259,7 +262,7 @@ public sealed class RestraintService
 			return "err.interaction.too_far";
 		}
 
-		if ( !targetPawn.IsRestrained && !targetPawn.IsUnconscious )
+		if ( !targetPawn.IsRestrained && !targetPawn.IsUnconscious && !targetPawn.IsDead )
 		{
 			var key = (searcher.Connection.Id, entry.TargetConnectionId);
 			if ( !grantedConsents.TryGetValue( key, out var validUntil ) || now > validUntil )

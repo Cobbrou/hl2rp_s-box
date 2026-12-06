@@ -31,7 +31,7 @@ public sealed partial class CitizenHud
 	bool ShowCrosshair => (UiPreferences.Current?.ShowCrosshair ?? true) && ModalsClosed && !IsObserver && !IsUnconscious;
 
 	float Health => CharacterClient.Current?.Health ?? 100f;
-	bool ShowHealth => Health < 99.5f && !IsObserver;
+	bool ShowHealth => Health < 99.5f && !IsObserver && !IsUnconscious;
 
 	string HealthSeverityClass => Health switch
 	{
@@ -96,7 +96,8 @@ public sealed partial class CitizenHud
 		var mine = local is null ? null : pawns.FirstOrDefault( p => p.Network.OwnerId == local.Id );
 
 		IsObserver = mine?.IsObserver ?? false;
-		IsUnconscious = mine?.IsUnconscious ?? false;
+		// Dead counts as unconscious for the HUD: no reticle, no voice pill (the death screen takes over).
+		IsUnconscious = mine is not null && (mine.IsUnconscious || mine.IsDead);
 		WeaponRaised = mine is not null && !string.IsNullOrEmpty( mine.EquippedWeaponId ) && mine.IsWeaponRaised;
 		LookingAtInteractable = LookAtLabel.Current?.IsLookingAtInteractable ?? false;
 
@@ -107,7 +108,7 @@ public sealed partial class CitizenHud
 		ActiveSpeakers.Clear();
 		foreach ( var pawn in pawns )
 		{
-			if ( pawn == mine || !pawn.IsValid() || pawn.IsObserver || pawn.IsUnconscious )
+			if ( pawn == mine || !pawn.IsValid() || pawn.IsObserver || pawn.IsUnconscious || pawn.IsDead )
 				continue;
 
 			var voice = pawn.GetComponent<ProximityVoice>();

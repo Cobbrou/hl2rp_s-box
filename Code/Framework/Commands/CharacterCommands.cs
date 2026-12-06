@@ -29,6 +29,9 @@ public static class CharacterCommands
 				if ( !ctx.Caller.HasCharacter )
 					return CommandResult.Fail( "err.command.no_character" );
 
+				if ( ctx.Caller.Server.Deaths?.IsDead( ctx.Caller.Connection ) == true )
+					return CommandResult.Fail( "err.death.wait_respawn" );
+
 				_ = BackToMenu( characters, ctx.Caller );
 				return CommandResult.Success();
 			}

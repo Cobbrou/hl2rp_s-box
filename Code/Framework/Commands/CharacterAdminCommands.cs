@@ -10,7 +10,7 @@ namespace Nexus.Commands;
 
 /// <summary>
 /// Staff commands about whitelists and played characters (docs/08-administration.md §3):
-/// <c>/whitelist</c>, <c>/setfaction</c>, <c>/setrank</c>, <c>/setclass</c>. Registered by <see cref="NexusServer"/>.
+/// <c>/whitelist</c>, <c>/setfaction</c>, <c>/setrank</c>, <c>/setclass</c>, <c>/pk</c>. Registered by <see cref="NexusServer"/>.
 /// </summary>
 public static class CharacterAdminCommands
 {
@@ -130,6 +130,31 @@ public static class CharacterAdminCommands
 				var value = ctx.GetText( "class|none" );
 				var classId = string.Equals( value, "none", StringComparison.OrdinalIgnoreCase ) ? null : value;
 				_ = Apply( caller, target, () => characters.SetClass( character, classId, caller.Actor ), "ui.character.class_changed" );
+				return CommandResult.Success();
+			}
+		} );
+
+		RegisterPermakill( registry, characters, player );
+	}
+
+	static void RegisterPermakill( CommandRegistry registry, CharacterService characters, CommandArgument player )
+	{
+		registry.Register( new CommandDefinition
+		{
+			Name = "pk",
+			Aliases = new[] { "permakill" },
+			Permission = "nexus.admin.character.pk",
+			Arguments = new[] { player, new CommandArgument( "reason", CommandArgumentType.Text ) },
+			HelpKey = "cmd.pk.help",
+			Handler = ctx =>
+			{
+				var target = ctx.GetPlayer( "player" );
+				if ( characters.GetActive( target.Connection ) is null )
+					return CommandResult.Fail( "err.command.target_no_character", new() { ["Name"] = target.Connection.Name } );
+
+				var caller = ctx.Caller;
+				var reason = ctx.GetText( "reason" );
+				_ = Apply( caller, target, () => characters.Archive( target, reason, caller.Actor ), "ui.character.permakilled" );
 				return CommandResult.Success();
 			}
 		} );

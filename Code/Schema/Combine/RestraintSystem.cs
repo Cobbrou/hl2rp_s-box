@@ -66,6 +66,20 @@ public sealed class RestraintSystem : GameObjectSystem<RestraintSystem>,
 		if ( myPawn is null || myPawn == targetPawn || myPawn.IsIncapacitated || myPawn.IsObserver )
 			return;
 
+		// A body can only be searched (no consent needed), until the player respawns.
+		if ( targetPawn.IsDead )
+		{
+			options.Add( new InteractionOption
+			{
+				Id = SearchOptionId,
+				LabelKey = "hl2.interact.search_body",
+				ProgressLabelKey = "hl2.interact.searching",
+				DurationSeconds = 2.0f,
+				Order = 40
+			} );
+			return;
+		}
+
 		if ( !targetPawn.IsRestrained )
 		{
 			if ( Service.HasRestraintTool( ctx ) )
@@ -169,6 +183,12 @@ public sealed class RestraintSystem : GameObjectSystem<RestraintSystem>,
 			return "err.hl2.unconscious_no_speech";
 
 		return null;
+	}
+
+	void ICombatHooks.OnCharacterDied( PlayerContext? attacker, PlayerContext victim, string cause )
+	{
+		// Death ends knockouts, searches the victim was running and escorts they led.
+		Service.Forget( victim.Server, victim.Connection.Id );
 	}
 
 	void ICharacterHooks.OnCharacterUnloaded( AccountSession account, CharacterRecord character )

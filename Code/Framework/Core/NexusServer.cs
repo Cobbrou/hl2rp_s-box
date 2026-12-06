@@ -89,11 +89,13 @@ public sealed class NexusServer : Component, Component.INetworkListener
 	public VendorService? VendorService { get; private set; }
 	public SalaryService? Salaries { get; private set; }
 	public DoorService? Doors { get; private set; }
+	public DeathService? Deaths { get; private set; }
 
 	TimeSince sincePositionCapture;
 	TimeSince sinceAutosave;
 	TimeSince sinceWorldCleanup;
 	TimeSince sinceSalaryTick;
+	TimeSince sinceDeathTick;
 
 	protected override void OnAwake()
 	{
@@ -105,6 +107,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		GameObject.GetOrAddComponent<InteractionClient>();
 		GameObject.GetOrAddComponent<WalletClient>();
 		GameObject.GetOrAddComponent<VendorClient>();
+		GameObject.GetOrAddComponent<DeathClient>();
 		NexusUi.EnsureCreated( Scene );
 	}
 
@@ -192,6 +195,12 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			var elapsed = (float)sinceSalaryTick;
 			sinceSalaryTick = 0;
 			Salaries?.Tick( elapsed );
+		}
+
+		if ( sinceDeathTick > 0.25f )
+		{
+			sinceDeathTick = 0;
+			Deaths?.Tick( ResolveById );
 		}
 
 		Inventory?.ValidateOpenContainers( Resolve );
@@ -411,6 +420,10 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			pawn.IsWeaponRaised = false;
 		};
 
+		Deaths = new DeathService( Logger, Config.Death, Pawns, Inventory, WorldItems, Items!, CombatHooks,
+			_ => FindSpawn(), () => RealTime.Now );
+		Characters.ReviveHealth = Math.Clamp( Config.Death.RespawnHealth, 1f, 100f );
+
 		var mapId = Scene.Source?.ResourcePath ?? Scene.Name;
 		WorldState = new WorldStateService( Persistence, Logger, mapId );
 		await WorldState.Load();
@@ -471,7 +484,10 @@ public sealed class NexusServer : Component, Component.INetworkListener
 			Interaction?.Forget( session.Connection );
 			VendorService?.Close( session.Connection, sendRpc: session.Connection.IsActive );
 			if ( character is not null )
+			{
 				Salaries?.Forget( character.Id );
+				Deaths?.OnCharacterUnloaded( session.Connection, character );
+			}
 			Wallet.DetachPlayer( session.Connection );
 			await Inventory.DetachPlayer( session.Connection, character );
 		};
@@ -483,6 +499,7 @@ public sealed class NexusServer : Component, Component.INetworkListener
 		InventoryAdminCommands.Register( Commands, Characters, Items!, Inventory );
 		EconomyCommands.Register( Commands, Characters, Wallet );
 		DoorCommands.Register( Commands, Characters, Factions, Pawns, Doors );
+		DeathCommands.Register( Commands, Characters, Deaths );
 
 		foreach ( var hook in CommandHooks() )
 		{
@@ -522,6 +539,15 @@ public sealed class NexusServer : Component, Component.INetworkListener
 
 		var session = Accounts.Get( connection );
 		return session is null ? null : new PlayerContext( this, session );
+	}
+
+	/// <summary>
+	/// <see cref="Resolve(Connection?)"/> from a connection ID kept by a service, or null if that player left.
+	/// </summary>
+	public PlayerContext? ResolveById( Guid connectionId )
+	{
+		var session = Accounts?.Sessions.FirstOrDefault( s => s.Connection.Id == connectionId );
+		return session is null || !session.Connection.IsActive ? null : Resolve( session.Connection );
 	}
 
 	/// <summary>

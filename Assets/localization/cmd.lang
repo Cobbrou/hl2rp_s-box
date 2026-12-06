@@ -163,5 +163,14 @@
   "freq.help": {
     "fr": "Afficher ou régler la fréquence de votre radio (/freq [100.0-999.9|combine]).",
     "en": "View or tune your radio frequency (/freq [100.0-999.9|combine])."
-  }
+  },
+  "slay.help": { "fr": "Tuer le personnage d'un joueur (test, sanction RP).", "en": "Kill a player's character (testing, RP sanction)." },
+  "slay.done": { "fr": "Le personnage de {Name} a été tué.", "en": "{Name}'s character was killed." },
+  "revive.help": { "fr": "Ramener à la vie un joueur mort, sur place.", "en": "Bring a dead player back to life, in place." },
+  "revive.done": { "fr": "{Name} a été ramené à la vie.", "en": "{Name} was brought back to life." },
+  "pk.help": {
+    "fr": "Permakill : archiver définitivement le personnage joué par un joueur (/pk <joueur> <raison>).",
+    "en": "Permakill: permanently archive the character a player is playing (/pk <player> <reason>)."
+  },
+  "pk.done": { "fr": "{Name} a été définitivement tué (PK). Motif : {Reason}", "en": "{Name} was permanently killed (PK). Reason: {Reason}" }
 }

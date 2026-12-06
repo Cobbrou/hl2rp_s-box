@@ -1,0 +1,31 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace Nexus.UI
+@inherits PanelComponent
+
+<root class="@(Visible ? "shown" : "hidden")">
+	@if ( Visible )
+	{
+		<div class="backdrop">
+			<div class="card">
+				<label class="title">#ui.death.title</label>
+				<div class="divider"></div>
+				<label class="nlr-heading">#ui.death.nlr_heading</label>
+				<label class="nlr">#ui.death.nlr</label>
+				<div class="divider"></div>
+				@if ( CanRespawn )
+				{
+					<label class="timer ready">@ReadyText</label>
+				}
+				else
+				{
+					<label class="timer">@WaitText</label>
+				}
+				@if ( !string.IsNullOrEmpty( AutoText ) )
+				{
+					<label class="auto">@AutoText</label>
+				}
+			</div>
+		</div>
+	}
+</root>

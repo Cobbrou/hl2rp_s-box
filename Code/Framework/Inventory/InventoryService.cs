@@ -911,6 +911,61 @@ public sealed class InventoryService
 		MarkDirtyAndReplicate( inv );
 	}
 
+	/// <summary>
+	/// Host-driven removal of every item of <paramref name="ctx"/>'s primary inventory (and loaded nested bags) that
+	/// <paramref name="shouldDrop"/> selects, ready to be spawned on the ground (death drop). A selected bag keeps its
+	/// contents. Instances are moved to <see cref="WorldLocationId"/> so duplication tracking stays consistent.
+	/// </summary>
+	public List<ItemInstance> TakeForDeathDrop( PlayerContext ctx, Func<ItemDefinition?, ItemInstance, bool> shouldDrop )
+	{
+		var taken = new List<ItemInstance>();
+		if ( !primaryByConnection.TryGetValue( ctx.Connection.Id, out var primaryId ) || !loaded.TryGetValue( primaryId, out var root ) )
+			return taken;
+
+		var visited = new HashSet<Guid>();
+		var queue = new Queue<InventoryRecord>();
+		queue.Enqueue( root );
+
+		while ( queue.Count > 0 )
+		{
+			var inv = queue.Dequeue();
+			if ( !visited.Add( inv.Id ) )
+				continue;
+
+			var changed = false;
+			foreach ( var item in inv.Items.ToList() )
+			{
+				var definition = items.Get( item.Definition );
+				var innerId = item.GetData( ContainerBehavior.InnerInventoryKey ) is { } raw && Guid.TryParse( raw, out var parsed ) ? parsed : (Guid?)null;
+
+				if ( !shouldDrop( definition, item ) )
+				{
+					// Kept bag: look inside it too.
+					if ( innerId is { } keptInner && loaded.TryGetValue( keptInner, out var inner ) )
+						queue.Enqueue( inner );
+					continue;
+				}
+
+				if ( definition is not null )
+					behaviors.Get( definition.Behavior )?.OnRemoved( BuildItemContext( ctx, inv, item, definition ) );
+
+				if ( innerId is { } droppedInner && secondaryByConnection.TryGetValue( ctx.Connection.Id, out var openSec ) && openSec == droppedInner )
+					CloseSecondary( ctx.Connection );
+
+				item.RemoveData( WeaponBehavior.EquippedKey );
+				inv.Items.Remove( item );
+				MoveInstanceLocation( item.Id, inv.Id, WorldLocationId, ctx.Actor );
+				taken.Add( item );
+				changed = true;
+			}
+
+			if ( changed )
+				MarkDirtyAndReplicate( inv );
+		}
+
+		return taken;
+	}
+
 	PlayerContext? ResolveInventoryOwnerContext( PlayerContext fallback, InventoryRecord inv )
 	{
 		if ( primaryByConnection.TryGetValue( fallback.Connection.Id, out var myPrimary ) && inv.Id == myPrimary )
