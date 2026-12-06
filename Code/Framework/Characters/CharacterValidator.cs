@@ -60,7 +60,8 @@ public static class CharacterValidator
 				continue;
 			}
 
-			if ( char.IsControl( c ) )
+			// Tab is a control character too: turn it into a space before dropping the others.
+			if ( c != '\t' && char.IsControl( c ) )
 				continue;
 
 			newlines = 0;
