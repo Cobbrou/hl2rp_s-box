@@ -8,9 +8,9 @@ using Nexus.Factions;
 namespace Nexus.UI;
 
 /// <summary>
-/// Character list, creation and deletion (docs/07-ui-ux.md §1). Shown while the player has no character
-/// in play. Never changes state itself: it sends requests through <see cref="CharacterNet"/> and redraws
-/// from the state the host sends back. Field checks here are only hints; the host checks again.
+/// Character list, creation, 3D model preview, client options and rules screen (docs/07-ui-ux.md §1).
+/// Shown while the player has no character in play. Never changes state itself: it sends requests through
+/// <see cref="CharacterNet"/> and redraws from the state the host sends back.
 /// </summary>
 [Title( "Character Menu" ), Category( "Nexus" ), Icon( "groups" )]
 public sealed partial class CharacterMenu
@@ -18,7 +18,9 @@ public sealed partial class CharacterMenu
 	enum MenuView
 	{
 		List,
-		Create
+		Create,
+		Options,
+		Rules
 	}
 
 	MenuView View { get; set; } = MenuView.List;
@@ -43,19 +45,69 @@ public sealed partial class CharacterMenu
 	FactionRegistry? Factions => NexusServer.Current?.Factions;
 	FactionDefinition? DraftFactionDefinition => FindFaction( DraftFaction );
 
+	UiPreferences? Prefs => UiPreferences.Current;
+	int ChatSize => Prefs?.ChatFontSize ?? 15;
+	bool HighContrast => Prefs?.HighContrast ?? false;
+	bool ShowCrosshair => Prefs?.ShowCrosshair ?? true;
+	bool PostProcessOn => Prefs?.PostProcessingEnabled ?? true;
+	int AmbientStep => (int)MathF.Round( (Prefs?.AmbientVolume ?? 0.45f) * 4f ) * 25;
+
+	CharacterSummary? SelectedCharacter => State?.Characters.FirstOrDefault( c => c.Id == SelectedId );
+
+	string PreviewModelPath
+	{
+		get
+		{
+			if ( View == MenuView.Create )
+				return DraftModel;
+
+			if ( View == MenuView.List && SelectedCharacter is { } selected )
+				return selected.Model;
+
+			return "";
+		}
+	}
+
+	string PreviewTitle
+	{
+		get
+		{
+			if ( View == MenuView.Create )
+				return string.IsNullOrWhiteSpace( DraftName ) ? T( "ui.charmenu.preview_draft" ) : DraftName.Trim();
+
+			return SelectedCharacter?.Name ?? "";
+		}
+	}
+
+	string PreviewSubtitle
+	{
+		get
+		{
+			if ( View == MenuView.Create )
+				return DraftFactionDefinition is not null ? T( DraftFactionDefinition.DisplayName ) : "";
+
+			if ( SelectedCharacter is { } selected )
+			{
+				var faction = FindFaction( selected.Faction );
+				return T( faction?.DisplayName ?? selected.Faction ) + RankLabel( faction, selected.Rank );
+			}
+
+			return "";
+		}
+	}
+
 	protected override void OnUpdate()
 	{
-		// A new state from the host: a creation succeeded or the list changed.
 		var version = Client?.Version ?? -1;
 		if ( version == lastVersion )
 			return;
 
 		var previous = lastVersion;
 		lastVersion = version;
-		if ( previous < 0 || State is null )
+		if ( State is null )
 			return;
 
-		if ( View == MenuView.Create && State.Characters.Any( c => string.Equals( c.Name, CharacterValidator.NormalizeName( DraftName ), StringComparison.OrdinalIgnoreCase ) ) )
+		if ( previous >= 0 && View == MenuView.Create && State.Characters.Any( c => string.Equals( c.Name, CharacterValidator.NormalizeName( DraftName ), StringComparison.OrdinalIgnoreCase ) ) )
 		{
 			SelectedId = State.Characters.First( c => string.Equals( c.Name, CharacterValidator.NormalizeName( DraftName ), StringComparison.OrdinalIgnoreCase ) ).Id;
 			View = MenuView.List;
@@ -63,12 +115,25 @@ public sealed partial class CharacterMenu
 
 		if ( SelectedId != Guid.Empty && State.Characters.All( c => c.Id != SelectedId ) )
 			SelectedId = Guid.Empty;
+
+		// Auto-select the first active character so the 3D showcase is immediately populated.
+		if ( SelectedId == Guid.Empty && State.Characters.Count > 0 )
+		{
+			var first = State.Characters.FirstOrDefault( c => !c.IsDeleted ) ?? State.Characters[0];
+			SelectedId = first.Id;
+		}
 	}
 
 	protected override int BuildHash()
 	{
-		return HashCode.Combine( Visible, Client?.Version ?? -1, View, SelectedId, ConfirmDeleteId,
-			HashCode.Combine( DraftFaction, DraftModel, DraftDescription.Length, FormError ) );
+		return HashCode.Combine(
+			Visible,
+			Client?.Version ?? -1,
+			View,
+			SelectedId,
+			ConfirmDeleteId,
+			Prefs?.Version ?? 0,
+			HashCode.Combine( DraftFaction, DraftModel, DraftName, DraftDescription.Length, FormError ) );
 	}
 
 	FactionDefinition? FindFaction( string? id ) => Factions?.Get( id );
@@ -131,7 +196,6 @@ public sealed partial class CharacterMenu
 			HeightCm = ParseOrZero( DraftHeight )
 		};
 
-		// Same checks as the host, for an immediate answer. The host remains the judge.
 		var error = CharacterValidator.CheckName( request.Name, State.Rules ) ?? CharacterValidator.CheckDetails( request, State.Rules );
 		if ( error is null && FindFaction( request.Faction ) is null )
 			error = "err.character.faction_missing";
@@ -149,11 +213,14 @@ public sealed partial class CharacterMenu
 		CharacterNet.RequestCreate( JsonSerializer.Serialize( request ) );
 	}
 
+	void SetChatSize( int size ) => Prefs?.SetChatFontSize( size );
+	void ToggleHighContrast() => Prefs?.SetHighContrast( !HighContrast );
+	void ToggleCrosshair() => Prefs?.SetShowCrosshair( !ShowCrosshair );
+	void TogglePostProcess() => Prefs?.SetPostProcessingEnabled( !PostProcessOn );
+	void SetAmbientVolume( float volume ) => Prefs?.SetAmbientVolume( volume );
+
 	static int ParseOrZero( string text ) => int.TryParse( text, out var value ) ? value : 0;
 
-	/// <summary>
-	/// Translate a token (with or without the leading #), filling {Placeholders} from <paramref name="args"/>.
-	/// </summary>
 	static string T( string key, Dictionary<string, string>? args = null )
 	{
 		if ( string.IsNullOrEmpty( key ) )

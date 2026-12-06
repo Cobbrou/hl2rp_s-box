@@ -5,149 +5,287 @@
 @namespace Nexus.UI
 @inherits PanelComponent
 
-<root class="@(Visible ? "open" : "closed")">
+<root class="@(Visible ? "open" : "closed") @(HighContrast ? "high-contrast" : "")">
 	@if ( Visible )
 	{
-		<div class="frame">
-			<div class="header">
-				<label class="title">#ui.game.title</label>
-				<label class="subtitle">#ui.charmenu.subtitle</label>
-			</div>
+		<div class="menu-scrim"></div>
+		<div class="menu-shell">
+			<div class="sidebar @(View == MenuView.Create ? "wide" : "")">
+				<div class="brand">
+					<label class="eyebrow">#ui.charmenu.eyebrow</label>
+					<label class="title">#ui.game.title</label>
+					<label class="subtitle">#ui.charmenu.subtitle</label>
+				</div>
 
-			@if ( State is null )
-			{
-				<label class="waiting">#ui.charmenu.loading</label>
-			}
-			else if ( View == MenuView.Create )
-			{
-				<div class="create">
-					<div class="column">
-						<label class="section">#ui.charmenu.faction</label>
-						@foreach ( var option in State.Factions )
-						{
-							var faction = FindFaction( option.Id );
-							if ( faction is null )
-								continue;
-							<div class="faction @(DraftFaction == option.Id ? "selected" : "") @(option.DeniedReason is null ? "" : "denied")"
-								 style="border-left: 4px solid @(faction.Color.Hex);" onclick=@(() => PickFaction( option ))>
-								<label class="name">@T( faction.DisplayName )</label>
-								<label class="desc">@T( faction.Description )</label>
-								@if ( option.DeniedReason is not null )
-								{
-									<label class="reason">@T( option.DeniedReason )</label>
-								}
+				<div class="nav">
+					<div class="nav-item @(View == MenuView.List ? "active" : "")" onclick=@(() => View = MenuView.List)>
+						<label>#ui.charmenu.tab.characters</label>
+					</div>
+					<div class="nav-item @(View == MenuView.Create ? "active" : "")" onclick=@OpenCreate>
+						<label>#ui.charmenu.tab.create</label>
+					</div>
+					<div class="nav-item @(View == MenuView.Options ? "active" : "")" onclick=@(() => View = MenuView.Options)>
+						<label>#ui.charmenu.tab.options</label>
+					</div>
+					<div class="nav-item @(View == MenuView.Rules ? "active" : "")" onclick=@(() => View = MenuView.Rules)>
+						<label>#ui.charmenu.tab.rules</label>
+					</div>
+				</div>
+
+				@if ( State is null && (View == MenuView.List || View == MenuView.Create) )
+				{
+					<div class="body">
+						<label class="waiting">#ui.charmenu.loading</label>
+					</div>
+				}
+				else if ( View == MenuView.Create && State is not null )
+				{
+					<div class="body create">
+						<div class="column">
+							<label class="section">#ui.charmenu.faction</label>
+							@foreach ( var option in State.Factions )
+							{
+								var faction = FindFaction( option.Id );
+								if ( faction is null )
+									continue;
+								<div class="faction @(DraftFaction == option.Id ? "selected" : "") @(option.DeniedReason is null ? "" : "denied")"
+									 style="border-left: 3px solid @(faction.Color.Hex);" onclick=@(() => PickFaction( option ))>
+									<label class="name">@T( faction.DisplayName )</label>
+									<label class="desc">@T( faction.Description )</label>
+									@if ( option.DeniedReason is not null )
+									{
+										<label class="reason">@T( option.DeniedReason )</label>
+									}
+								</div>
+							}
+
+							@if ( DraftFactionDefinition is not null )
+							{
+								<label class="section">#ui.charmenu.model</label>
+								<div class="models">
+									@foreach ( var model in DraftFactionDefinition.Models )
+									{
+										if ( model is null )
+											continue;
+										<div class="model @(DraftModel == model.ResourcePath ? "selected" : "")" onclick=@(() => DraftModel = model.ResourcePath)>
+											<label>@ModelLabel( model.ResourcePath )</label>
+										</div>
+									}
+								</div>
+							}
+						</div>
+
+						<div class="column form">
+							<label class="section">#ui.charmenu.identity</label>
+							<label class="field">@T( "ui.charmenu.name", Limits( "Min", State.Rules.NameMinLength, "Max", State.Rules.NameMaxLength ) )</label>
+							<TextEntry Value:bind=@DraftName MaxLength=@(State.Rules.NameMaxLength) />
+
+							<label class="field">@T( "ui.charmenu.description", Limits( "Min", State.Rules.DescriptionMinLength, "Max", State.Rules.DescriptionMaxLength ) ) (@DraftDescription.Length)</label>
+							<TextEntry class="multiline" Multiline=@true Value:bind=@DraftDescription MaxLength=@(State.Rules.DescriptionMaxLength) />
+
+							<div class="row">
+								<div class="small">
+									<label class="field">@T( "ui.charmenu.age", Limits( "Min", State.Rules.AgeMin, "Max", State.Rules.AgeMax ) )</label>
+									<TextEntry Numeric=@true Value:bind=@DraftAge />
+								</div>
+								<div class="small">
+									<label class="field">@T( "ui.charmenu.height", Limits( "Min", State.Rules.HeightMinCm, "Max", State.Rules.HeightMaxCm ) )</label>
+									<TextEntry Numeric=@true Value:bind=@DraftHeight />
+								</div>
 							</div>
+
+							<label class="field">#ui.charmenu.background</label>
+							<TextEntry class="multiline" Multiline=@true Value:bind=@DraftBackground MaxLength=@(State.Rules.BackgroundMaxLength) />
+
+							@if ( FormError is not null )
+							{
+								<label class="form-error">@T( FormError, FormErrorArgs )</label>
+							}
+
+							<div class="actions">
+								<Button class="secondary" Text="#ui.charmenu.cancel" onclick=@(() => View = MenuView.List) />
+								<Button class="primary" Text="#ui.charmenu.create" onclick=@SubmitCreate />
+							</div>
+						</div>
+					</div>
+				}
+				else if ( View == MenuView.Options )
+				{
+					<div class="body options-view">
+						<label class="section">#ui.options.section.ui</label>
+
+						<div class="opt-row">
+							<div class="opt-info">
+								<label class="opt-title">#ui.options.chat_size</label>
+								<label class="opt-desc">#ui.options.chat_size_desc</label>
+							</div>
+							<div class="seg-group">
+								<div class="seg @(ChatSize == 13 ? "active" : "")" onclick=@(() => SetChatSize( 13 ))><label>#ui.options.size_small</label></div>
+								<div class="seg @(ChatSize == 15 ? "active" : "")" onclick=@(() => SetChatSize( 15 ))><label>#ui.options.size_normal</label></div>
+								<div class="seg @(ChatSize == 18 ? "active" : "")" onclick=@(() => SetChatSize( 18 ))><label>#ui.options.size_large</label></div>
+							</div>
+						</div>
+
+						<div class="opt-row">
+							<div class="opt-info">
+								<label class="opt-title">#ui.options.high_contrast</label>
+								<label class="opt-desc">#ui.options.high_contrast_desc</label>
+							</div>
+							<div class="toggle @(HighContrast ? "on" : "")" onclick=@ToggleHighContrast>
+								<label>@(HighContrast ? "#ui.options.on" : "#ui.options.off")</label>
+							</div>
+						</div>
+
+						<div class="opt-row">
+							<div class="opt-info">
+								<label class="opt-title">#ui.options.crosshair</label>
+								<label class="opt-desc">#ui.options.crosshair_desc</label>
+							</div>
+							<div class="toggle @(ShowCrosshair ? "on" : "")" onclick=@ToggleCrosshair>
+								<label>@(ShowCrosshair ? "#ui.options.on" : "#ui.options.off")</label>
+							</div>
+						</div>
+
+						<label class="section">#ui.options.section.atmosphere</label>
+
+						<div class="opt-row">
+							<div class="opt-info">
+								<label class="opt-title">#ui.options.post_process</label>
+								<label class="opt-desc">#ui.options.post_process_desc</label>
+							</div>
+							<div class="toggle @(PostProcessOn ? "on" : "")" onclick=@TogglePostProcess>
+								<label>@(PostProcessOn ? "#ui.options.on" : "#ui.options.off")</label>
+							</div>
+						</div>
+
+						<div class="opt-row">
+							<div class="opt-info">
+								<label class="opt-title">#ui.options.ambient_volume</label>
+								<label class="opt-desc">#ui.options.ambient_volume_desc</label>
+							</div>
+							<div class="seg-group">
+								<div class="seg @(AmbientStep == 0 ? "active" : "")" onclick=@(() => SetAmbientVolume( 0f ))><label>0%</label></div>
+								<div class="seg @(AmbientStep == 25 ? "active" : "")" onclick=@(() => SetAmbientVolume( 0.25f ))><label>25%</label></div>
+								<div class="seg @(AmbientStep == 50 ? "active" : "")" onclick=@(() => SetAmbientVolume( 0.50f ))><label>50%</label></div>
+								<div class="seg @(AmbientStep == 75 ? "active" : "")" onclick=@(() => SetAmbientVolume( 0.75f ))><label>75%</label></div>
+								<div class="seg @(AmbientStep == 100 ? "active" : "")" onclick=@(() => SetAmbientVolume( 1f ))><label>100%</label></div>
+							</div>
+						</div>
+					</div>
+				}
+				else if ( View == MenuView.Rules )
+				{
+					<div class="body rules-view">
+						<label class="section">#ui.rules.section.pillars</label>
+						<div class="rule-card">
+							<label class="rule-num">01</label>
+							<div class="rule-body">
+								<label class="rule-title">#ui.rules.p1.title</label>
+								<label class="rule-text">#ui.rules.p1.text</label>
+							</div>
+						</div>
+						<div class="rule-card">
+							<label class="rule-num">02</label>
+							<div class="rule-body">
+								<label class="rule-title">#ui.rules.p2.title</label>
+								<label class="rule-text">#ui.rules.p2.text</label>
+							</div>
+						</div>
+						<div class="rule-card">
+							<label class="rule-num">03</label>
+							<div class="rule-body">
+								<label class="rule-title">#ui.rules.p3.title</label>
+								<label class="rule-text">#ui.rules.p3.text</label>
+							</div>
+						</div>
+
+						<label class="section">#ui.rules.section.keys</label>
+						<div class="keys-grid">
+							<div class="key-row"><label class="kbd">ENT</label><label class="kdesc">#ui.rules.key.chat</label></div>
+							<div class="key-row"><label class="kbd">U</label><label class="kdesc">#ui.rules.key.ooc</label></div>
+							<div class="key-row"><label class="kbd">I</label><label class="kdesc">#ui.rules.key.inventory</label></div>
+							<div class="key-row"><label class="kbd">E</label><label class="kdesc">#ui.rules.key.interact</label></div>
+							<div class="key-row"><label class="kbd">B</label><label class="kdesc">#ui.rules.key.weapon</label></div>
+							<div class="key-row"><label class="kbd">TAB</label><label class="kdesc">#ui.rules.key.scoreboard</label></div>
+							<div class="key-row"><label class="kbd">V</label><label class="kdesc">#ui.rules.key.voice</label></div>
+							<div class="key-row"><label class="kbd">ALT</label><label class="kdesc">#ui.rules.key.wallet</label></div>
+						</div>
+					</div>
+				}
+				else if ( State is not null )
+				{
+					<div class="body list">
+						@if ( State.Characters.Count == 0 )
+						{
+							<label class="empty">#ui.charmenu.empty</label>
 						}
 
-						@if ( DraftFactionDefinition is not null )
+						@foreach ( var character in State.Characters )
 						{
-							<label class="section">#ui.charmenu.model</label>
-							<div class="models">
-								@foreach ( var model in DraftFactionDefinition.Models )
+							var faction = FindFaction( character.Faction );
+							<div class="card @(SelectedId == character.Id ? "selected" : "") @(character.IsDeleted ? "deleted" : "")"
+								 style="border-left: 3px solid @(faction?.Color.Hex ?? "#666666");" onclick=@(() => Select( character.Id ))>
+								<div class="card-head">
+									<label class="name">@character.Name</label>
+									<label class="faction">@T( faction?.DisplayName ?? character.Faction )@RankLabel( faction, character.Rank )</label>
+								</div>
+								<label class="desc">@Excerpt( character.Description )</label>
+
+								@if ( character.IsDeleted )
 								{
-									if ( model is null )
-										continue;
-									<div class="model @(DraftModel == model.ResourcePath ? "selected" : "")" onclick=@(() => DraftModel = model.ResourcePath)>
-										<label>@ModelLabel( model.ResourcePath )</label>
+									<div class="card-foot">
+										<label class="reason">@T( "ui.charmenu.deleted_until", Args( "Date", Local( character.RestorableUntil ) ) )</label>
+										<Button class="secondary" Text="#ui.charmenu.restore" onclick=@(() => CharacterNet.RequestRestore( character.Id.ToString() )) />
+									</div>
+								}
+								else if ( SelectedId == character.Id )
+								{
+									<div class="card-foot">
+										@if ( character.LockReason is not null )
+										{
+											<label class="reason">@T( character.LockReason )</label>
+										}
+										else
+										{
+											<Button class="primary" Text="#ui.charmenu.play" onclick=@(() => CharacterNet.RequestPlay( character.Id.ToString() )) />
+										}
+
+										@if ( ConfirmDeleteId == character.Id )
+										{
+											<label class="reason">#ui.charmenu.confirm_delete</label>
+											<Button class="danger" Text="#ui.charmenu.delete_confirm" onclick=@(() => ConfirmDelete( character.Id )) />
+											<Button class="secondary" Text="#ui.charmenu.cancel" onclick=@(() => ConfirmDeleteId = Guid.Empty) />
+										}
+										else
+										{
+											<Button class="danger" Text="#ui.charmenu.delete" onclick=@(() => ConfirmDeleteId = character.Id) />
+										}
 									</div>
 								}
 							</div>
 						}
 					</div>
 
-					<div class="column form">
-						<label class="section">#ui.charmenu.identity</label>
-						<label class="field">@T( "ui.charmenu.name", Limits( "Min", State.Rules.NameMinLength, "Max", State.Rules.NameMaxLength ) )</label>
-						<TextEntry Value:bind=@DraftName MaxLength=@(State.Rules.NameMaxLength) />
+					<div class="footer">
+						<label class="slots">@T( "ui.charmenu.slots", Args( "Free", State.FreeSlots.ToString(), "Total", State.Slots.ToString() ) )</label>
+						<Button class="primary" Text="#ui.charmenu.new" onclick=@OpenCreate />
+					</div>
+				}
+			</div>
 
-						<label class="field">@T( "ui.charmenu.description", Limits( "Min", State.Rules.DescriptionMinLength, "Max", State.Rules.DescriptionMaxLength ) ) (@DraftDescription.Length)</label>
-						<TextEntry class="multiline" Multiline=@true Value:bind=@DraftDescription MaxLength=@(State.Rules.DescriptionMaxLength) />
-
-						<div class="row">
-							<div class="small">
-								<label class="field">@T( "ui.charmenu.age", Limits( "Min", State.Rules.AgeMin, "Max", State.Rules.AgeMax ) )</label>
-								<TextEntry Numeric=@true Value:bind=@DraftAge />
-							</div>
-							<div class="small">
-								<label class="field">@T( "ui.charmenu.height", Limits( "Min", State.Rules.HeightMinCm, "Max", State.Rules.HeightMaxCm ) )</label>
-								<TextEntry Numeric=@true Value:bind=@DraftHeight />
-							</div>
-						</div>
-
-						<label class="field">#ui.charmenu.background</label>
-						<TextEntry class="multiline" Multiline=@true Value:bind=@DraftBackground MaxLength=@(State.Rules.BackgroundMaxLength) />
-
-						@if ( FormError is not null )
-						{
-							<label class="form-error">@T( FormError, FormErrorArgs )</label>
-						}
-
-						<div class="actions">
-							<Button class="secondary" Text="#ui.charmenu.cancel" onclick=@(() => View = MenuView.List) />
-							<Button class="primary" Text="#ui.charmenu.create" onclick=@SubmitCreate />
+			<div class="showcase">
+				@if ( !string.IsNullOrWhiteSpace( PreviewModelPath ) )
+				{
+					<div class="preview-stage">
+						<CharacterPreviewPanel ModelPath=@PreviewModelPath />
+						<div class="preview-caption">
+							<label class="preview-name">@PreviewTitle</label>
+							<label class="preview-sub">@PreviewSubtitle</label>
+							<label class="preview-hint">#ui.charmenu.preview_hint</label>
 						</div>
 					</div>
-				</div>
-			}
-			else
-			{
-				<div class="list">
-					@if ( State.Characters.Count == 0 )
-					{
-						<label class="empty">#ui.charmenu.empty</label>
-					}
-
-					@foreach ( var character in State.Characters )
-					{
-						var faction = FindFaction( character.Faction );
-						<div class="card @(SelectedId == character.Id ? "selected" : "") @(character.IsDeleted ? "deleted" : "")"
-							 style="border-left: 4px solid @(faction?.Color.Hex ?? "#666666");" onclick=@(() => Select( character.Id ))>
-							<div class="card-head">
-								<label class="name">@character.Name</label>
-								<label class="faction">@T( faction?.DisplayName ?? character.Faction )@RankLabel( faction, character.Rank )</label>
-							</div>
-							<label class="desc">@Excerpt( character.Description )</label>
-
-							@if ( character.IsDeleted )
-							{
-								<div class="card-foot">
-									<label class="reason">@T( "ui.charmenu.deleted_until", Args( "Date", Local( character.RestorableUntil ) ) )</label>
-									<Button class="secondary" Text="#ui.charmenu.restore" onclick=@(() => CharacterNet.RequestRestore( character.Id.ToString() )) />
-								</div>
-							}
-							else if ( SelectedId == character.Id )
-							{
-								<div class="card-foot">
-									@if ( character.LockReason is not null )
-									{
-										<label class="reason">@T( character.LockReason )</label>
-									}
-									else
-									{
-										<Button class="primary" Text="#ui.charmenu.play" onclick=@(() => CharacterNet.RequestPlay( character.Id.ToString() )) />
-									}
-
-									@if ( ConfirmDeleteId == character.Id )
-									{
-										<label class="reason">#ui.charmenu.confirm_delete</label>
-										<Button class="danger" Text="#ui.charmenu.delete_confirm" onclick=@(() => ConfirmDelete( character.Id )) />
-										<Button class="secondary" Text="#ui.charmenu.cancel" onclick=@(() => ConfirmDeleteId = Guid.Empty) />
-									}
-									else
-									{
-										<Button class="danger" Text="#ui.charmenu.delete" onclick=@(() => ConfirmDeleteId = character.Id) />
-									}
-								</div>
-							}
-						</div>
-					}
-				</div>
-
-				<div class="footer">
-					<label class="slots">@T( "ui.charmenu.slots", Args( "Free", State.FreeSlots.ToString(), "Total", State.Slots.ToString() ) )</label>
-					<Button class="primary" Text="#ui.charmenu.new" onclick=@OpenCreate />
-				</div>
-			}
+				}
+			</div>
 		</div>
 	}
 </root>

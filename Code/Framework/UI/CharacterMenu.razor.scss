@@ -1,11 +1,14 @@
-// Citizen palette (docs/07-ui-ux.md §2): desaturated greys and beiges, sober type.
-$bg: rgba( 14, 15, 16, 0.94 );
-$panel: rgba( 32, 34, 35, 0.95 );
-$panel-hover: rgba( 46, 48, 49, 0.95 );
-$text: #e8e4d8;
-$muted: #9e9985;
+// Helix Moderne palette (docs/07-ui-ux.md §2): frosted dark glass, fine bureaucratic borders, warm sand accent.
+$glass: rgba( 11, 13, 16, 0.86 );
+$glass-hc: rgba( 7, 9, 11, 0.96 );
+$panel: rgba( 24, 27, 31, 0.72 );
+$panel-hover: rgba( 36, 40, 46, 0.85 );
+$border: rgba( 200, 185, 138, 0.24 );
+$border-subtle: rgba( 255, 255, 255, 0.08 );
+$text: #eae6da;
+$muted: #9b9685;
 $accent: #c8b98a;
-$danger: #c0503a;
+$danger: #c85240;
 
 CharacterMenu {
 	position: absolute;
@@ -13,8 +16,6 @@ CharacterMenu {
 	top: 0;
 	right: 0;
 	bottom: 0;
-	justify-content: center;
-	align-items: center;
 	font-family: Poppins;
 	color: $text;
 	z-index: 50;
@@ -25,128 +26,218 @@ CharacterMenu {
 
 	&.open {
 		pointer-events: all;
-		background-color: rgba( 0, 0, 0, 0.55 );
 	}
 
-	.frame {
-		width: 1100px;
-		max-width: 94%;
-		height: 82%;
+	&.high-contrast .sidebar {
+		background-color: $glass-hc;
+		border-right-color: rgba( 200, 185, 138, 0.55 );
+	}
+
+	.menu-scrim {
+		position: absolute;
+		left: 0;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		background: linear-gradient( to right, rgba( 7, 9, 12, 0.84 ) 0%, rgba( 7, 9, 12, 0.52 ) 48%, rgba( 7, 9, 12, 0.16 ) 100% );
+		pointer-events: none;
+	}
+
+	.menu-shell {
+		position: absolute;
+		left: 0;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		flex-direction: row;
+	}
+
+	.sidebar {
+		width: 560px;
+		height: 100%;
 		flex-direction: column;
-		background-color: $bg;
-		padding: 28px 32px;
-		gap: 18px;
-		transition: opacity 0.2s ease;
+		background-color: $glass;
+		backdrop-filter: blur( 16px );
+		border-right: 1px solid $border;
+		padding: 32px 30px 24px 32px;
+		gap: 16px;
+		box-shadow: 16px 0 48px rgba( 0, 0, 0, 0.55 );
+		transition: width 0.2s ease-out, opacity 0.2s ease-out;
+
+		&.wide {
+			width: 780px;
+		}
 
 		&:intro {
 			opacity: 0;
+			transform: translateX( -16px );
 		}
 	}
 
-	.header {
+	.brand {
 		flex-direction: column;
+		gap: 3px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid $border-subtle;
 
-		.title {
-			font-size: 30px;
-			font-weight: 700;
+		.eyebrow {
+			font-family: Consolas, monospace;
+			font-size: 11px;
+			letter-spacing: 2.5px;
+			text-transform: uppercase;
 			color: $accent;
 		}
 
+		.title {
+			font-size: 26px;
+			font-weight: 700;
+			letter-spacing: 0.4px;
+			color: $text;
+		}
+
 		.subtitle {
-			font-size: 15px;
+			font-size: 13px;
 			color: $muted;
 		}
 	}
 
+	.nav {
+		flex-direction: row;
+		gap: 4px;
+		border-bottom: 1px solid $border-subtle;
+
+		.nav-item {
+			padding: 8px 14px;
+			font-family: Consolas, monospace;
+			font-size: 11px;
+			font-weight: 700;
+			letter-spacing: 1.3px;
+			text-transform: uppercase;
+			color: $muted;
+			border-bottom: 2px solid transparent;
+			cursor: pointer;
+			transition: color 0.12s ease, border-color 0.12s ease;
+
+			&:hover {
+				color: $text;
+			}
+
+			&.active {
+				color: $accent;
+				border-bottom-color: $accent;
+			}
+		}
+	}
+
+	.body {
+		flex-grow: 1;
+		flex-direction: column;
+		overflow: hidden;
+	}
+
 	.waiting, .empty {
 		color: $muted;
-		font-size: 16px;
+		font-size: 14px;
+		padding: 16px 0;
 	}
 
 	.section {
-		font-size: 13px;
+		font-family: Consolas, monospace;
+		font-size: 11px;
 		font-weight: 700;
-		color: $muted;
+		letter-spacing: 1.8px;
+		color: $accent;
 		text-transform: uppercase;
 		margin-top: 6px;
+		margin-bottom: 4px;
 	}
 
 	.list {
-		flex-direction: column;
-		flex-grow: 1;
 		gap: 10px;
-		overflow: scroll;
+		overflow-y: scroll;
+		padding-right: 4px;
 	}
 
 	.card {
 		flex-direction: column;
 		flex-shrink: 0;
-		padding: 12px 16px;
+		padding: 13px 15px;
 		background-color: $panel;
+		border: 1px solid rgba( 255, 255, 255, 0.06 );
 		gap: 6px;
 		cursor: pointer;
+		transition: background-color 0.12s ease, border-color 0.12s ease;
 
 		&:hover {
 			background-color: $panel-hover;
+			border-color: rgba( 255, 255, 255, 0.14 );
 		}
 
 		&.selected {
-			background-color: $panel-hover;
-			border: 1px solid $accent;
+			background-color: rgba( 200, 185, 138, 0.12 );
+			border-color: rgba( 200, 185, 138, 0.45 );
 		}
 
 		&.deleted {
-			opacity: 0.6;
+			opacity: 0.58;
 		}
 
 		.card-head {
 			justify-content: space-between;
 			align-items: center;
+			gap: 8px;
 		}
 
 		.name {
-			font-size: 19px;
+			font-size: 17px;
 			font-weight: 700;
+			color: $text;
 		}
 
 		.faction {
-			font-size: 14px;
-			color: $muted;
+			font-family: Consolas, monospace;
+			font-size: 11px;
+			letter-spacing: 0.6px;
+			color: $accent;
 		}
 
 		.desc {
-			font-size: 14px;
-			color: #c9c4b6;
+			font-size: 13px;
+			color: #c8c3b4;
 			white-space: normal;
 		}
 
 		.card-foot {
 			align-items: center;
-			gap: 10px;
-			margin-top: 4px;
+			gap: 8px;
+			margin-top: 6px;
+			flex-wrap: wrap;
 		}
 	}
 
 	.reason {
-		font-size: 13px;
-		color: $danger;
+		font-size: 12px;
+		color: #e47d6c;
 		white-space: normal;
 	}
 
 	.footer {
 		justify-content: space-between;
 		align-items: center;
+		padding-top: 12px;
+		border-top: 1px solid $border-subtle;
+		flex-shrink: 0;
 
 		.slots {
+			font-family: Consolas, monospace;
 			color: $muted;
-			font-size: 14px;
+			font-size: 12px;
 		}
 	}
 
 	.create {
-		flex-grow: 1;
-		gap: 24px;
-		overflow: hidden;
+		flex-direction: row;
+		gap: 20px;
 	}
 
 	.column {
@@ -154,14 +245,16 @@ CharacterMenu {
 		flex-basis: 0;
 		flex-grow: 1;
 		gap: 8px;
-		overflow: scroll;
+		overflow-y: scroll;
+		padding-right: 4px;
 	}
 
 	.faction {
 		flex-direction: column;
 		flex-shrink: 0;
-		padding: 10px 14px;
+		padding: 10px 13px;
 		background-color: $panel;
+		border: 1px solid rgba( 255, 255, 255, 0.06 );
 		cursor: pointer;
 
 		&:hover {
@@ -169,7 +262,8 @@ CharacterMenu {
 		}
 
 		&.selected {
-			border: 1px solid $accent;
+			background-color: rgba( 200, 185, 138, 0.12 );
+			border-color: rgba( 200, 185, 138, 0.5 );
 		}
 
 		&.denied {
@@ -177,64 +271,68 @@ CharacterMenu {
 		}
 
 		.name {
-			font-size: 17px;
+			font-size: 15px;
 			font-weight: 700;
 		}
 
 		.desc {
-			font-size: 13px;
-			color: #c9c4b6;
+			font-size: 12px;
+			color: #c8c3b4;
 			white-space: normal;
 		}
 	}
 
 	.models {
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 6px;
 	}
 
 	.model {
-		padding: 8px 12px;
+		padding: 6px 11px;
 		background-color: $panel;
+		border: 1px solid rgba( 255, 255, 255, 0.08 );
 		cursor: pointer;
-		font-size: 14px;
+		font-family: Consolas, monospace;
+		font-size: 12px;
 
 		&:hover {
 			background-color: $panel-hover;
 		}
 
 		&.selected {
-			border: 1px solid $accent;
+			border-color: $accent;
+			color: $accent;
+			background-color: rgba( 200, 185, 138, 0.14 );
 		}
 	}
 
 	.field {
-		font-size: 13px;
+		font-size: 12px;
 		color: $muted;
 		margin-top: 4px;
 	}
 
 	TextEntry {
 		flex-shrink: 0;
-		background-color: rgba( 255, 255, 255, 0.06 );
+		background-color: rgba( 0, 0, 0, 0.34 );
 		border: 1px solid rgba( 255, 255, 255, 0.12 );
 		padding: 8px 10px;
-		font-size: 15px;
+		font-size: 14px;
 		color: $text;
 		width: 100%;
 
 		&.multiline {
-			min-height: 90px;
+			min-height: 82px;
 			white-space: normal;
 		}
 
 		&:focus {
-			border: 1px solid $accent;
+			border-color: $accent;
 		}
 	}
 
 	.row {
-		gap: 12px;
+		gap: 10px;
 		flex-shrink: 0;
 
 		.small {
@@ -244,24 +342,239 @@ CharacterMenu {
 	}
 
 	.form-error {
-		color: $danger;
-		font-size: 14px;
+		color: #e47d6c;
+		font-size: 13px;
 		white-space: normal;
 	}
 
 	.actions {
 		justify-content: flex-end;
-		gap: 10px;
+		gap: 8px;
 		margin-top: 8px;
 		flex-shrink: 0;
 	}
 
+	// Options tab
+	.options-view {
+		gap: 10px;
+		overflow-y: scroll;
+		padding-right: 4px;
+	}
+
+	.opt-row {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+		gap: 12px;
+		padding: 11px 14px;
+		background-color: $panel;
+		border: 1px solid rgba( 255, 255, 255, 0.06 );
+		flex-shrink: 0;
+
+		.opt-info {
+			flex-direction: column;
+			gap: 2px;
+			flex-grow: 1;
+
+			.opt-title {
+				font-size: 13px;
+				font-weight: 600;
+				color: $text;
+			}
+
+			.opt-desc {
+				font-size: 11px;
+				color: $muted;
+				white-space: normal;
+			}
+		}
+	}
+
+	.seg-group {
+		flex-direction: row;
+		gap: 3px;
+		flex-shrink: 0;
+
+		.seg {
+			padding: 5px 9px;
+			background-color: rgba( 0, 0, 0, 0.3 );
+			border: 1px solid rgba( 255, 255, 255, 0.1 );
+			font-family: Consolas, monospace;
+			font-size: 11px;
+			color: $muted;
+			cursor: pointer;
+
+			&:hover {
+				color: $text;
+			}
+
+			&.active {
+				background-color: $accent;
+				border-color: $accent;
+				color: #141517;
+				font-weight: 700;
+			}
+		}
+	}
+
+	.toggle {
+		padding: 5px 14px;
+		background-color: rgba( 0, 0, 0, 0.3 );
+		border: 1px solid rgba( 255, 255, 255, 0.14 );
+		font-family: Consolas, monospace;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 1px;
+		color: $muted;
+		cursor: pointer;
+		flex-shrink: 0;
+
+		&.on {
+			background-color: rgba( 200, 185, 138, 0.2 );
+			border-color: $accent;
+			color: $accent;
+		}
+	}
+
+	// Rules tab
+	.rules-view {
+		gap: 8px;
+		overflow-y: scroll;
+		padding-right: 4px;
+	}
+
+	.rule-card {
+		flex-direction: row;
+		gap: 12px;
+		padding: 10px 13px;
+		background-color: $panel;
+		border: 1px solid rgba( 255, 255, 255, 0.06 );
+		border-left: 2px solid $accent;
+		flex-shrink: 0;
+
+		.rule-num {
+			font-family: Consolas, monospace;
+			font-size: 14px;
+			font-weight: 700;
+			color: $accent;
+			flex-shrink: 0;
+		}
+
+		.rule-body {
+			flex-direction: column;
+			gap: 2px;
+
+			.rule-title {
+				font-size: 13px;
+				font-weight: 700;
+				color: $text;
+			}
+
+			.rule-text {
+				font-size: 12px;
+				color: #c8c3b4;
+				white-space: normal;
+			}
+		}
+	}
+
+	.keys-grid {
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 6px;
+		flex-shrink: 0;
+
+		.key-row {
+			width: 48%;
+			flex-direction: row;
+			align-items: center;
+			gap: 8px;
+			padding: 6px 10px;
+			background-color: $panel;
+			border: 1px solid rgba( 255, 255, 255, 0.05 );
+
+			.kbd {
+				min-width: 38px;
+				padding: 2px 6px;
+				text-align: center;
+				font-family: Consolas, monospace;
+				font-size: 10px;
+				font-weight: 700;
+				color: #141517;
+				background-color: $accent;
+			}
+
+			.kdesc {
+				font-size: 12px;
+				color: $text;
+			}
+		}
+	}
+
+	// Right 3D showcase area
+	.showcase {
+		flex-grow: 1;
+		height: 100%;
+		justify-content: center;
+		align-items: center;
+		padding: 36px;
+	}
+
+	.preview-stage {
+		width: 460px;
+		height: 82%;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-end;
+		position: relative;
+
+		.char-preview-scene {
+			width: 100%;
+			flex-grow: 1;
+			cursor: grab;
+		}
+
+		.preview-caption {
+			width: 100%;
+			flex-direction: column;
+			align-items: center;
+			gap: 3px;
+			padding: 12px 18px;
+			background-color: rgba( 11, 13, 16, 0.72 );
+			backdrop-filter: blur( 10px );
+			border: 1px solid $border;
+			border-top: 2px solid $accent;
+
+			.preview-name {
+				font-size: 18px;
+				font-weight: 700;
+				color: $text;
+			}
+
+			.preview-sub {
+				font-family: Consolas, monospace;
+				font-size: 11px;
+				letter-spacing: 1px;
+				text-transform: uppercase;
+				color: $accent;
+			}
+
+			.preview-hint {
+				font-family: Consolas, monospace;
+				font-size: 10px;
+				color: $muted;
+				margin-top: 2px;
+			}
+		}
+	}
+
 	Button {
-		padding: 8px 18px;
-		font-size: 15px;
+		padding: 7px 16px;
+		font-size: 13px;
 		font-weight: 600;
 		cursor: pointer;
 		background-color: rgba( 255, 255, 255, 0.08 );
+		border: 1px solid rgba( 255, 255, 255, 0.12 );
 		color: $text;
 
 		&:hover {
@@ -270,19 +583,21 @@ CharacterMenu {
 
 		&.primary {
 			background-color: $accent;
-			color: #1a1a1a;
+			border-color: $accent;
+			color: #141517;
 
 			&:hover {
-				background-color: #ddd0a4;
+				background-color: #dcd0a4;
 			}
 		}
 
 		&.danger {
-			background-color: rgba( 192, 80, 58, 0.25 );
-			color: #f0b2a5;
+			background-color: rgba( 200, 82, 64, 0.22 );
+			border-color: rgba( 200, 82, 64, 0.5 );
+			color: #f4b6ab;
 
 			&:hover {
-				background-color: rgba( 192, 80, 58, 0.45 );
+				background-color: rgba( 200, 82, 64, 0.45 );
 			}
 		}
 	}
