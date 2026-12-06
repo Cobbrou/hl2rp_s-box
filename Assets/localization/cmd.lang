@@ -159,5 +159,9 @@
   "bol.help": {
     "fr": "Lister les avis de recherche (BOL) et anticitoyens actifs.",
     "en": "List active BOL notices and anticitizens."
+  },
+  "freq.help": {
+    "fr": "Afficher ou régler la fréquence de votre radio (/freq [100.0-999.9|combine]).",
+    "en": "View or tune your radio frequency (/freq [100.0-999.9|combine])."
   }
 }

@@ -24,6 +24,17 @@
   "tab.all": { "fr": "Tout", "en": "All" },
   "tab.ic": { "fr": "RP", "en": "IC" },
   "tab.ooc": { "fr": "HRP", "en": "OOC" },
+  "tab.radio": { "fr": "Radio", "en": "Radio" },
   "tab.staff": { "fr": "Staff", "en": "Staff" },
+  "hl2.radio": { "fr": "[RADIO {Freq}] {Name} : « {Text} »", "en": "[RADIO {Freq}] {Name}: \"{Text}\"" },
+  "hl2.radio_overheard": { "fr": "{Name} dit à la radio : « {Text} »", "en": "{Name} says into a radio: \"{Text}\"" },
+  "hl2.dispatch": { "fr": "[OVERWATCH DISPATCH] « {Text} »", "en": "[OVERWATCH DISPATCH] \"{Text}\"" },
+  "hl2.request": { "fr": "[REQUÊTE CITOYENNE] {Name} : « {Text} »", "en": "[CITIZEN REQUEST] {Name}: \"{Text}\"" },
+  "hl2.request_self": { "fr": "[REQUÊTE ENVOYÉE À LA PC] « {Text} »", "en": "[REQUEST SENT TO CP] \"{Text}\"" },
+  "hl2.voiceline": { "fr": "{Name} [VOCODER] : « {Text} »", "en": "{Name} [VOCODER]: \"{Text}\"" },
+  "help.hl2.radio": { "fr": "Parler sur la fréquence radio active (/r <message>)", "en": "Transmit on your active radio frequency (/r <message>)" },
+  "help.hl2.dispatch": { "fr": "Annonce globale Overwatch à toute la Cité (/dispatch <message>)", "en": "City-wide Overwatch announcement (/dispatch <message>)" },
+  "help.hl2.request": { "fr": "Envoyer une requête à la Protection Civile près d'un terminal (/request <message>)", "en": "Send a request to Civil Protection near a terminal (/request <message>)" },
+  "help.hl2.voiceline": { "fr": "Jouer une réplique vocale PC (/v <code|list>)", "en": "Play a Civil Protection voiceline (/v <code|list>)" },
   "placeholder": { "fr": "Parler… (/ pour les commandes, // hors RP)", "en": "Say something… (/ for commands, // out of character)" }
 }

@@ -1,0 +1,18 @@
+{
+    "BasePrice": 45,
+    "Id": "hl2.radio",
+    "Model": "models/dev/box.vmdl",
+    "Width": 1,
+    "BehaviorParams": {
+        "defaultFrequency": "100.0"
+    },
+    "WorldScale": 0.14,
+    "DisplayName": "#item.hl2.radio.name",
+    "Tint": "0.18,0.22,0.26,1",
+    "Description": "#item.hl2.radio.desc",
+    "Behavior": "Radio",
+    "Height": 1,
+    "Category": "tool",
+    "Flags": [],
+    "MaxStack": 1
+}

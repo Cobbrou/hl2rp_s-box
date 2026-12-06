@@ -187,6 +187,8 @@ public sealed class ChatService
 			deliver( recipient.Connection, BuildLine( message, recipient ) );
 		}
 
+		message.Class.OnSent?.Invoke( message, recipients );
+
 		lastSent[key] = now;
 		Log( message, character, recipients );
 		return CommandResult.Success();
@@ -212,6 +214,9 @@ public sealed class ChatService
 				var node = message.Class.ListenPermission!;
 				return online.Where( s => s == speaker || hasPermission( s, node ) ).ToList();
 
+			case ChatScope.Custom:
+				return message.Class.ResolveRecipients?.Invoke( message, online ) ?? new List<AccountSession> { speaker };
+
 			default:
 				var range = RangeOf( message.Class );
 				var from = origin!.WorldPosition;
@@ -233,11 +238,10 @@ public sealed class ChatService
 	ChatLine BuildLine( ChatMessage message, AccountSession recipient )
 	{
 		var isSpeaker = recipient == message.Speaker.Session;
-		var args = new Dictionary<string, string>( message.Args )
-		{
-			["Name"] = NameFor( message, recipient ),
-			["Text"] = message.Text
-		};
+		var args = new Dictionary<string, string>( message.Args );
+		if ( !args.ContainsKey( "Name" ) )
+			args["Name"] = NameFor( message, recipient );
+		args["Text"] = message.Text;
 
 		if ( message.Target is not null )
 			args["Target"] = message.Target.Connection.Name;

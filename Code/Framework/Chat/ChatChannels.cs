@@ -8,5 +8,6 @@ public static class ChatChannels
 {
 	public const string InCharacter = "ic";
 	public const string OutOfCharacter = "ooc";
+	public const string Radio = "radio";
 	public const string Staff = "staff";
 }

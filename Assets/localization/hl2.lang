@@ -110,5 +110,16 @@
   "terminal.hint": { "fr": "Échap ou clic à l'extérieur pour fermer", "en": "Esc or click outside to close" },
   "biosignal.active": { "fr": "BIOSIGNAL ACTIF", "en": "BIOSIGNAL ACTIVE" },
   "biosignal.unconscious": { "fr": "SIGNAL FAIBLE (INCONSCIENT)", "en": "WEAK SIGNAL (UNCONSCIOUS)" },
-  "biosignal.lost": { "fr": "BIOSIGNAL PERDU", "en": "BIOSIGNAL LOST" }
+  "biosignal.lost": { "fr": "BIOSIGNAL PERDU", "en": "BIOSIGNAL LOST" },
+  "radio.turn_on": { "fr": "Allumer la radio", "en": "Turn radio on" },
+  "radio.turn_off": { "fr": "Éteindre la radio", "en": "Turn radio off" },
+  "radio.on": { "fr": "Allumée", "en": "On" },
+  "radio.off": { "fr": "Éteinte", "en": "Off" },
+  "radio.tip_power": { "fr": "Alimentation", "en": "Power" },
+  "radio.tip_freq": { "fr": "Fréquence", "en": "Frequency" },
+  "radio.turned_on": { "fr": "Radio allumée ({Freq} MHz).", "en": "Radio powered on ({Freq} MHz)." },
+  "radio.turned_off": { "fr": "Radio éteinte.", "en": "Radio powered off." },
+  "radio.tuned": { "fr": "Fréquence radio réglée sur {Freq}.", "en": "Radio tuned to {Freq}." },
+  "radio.current_freq": { "fr": "Fréquence radio active : {Freq}.", "en": "Active radio frequency: {Freq}." },
+  "voiceline.list": { "fr": "Codes de répliques PC : {Codes}", "en": "CP voiceline codes: {Codes}" }
 }

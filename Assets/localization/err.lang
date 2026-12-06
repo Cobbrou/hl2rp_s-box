@@ -467,5 +467,25 @@
   "hl2.terminal.denied": {
     "fr": "Accès refusé : accréditation Combine requise.",
     "en": "Access denied: Combine clearance required."
+  },
+  "hl2.no_radio": {
+    "fr": "Vous ne portez aucune radio allumée.",
+    "en": "You are not carrying a powered-on radio."
+  },
+  "hl2.radio_encrypted": {
+    "fr": "La fréquence tactique Combine est chiffrée et réservée à la Protection Civile.",
+    "en": "The Combine tactical frequency is encrypted for Civil Protection only."
+  },
+  "hl2.bad_frequency": {
+    "fr": "Fréquence invalide. Utilisez une valeur entre 100.0 et 999.9 (ou 'combine' pour la PC).",
+    "en": "Invalid frequency. Use a value between 100.0 and 999.9 (or 'combine' for CP)."
+  },
+  "hl2.request_need_terminal": {
+    "fr": "Vous devez vous trouver près d'un terminal citoyen pour envoyer une requête (/request).",
+    "en": "You must stand near a citizen terminal to send a /request."
+  },
+  "hl2.voiceline_unknown": {
+    "fr": "Réplique inconnue « {Code} ». Codes disponibles : {Codes}",
+    "en": "Unknown voiceline \"{Code}\". Available codes: {Codes}"
   }
 }

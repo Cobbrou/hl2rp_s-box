@@ -64,6 +64,10 @@ public sealed partial class Chatbox
 			yield return ChatChannels.InCharacter;
 			yield return ChatChannels.OutOfCharacter;
 
+			if ( (Client?.Commands.Any( c => c.Channel == ChatChannels.Radio ) ?? false)
+				|| (Client?.Lines.Any( l => l.Channel == ChatChannels.Radio ) ?? false) )
+				yield return ChatChannels.Radio;
+
 			// The host only lists the staff class to players allowed to use it.
 			if ( Client?.Commands.Any( c => c.Channel == ChatChannels.Staff ) ?? false )
 				yield return ChatChannels.Staff;

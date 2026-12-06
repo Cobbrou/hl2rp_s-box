@@ -23,5 +23,10 @@ public enum ChatScope
 	/// <summary>
 	/// The speaker and every player holding <see cref="ChatClass.ListenPermission"/>.
 	/// </summary>
-	Permission
+	Permission,
+
+	/// <summary>
+	/// Recipients computed on the host by <see cref="ChatClass.ResolveRecipients"/> (e.g. radio frequencies).
+	/// </summary>
+	Custom
 }

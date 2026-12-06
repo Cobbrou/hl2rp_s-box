@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using Nexus.Accounts;
 
 namespace Nexus.Chat;
 
@@ -107,6 +108,16 @@ public sealed class ChatClass
 	/// Return an error localization key to refuse, or null.
 	/// </summary>
 	public Func<ChatMessage, string?>? Prepare { get; init; }
+
+	/// <summary>
+	/// Host-side recipient selector for <see cref="ChatScope.Custom"/> classes (e.g. radio frequencies, dispatch relays).
+	/// </summary>
+	public Func<ChatMessage, IReadOnlyList<AccountSession>, List<AccountSession>>? ResolveRecipients { get; init; }
+
+	/// <summary>
+	/// Optional host-side callback fired after delivery (e.g. to play audio cues or push HUD alerts).
+	/// </summary>
+	public Action<ChatMessage, IReadOnlyList<AccountSession>>? OnSent { get; init; }
 
 	/// <summary>
 	/// <c>/y &lt;text&gt;</c>, or the prefix when the class has no command.
