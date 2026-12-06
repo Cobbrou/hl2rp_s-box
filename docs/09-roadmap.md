@@ -104,7 +104,7 @@ Chaque jalon se termine par des **critères d'acceptation** testables à plusieu
 ### Raccords fonctionnels et dette M0 → M5
 - [ ] *(M0)* Contrôles de cohérence de mouvement côté hôte (vitesse max / téléportation suspecte journalisés, ADR 0001 §4)
 - [x] *(M0)* Sauvegarde résiliente dans `JsonFileProvider` (copie `.bak` avant écrasement pour limiter le risque de troncature sur crash) + nettoyage ou clarification du rôle de `menu.scene` — écriture en deux temps `{doc}.bak` puis `{doc}`, relecture qui restaure depuis le `.bak` un document absent ou tronqué (l'abîmé est gardé en `.corrupt`), suppression des deux fichiers ; `menu.scene` supprimée (inutilisée)
-- [ ] *(M1)* Commandes de promotion en RP (`/promote`, `/demote`) exploitant `RankDefinition.CanPromoteUpToOrder` (déjà configuré sur `dvl` et `sec`)
+- [x] *(M1)* Commandes de promotion en RP (`/promote`, `/demote`) exploitant `RankDefinition.CanPromoteUpToOrder` (déjà configuré sur `dvl` et `sec`) — `RankPromotion` (règles pures + tests), `CharacterService.ChangeRankInCharacter`, cible regardée ou nommée, logs `character.rank.promoted` / `.demoted`
 - [ ] *(M1)* Se présenter à toutes les personnes à portée de voix (`/introduce` de zone) + menu personnage `F1` (infos, modification de la description, reconnaissances)
 - [ ] *(M1)* Règles du serveur configurables depuis `FileSystem.Data` avec acceptation obligatoire au premier lancement + récapitulatif CID dans la création de personnage
 - [ ] *(M2)* Indicateur 3D au-dessus de la tête (« en train d'écrire / de parler »), son discret à la mention de son nom en chat, commandes de modération chat (mute OOC, toggle OOC global)

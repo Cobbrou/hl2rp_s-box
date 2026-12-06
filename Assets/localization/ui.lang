@@ -48,6 +48,8 @@
   "character.no_class": { "fr": "aucune", "en": "none" },
   "character.faction_changed": { "fr": "Votre personnage appartient maintenant à la faction {Faction}.", "en": "Your character now belongs to the {Faction} faction." },
   "character.rank_changed": { "fr": "Votre personnage a maintenant le rang {Rank}.", "en": "Your character now has the rank {Rank}." },
+  "character.promoted": { "fr": "Vous êtes promu au rang {Rank}.", "en": "You have been promoted to {Rank}." },
+  "character.demoted": { "fr": "Vous êtes rétrogradé au rang {Rank}.", "en": "You have been demoted to {Rank}." },
   "character.class_changed": { "fr": "Classe de votre personnage : {Class}.", "en": "Your character's class: {Class}." },
   "whitelist.granted": { "fr": "Vous avez maintenant accès à la faction {Faction}.", "en": "You now have access to the {Faction} faction." },
   "whitelist.revoked": { "fr": "Votre accès à la faction {Faction} a été retiré.", "en": "Your access to the {Faction} faction was revoked." },

@@ -568,6 +568,33 @@ public sealed class CharacterService
 		if ( faction is null || rank is null )
 			return CharacterResult.Fail( "err.character.unknown_rank", new() { ["Value"] = rankId, ["Values"] = string.Join( ", ", faction?.Ranks.OrderBy( r => r.Order ).Select( r => r.Id ) ?? Enumerable.Empty<string>() ) } );
 
+		await ApplyRank( character, rank, issuer, "admin.character.rank" );
+		return CharacterResult.Success( character, "cmd.setrank.done", new() { ["Name"] = DisplayName( character ), ["Rank"] = rank.DisplayName } );
+	}
+
+	/// <summary>
+	/// In-character promotion or demotion of <paramref name="target"/> by <paramref name="issuer"/>, one rank at a time,
+	/// within the authority of the issuer's rank (<see cref="RankPromotion"/>). Both must play a character of the same faction.
+	/// </summary>
+	public async Task<CharacterResult> ChangeRankInCharacter( CharacterRecord issuer, CharacterRecord target, bool promote, LogActor issuerActor )
+	{
+		if ( issuer.Id == target.Id )
+			return CharacterResult.Fail( "err.promote.self" );
+
+		var faction = factions.Get( issuer.Faction );
+		if ( faction is null || !string.Equals( issuer.Faction, target.Faction, StringComparison.OrdinalIgnoreCase ) )
+			return CharacterResult.Fail( "err.promote.other_faction" );
+
+		var change = RankPromotion.Evaluate( faction.Ranks, issuer.Rank, target.Rank, promote );
+		if ( change.NewRank is null )
+			return CharacterResult.Fail( change.ErrorKey ?? "err.generic" );
+
+		await ApplyRank( target, change.NewRank, issuerActor, promote ? "character.rank.promoted" : "character.rank.demoted" );
+		return CharacterResult.Success( target, promote ? "cmd.promote.done" : "cmd.demote.done", new() { ["Rank"] = change.NewRank.DisplayName } );
+	}
+
+	async Task ApplyRank( CharacterRecord character, RankDefinition rank, LogActor? issuer, string logType )
+	{
 		var previous = character.Rank;
 		character.Rank = rank.Id;
 		foreach ( var hook in hooks() )
@@ -576,9 +603,8 @@ public sealed class CharacterService
 		}
 		RosterVersion++;
 		await Save( character );
-		logger.Write( "admin.character.rank", $"{character.Name}: rank {previous ?? "-"} -> {rank.Id}", issuer, CharacterActor( character ),
+		logger.Write( logType, $"{character.Name}: rank {previous ?? "-"} -> {rank.Id}", issuer, CharacterActor( character ),
 			new Dictionary<string, object?> { ["from"] = previous, ["to"] = rank.Id } );
-		return CharacterResult.Success( character, "cmd.setrank.done", new() { ["Name"] = DisplayName( character ), ["Rank"] = rank.DisplayName } );
 	}
 
 	/// <summary>

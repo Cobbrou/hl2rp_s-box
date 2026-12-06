@@ -519,5 +519,13 @@
   "config.protected": { "fr": "« {Key} » ne se modifie que dans config.json (owners, rôles).", "en": "\"{Key}\" can only be changed in config.json (owners, roles)." },
   "config.not_editable": { "fr": "« {Key} » n'est pas une valeur modifiable en jeu.", "en": "\"{Key}\" is not a value that can be changed in game." },
   "config.bad_value": { "fr": "Valeur invalide pour {Key} : « {Value} » (nombre positif, true/false ou texte selon la clé).", "en": "Invalid value for {Key}: \"{Value}\" (positive number, true/false or text depending on the key)." },
-  "config.save_failed": { "fr": "Le changement est appliqué mais config.json n'a pas pu être enregistré : il sera perdu au redémarrage.", "en": "The change is applied but config.json could not be saved: it will be lost on restart." }
+  "config.save_failed": { "fr": "Le changement est appliqué mais config.json n'a pas pu être enregistré : il sera perdu au redémarrage.", "en": "The change is applied but config.json could not be saved: it will be lost on restart." },
+  "promote.no_target": { "fr": "Regardez la personne visée (à moins de 3 m) ou indiquez son nom.", "en": "Look at the person (within 3 m) or give their name." },
+  "promote.self": { "fr": "Vous ne pouvez pas changer votre propre rang.", "en": "You cannot change your own rank." },
+  "promote.other_faction": { "fr": "Cette personne n'appartient pas à votre faction.", "en": "This person is not in your faction." },
+  "promote.no_authority": { "fr": "Votre rang ne vous permet pas de promouvoir ou rétrograder.", "en": "Your rank does not allow you to promote or demote." },
+  "promote.not_junior": { "fr": "Vous ne pouvez agir que sur un subordonné.", "en": "You can only act on a subordinate." },
+  "promote.beyond_authority": { "fr": "Ce rang dépasse ce que votre grade vous autorise.", "en": "That rank is beyond your authority." },
+  "promote.top": { "fr": "Cette personne a déjà le rang le plus élevé.", "en": "This person already has the highest rank." },
+  "promote.bottom": { "fr": "Cette personne a déjà le rang le plus bas.", "en": "This person already has the lowest rank." }
 }

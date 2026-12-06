@@ -47,6 +47,7 @@ Quatre notions distinctes, à ne pas mélanger dans le code :
 
 - Divisions (classes) : **UNION** (patrouille), **HELIX** (médical), **GRID** (technique : verrous, caméras, champs de force), **JURY** (judiciaire et interrogatoires).
 - Chaque permission est liée à un rang minimum dans la configuration, jamais codée en dur.
+- **Promotions en RP** *(M5.5)* : `/promote [joueur]` et `/demote [joueur]` (sans argument : la personne regardée à 3 m), d'un rang à la fois, au sein de sa faction. L'autorité vient uniquement de `RankDefinition.CanPromoteUpToOrder` du rang de l'émetteur (ici DvL → jusqu'à i1, SeC → jusqu'à DvL) : la cible doit être strictement subalterne, une promotion ne dépasse pas cette limite, une rétrogradation ne vise qu'un rang compris dans cette limite. Règles pures dans `RankPromotion` (testées), application par `CharacterService.ChangeRankInCharacter`, logs `character.rank.promoted` / `character.rank.demoted`. Une faction sans rang à `CanPromoteUpToOrder ≥ 0` ne peut promouvoir qu'à travers le staff (`/setrank`).
 
 ### 2.4 Unité transhumaine (OTA) — *whitelist stricte, slots limités*
 - Soldats Overwatch. Activée surtout pendant les niveaux d'alerte élevés ou les events.

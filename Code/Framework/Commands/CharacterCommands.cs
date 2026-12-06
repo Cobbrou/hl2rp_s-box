@@ -76,6 +76,79 @@ public static class CharacterCommands
 				return CommandResult.Success( "cmd.introduce.done", new() { ["Target"] = known, ["Name"] = name } );
 			}
 		} );
+
+		RegisterRankChange( registry, characters, recognition, pawns, "promote", promote: true );
+		RegisterRankChange( registry, characters, recognition, pawns, "demote", promote: false );
+	}
+
+	/// <summary>
+	/// <c>/promote [player]</c> and <c>/demote [player]</c>: in-character rank change within the authority of the caller's rank.
+	/// Without a player, the target is the character the caller is looking at.
+	/// </summary>
+	static void RegisterRankChange( CommandRegistry registry, CharacterService characters, RecognitionService recognition, PawnService pawns, string name, bool promote )
+	{
+		registry.Register( new CommandDefinition
+		{
+			Name = name,
+			Arguments = new[] { new CommandArgument( "player", CommandArgumentType.Player, IsOptional: true ) },
+			HelpKey = $"cmd.{name}.help",
+			Handler = ctx =>
+			{
+				var me = ctx.Caller.Character;
+				if ( me is null )
+					return CommandResult.Fail( "err.command.no_character" );
+
+				Connection? targetConnection;
+				if ( ctx.Has( "player" ) )
+				{
+					targetConnection = ctx.GetPlayer( "player" ).Connection;
+				}
+				else
+				{
+					var mine = pawns.Get( ctx.Caller.Connection );
+					if ( mine is null )
+						return CommandResult.Fail( "err.command.no_pawn" );
+
+					// Picked on the host from replicated positions, never from the client.
+					targetConnection = PawnLook.Find( mine.Scene, mine, characters.Rules.IntroduceRange )?.Network.Owner;
+				}
+
+				var target = targetConnection is null ? null : characters.GetActive( targetConnection );
+				if ( targetConnection is null || target is null )
+					return CommandResult.Fail( "err.promote.no_target" );
+
+				var label = recognition.KnownName( me, target ) ?? CharacterValidator.Excerpt( target.Description, StrangerExcerptLength );
+				_ = ChangeRank( characters, ctx.Caller, me, targetConnection, target, promote, label );
+				return CommandResult.Success();
+			}
+		} );
+	}
+
+	static async Task ChangeRank( CharacterService characters, PlayerContext caller, CharacterRecord me, Connection targetConnection,
+		CharacterRecord target, bool promote, string label )
+	{
+		CharacterResult result;
+		try
+		{
+			result = await characters.ChangeRankInCharacter( me, target, promote, caller.Actor );
+		}
+		catch ( Exception e )
+		{
+			caller.Server.Logger?.Write( "command.error", $"Rank change by {caller.Connection.Name} failed: {e.Message}", caller.Actor );
+			result = CharacterResult.Fail( "err.generic" );
+		}
+
+		var args = new Dictionary<string, string>( result.Args ?? new() ) { ["Name"] = label };
+		if ( caller.Connection.IsActive && result.MessageKey is not null )
+			caller.Notify( result.MessageKey, args );
+
+		if ( !result.Ok || !targetConnection.IsActive )
+			return;
+
+		caller.Server.Notify( targetConnection, promote ? "ui.character.promoted" : "ui.character.demoted", args );
+		var targetContext = caller.Server.Resolve( targetConnection );
+		if ( targetContext is not null )
+			CharacterNet.SendState( targetContext );
 	}
 
 	static async Task BackToMenu( CharacterService characters, PlayerContext ctx )

@@ -58,6 +58,7 @@ Reporter le résultat (date, version, ✅ / ❌ + remarque) dans le tableau en b
 - [ ] `/pk` archive le personnage
 - [ ] A fait `/kick B`, puis `/ban B 10m test` : B ne peut plus revenir ; `/unban B` le rétablit
 - [ ] `/charname`, `/chardesc`, `/event`, `/logs`, `/config get|set` ; panneau `F4`
+- [ ] Un DvL fait `/promote` sur une recrue (rct → i5) puis `/demote` ; il ne peut ni promouvoir au-delà de i1 ni toucher un OfC ; un i5 n'a aucune autorité
 - [ ] Une recrue PC spawne au point `spawn_cp` avec matraque, menottes et radio (une seule fois : pas de nouveau kit au rechargement)
 
 ## Suivi
