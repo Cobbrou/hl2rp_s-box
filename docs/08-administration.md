@@ -73,6 +73,7 @@
   - Durée (`DurationParser`) : nombre seul = minutes ; sinon nombre + unité, chaînables (`s`, `m`, `h`, `d`/`j`, `w`/`sem`, `mo`, `y`/`a`, ex. `1d12h`) ; `0` ou `perm` = permanent ; 10 ans au plus.
   - **Hiérarchie** : on ne sanctionne qu'un rôle strictement inférieur au sien (profondeur dans la chaîne `inherits` ; `owner` toujours au-dessus et jamais sanctionnable). Un compte hors ligne est jugé sur son rôle enregistré.
   - Les staffs connectés ayant `nexus.admin.logs` sont prévenus de chaque expulsion et bannissement.
+- **Implémenté en M5.5** (corrections, `CharacterAdminCommands`) : `/charname <joueur> <nom>` (`nexus.admin.character.name`) et `/chardesc <joueur> <description>` (`nexus.admin.character.description`) corrigent le **personnage joué** par la cible, avec les règles de la création (caractères, longueurs, unicité du nom). Le nom corrigé remplace l'ancien chez les personnages joués qui connaissaient le **vrai** nom (un faux nom donné en se présentant reste tel quel ; les personnages hors ligne gardent l'ancien). Logs `admin.character.name` / `admin.character.description` (avant → après) ; la cible est prévenue.
 - Résolution de `<joueur>` : SteamID, nom Steam partiel ou nom RP partiel. En cas d'ambiguïté, on affiche la liste au lieu d'agir.
 - **Toute commande staff est journalisée** (`admin.*`).
 

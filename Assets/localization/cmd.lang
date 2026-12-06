@@ -179,5 +179,9 @@
   "ban.done": { "fr": "{Name} est banni ({Duration}). Motif : {Reason}", "en": "{Name} is banned ({Duration}). Reason: {Reason}" },
   "ban.permanent": { "fr": "permanent", "en": "permanent" },
   "unban.help": { "fr": "Lever les bannissements actifs d'un SteamID (/unban <steamid>).", "en": "Lift the active bans of a SteamID (/unban <steamid>)." },
-  "unban.done": { "fr": "Le SteamID {Name} n'est plus banni.", "en": "SteamID {Name} is no longer banned." }
+  "unban.done": { "fr": "Le SteamID {Name} n'est plus banni.", "en": "SteamID {Name} is no longer banned." },
+  "charname.help": { "fr": "Corriger le nom du personnage joué par un joueur (/charname <joueur> <nom>).", "en": "Fix the name of the character a player is playing (/charname <player> <name>)." },
+  "charname.done": { "fr": "{Old} s'appelle désormais {Name}.", "en": "{Old} is now named {Name}." },
+  "chardesc.help": { "fr": "Corriger la description du personnage joué par un joueur (/chardesc <joueur> <description>).", "en": "Fix the description of the character a player is playing (/chardesc <player> <description>)." },
+  "chardesc.done": { "fr": "La description de {Name} a été modifiée.", "en": "{Name}'s description was changed." }
 }

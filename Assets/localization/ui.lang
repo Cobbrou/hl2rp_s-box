@@ -219,5 +219,7 @@
     "en": "Your character {Name} was permanently killed (PK) by staff. Reason: {Reason}"
   },
   "admin.kicked": { "fr": "[Staff] {Staff} a expulsé {Name}. Motif : {Reason}", "en": "[Staff] {Staff} kicked {Name}. Reason: {Reason}" },
-  "admin.banned": { "fr": "[Staff] {Staff} a banni {Name} ({Duration}). Motif : {Reason}", "en": "[Staff] {Staff} banned {Name} ({Duration}). Reason: {Reason}" }
+  "admin.banned": { "fr": "[Staff] {Staff} a banni {Name} ({Duration}). Motif : {Reason}", "en": "[Staff] {Staff} banned {Name} ({Duration}). Reason: {Reason}" },
+  "character.renamed": { "fr": "Le staff a corrigé le nom de votre personnage : {Name}.", "en": "Staff corrected your character's name: {Name}." },
+  "character.description_changed": { "fr": "Le staff a modifié la description de votre personnage.", "en": "Staff changed your character's description." }
 }

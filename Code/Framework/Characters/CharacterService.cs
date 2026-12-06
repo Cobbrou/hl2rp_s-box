@@ -611,6 +611,71 @@ public sealed class CharacterService
 	}
 
 	/// <summary>
+	/// Staff correction of a character's name: same rules as creation (characters, length, uniqueness).
+	/// Players currently playing who knew the old real name now know the new one; offline characters keep it.
+	/// </summary>
+	public async Task<CharacterResult> Rename( CharacterRecord character, string name, LogActor? issuer )
+	{
+		name = CharacterValidator.NormalizeName( name );
+		var error = CharacterValidator.CheckName( name, rules );
+		if ( error is not null )
+			return CharacterResult.Fail( error, CharacterValidator.LimitArgs( rules ) );
+
+		if ( name == character.Name )
+			return CharacterResult.Fail( "err.character.same_value" );
+
+		if ( IsNameTaken( name, character.Id ) )
+			return CharacterResult.Fail( "err.character.name_taken" );
+
+		var previous = character.Name;
+		names.Remove( CharacterValidator.NameKey( previous ) );
+		names[CharacterValidator.NameKey( name )] = character.Id;
+		character.Name = name;
+
+		// Only the real name is corrected: a false name given on introduction stays what it was.
+		foreach ( var viewer in active.Values.Where( v => v != character ).ToList() )
+		{
+			if ( viewer.Recognized.TryGetValue( character.Id, out var known ) && known == previous )
+			{
+				viewer.Recognized[character.Id] = name;
+				await Save( viewer );
+			}
+		}
+
+		RosterVersion++;
+		await Save( character );
+		logger.Write( "admin.character.name", $"{previous} renamed to {name}", issuer, CharacterActor( character ),
+			new Dictionary<string, object?> { ["from"] = previous, ["to"] = name } );
+		return CharacterResult.Success( character, "cmd.charname.done", new() { ["Old"] = previous, ["Name"] = name } );
+	}
+
+	/// <summary>
+	/// Staff correction of a character's public description: same length rules as creation.
+	/// </summary>
+	public async Task<CharacterResult> SetDescription( CharacterRecord character, string description, LogActor? issuer )
+	{
+		description = CharacterValidator.NormalizeText( description );
+		if ( description.Length < rules.DescriptionMinLength || description.Length > rules.DescriptionMaxLength )
+			return CharacterResult.Fail( "err.character.description_length", CharacterValidator.LimitArgs( rules ) );
+
+		if ( description == character.Description )
+			return CharacterResult.Fail( "err.character.same_value" );
+
+		var previous = character.Description;
+		character.Description = description;
+		foreach ( var (connectionId, playing) in active )
+		{
+			if ( playing == character && pawns.Get( connectionId ) is { } pawn )
+				pawn.CharacterDescription = description;
+		}
+
+		await Save( character );
+		logger.Write( "admin.character.description", $"{character.Name}: description changed", issuer, CharacterActor( character ),
+			new Dictionary<string, object?> { ["from"] = previous, ["to"] = description } );
+		return CharacterResult.Success( character, "cmd.chardesc.done", new() { ["Name"] = character.Name } );
+	}
+
+	/// <summary>
 	/// Display name shown in recognition, chat and menus: asks <see cref="ICharacterHooks.GetDisplayName"/> first,
 	/// falling back to <see cref="CharacterRecord.Name"/>.
 	/// </summary>

@@ -10,7 +10,7 @@ namespace Nexus.Commands;
 
 /// <summary>
 /// Staff commands about whitelists and played characters (docs/08-administration.md §3):
-/// <c>/whitelist</c>, <c>/setfaction</c>, <c>/setrank</c>, <c>/setclass</c>, <c>/pk</c>. Registered by <see cref="NexusServer"/>.
+/// <c>/whitelist</c>, <c>/setfaction</c>, <c>/setrank</c>, <c>/setclass</c>, <c>/pk</c>, <c>/charname</c>, <c>/chardesc</c>. Registered by <see cref="NexusServer"/>.
 /// </summary>
 public static class CharacterAdminCommands
 {
@@ -135,6 +135,53 @@ public static class CharacterAdminCommands
 		} );
 
 		RegisterPermakill( registry, characters, player );
+		RegisterCorrections( registry, characters, player );
+	}
+
+	/// <summary>
+	/// <c>/charname</c> and <c>/chardesc</c>: fix the name or description of the character a player is playing.
+	/// </summary>
+	static void RegisterCorrections( CommandRegistry registry, CharacterService characters, CommandArgument player )
+	{
+		registry.Register( new CommandDefinition
+		{
+			Name = "charname",
+			Permission = "nexus.admin.character.name",
+			Arguments = new[] { player, new CommandArgument( "name", CommandArgumentType.Text ) },
+			HelpKey = "cmd.charname.help",
+			Handler = ctx =>
+			{
+				var target = ctx.GetPlayer( "player" );
+				var character = characters.GetActive( target.Connection );
+				if ( character is null )
+					return CommandResult.Fail( "err.command.target_no_character", new() { ["Name"] = target.Connection.Name } );
+
+				var caller = ctx.Caller;
+				var name = ctx.GetText( "name" );
+				_ = Apply( caller, target, () => characters.Rename( character, name, caller.Actor ), "ui.character.renamed" );
+				return CommandResult.Success();
+			}
+		} );
+
+		registry.Register( new CommandDefinition
+		{
+			Name = "chardesc",
+			Permission = "nexus.admin.character.description",
+			Arguments = new[] { player, new CommandArgument( "description", CommandArgumentType.Text ) },
+			HelpKey = "cmd.chardesc.help",
+			Handler = ctx =>
+			{
+				var target = ctx.GetPlayer( "player" );
+				var character = characters.GetActive( target.Connection );
+				if ( character is null )
+					return CommandResult.Fail( "err.command.target_no_character", new() { ["Name"] = target.Connection.Name } );
+
+				var caller = ctx.Caller;
+				var description = ctx.GetText( "description" );
+				_ = Apply( caller, target, () => characters.SetDescription( character, description, caller.Actor ), "ui.character.description_changed" );
+				return CommandResult.Success();
+			}
+		} );
 	}
 
 	static void RegisterPermakill( CommandRegistry registry, CharacterService characters, CommandArgument player )
