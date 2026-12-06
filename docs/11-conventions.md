@@ -43,9 +43,9 @@ Aucune logique métier dans la méthode RPC : elle **résout, filtre, délègue*
 - Une PR = une fonctionnalité cohérente + la mise à jour de la doc concernée + les critères testés décrits.
 
 ## 5. Tests
-- **Logique de domaine** (C# pur) : tests unitaires 🔍 (vérifier le support des tests unitaires dans les projets S&Box ; sinon un projet de tests séparé qui compile les fichiers de domaine).
-- **Multijoueur** : S&Box permet de lancer plusieurs instances locales (🔍 page « Testing Multiplayer » de la doc). Chaque jalon a des critères d'acceptation multi-clients (`09-roadmap.md`).
-- **Checklist manuelle de non-régression** dans `docs/tests/` (à créer en M1) : créer un personnage, échanger un item, redémarrer, vérifier la persistance.
+- **Logique de domaine** (C# pur) : tests unitaires MSTest dans `UnitTests/` ✅ (projet généré par l'éditeur, voir `docs/tests/README.md`). Tout nouveau service pur (parser, validateur, calcul) arrive avec ses tests.
+- **Multijoueur** : plusieurs instances locales via « Join via new instance » ✅ (page « Testing Multiplayer ») ; serveur dédié local via `sbox-server.exe` ✅ (`docs/tests/serveur-dedie.md`). Tout changement réseau, JSON ou d'API .NET est vérifié en lançant le dédié (sa compilation est plus stricte que celle de l'éditeur). Chaque jalon a des critères d'acceptation multi-clients (`09-roadmap.md`).
+- **Checklist manuelle de non-régression** : `docs/tests/non-regression.md`, un bloc par jalon, avec un tableau de suivi des passages.
 
 ## 6. Documentation vivante
 - Toute décision structurante = un **ADR** dans `docs/adr/` (numéroté, statut, contexte, décision, conséquences).

@@ -20,4 +20,4 @@ S&Box permet de jouer en lobby P2P (un joueur héberge) ou sur un serveur dédi�
 - ➕ On peut changer de stockage sans toucher au gameplay.
 - ➕ On peut développer et jouer en local sans base de données.
 - ➖ Le `JsonFileProvider` ne gère pas les écritures concurrentes de plusieurs serveurs (non requis au départ).
-- 🔍 À vérifier : les limites de `FileSystem.Data` sur serveur dédié (emplacement, taille, performances avec des milliers de fichiers). Prévoir un regroupement (ex. un fichier par compte) si nécessaire.
+- ✅ Emplacement vérifié en M5.5 : `<dossier du serveur>/data/<org>/<ident>/`. 🔍 Restent à mesurer : taille et performances avec des milliers de fichiers. Prévoir un regroupement (ex. un fichier par compte) si nécessaire.

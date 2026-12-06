@@ -21,7 +21,7 @@
 - Traité par l'ADR 0001. Le risque résiduel est un oubli de validation dans une méthode `[Rpc.Host]`. Atténuation : un modèle de méthode imposé dans `CLAUDE.md` et une revue systématique.
 
 ### R5 — Persistance sur serveur dédié (moyen)
-- 🔍 Comportement de `FileSystem.Data` sur serveur dédié (emplacement, sauvegarde, performance). Atténuation : abstraction (ADR 0002), tests en M0.
+- `FileSystem.Data` sur serveur dédié : **emplacement vérifié** ✅ (`<dossier du serveur>/data/<org>/<ident>/`, lecture et écriture OK sur `sbox-server.exe` 26.12.01, voir `docs/tests/serveur-dedie.md` §4). 🔍 Reste à mesurer : performances avec des milliers de fichiers. Atténuation : abstraction (ADR 0002).
 
 ### R6 — Limites de joueurs et performances (moyen)
 - 🔍 Nombre maximal de joueurs supporté confortablement par un serveur dédié S&Box. À mesurer avec un test de charge dès M3.

@@ -13,6 +13,7 @@
 9. [Roadmap](09-roadmap.md) : jalons M0 → M8 et critères d'acceptation
 10. [Risques et questions ouvertes](10-risques-questions.md)
 11. [Conventions de développement](11-conventions.md)
+12. [Tests](tests/README.md) : tests unitaires, serveur dédié local, checklist de non-régression
 
 ## Décisions d'architecture (ADR)
 

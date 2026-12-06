@@ -103,7 +103,7 @@ half_life_2_roleplay/          # dossier du projet (nom de code : Nexus)
 │       ├── Chat/         # /r, /dispatch, /broadcast, /request, /v
 │       └── UI/           # HUD Combine (visière), terminaux, écran Breencast
 ├── Editor/               # outils d'éditeur optionnels (inspecteurs custom)
-└── UnitTests/            # 🔍 vérifier le support des tests unitaires dans les projets S&Box
+└── UnitTests/            # tests MSTest de la logique pure ✅ (csproj généré par l'éditeur, voir docs/tests/README.md)
 ```
 
 > Option ultérieure : extraire `Framework/` dans un **projet bibliothèque** S&Box séparé 🔍 (type de projet « Library »), pour forcer la frontière Framework/Schema au niveau de la compilation. Au départ, une convention de namespaces et une règle dans `CLAUDE.md` suffisent.
